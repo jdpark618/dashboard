@@ -923,6 +923,7 @@ html.panel-lock { overflow: hidden; }
 .srch-in::placeholder { color:#a5a4a0; }
 .srch-in:hover { border-color:#cbd5e1; }
 .srch-in:focus { border-color:#6257e8; box-shadow:0 0 0 3px rgba(98,87,232,.2); }
+#adsListQ { outline:2px solid #5b4fe0; outline-offset:0; border-radius:6px; }   /* 마케팅 추적 (11/30): 검색창 강조 기본 (누르지 않아도) */
 #searchQuery { border-color:#6257e8; box-shadow:0 0 0 3px rgba(98,87,232,.2); }   /* 순위 비교 (11/17): 검색이 주 기능이라 처음부터 강조 */
 .srch-x { position:absolute; right:8px; top:50%; transform:translateY(-50%); color:#a5a4a0; font-size:12px; padding:2px 4px; }
 .srch-x:hover { color:#45433d; }
@@ -4045,14 +4046,14 @@ async function openAdsView(){
   L.innerHTML = `<div id="adsToday" class="mb-4"></div>
     <div class="card rounded-xl p-5">
     <div class="mk-card-head flex-wrap gap-3"><div><h3 class="font-semibold text-sm border-l-[3px] border-indigo-500 pl-2.5" id="adsPastT">지난 추적 <span class="muted font-normal" id="adsListN"></span></h3><p class="text-[11px] muted mt-1 pl-[13px]" id="adsPastSub">TOP5 에서 빠진 게임 · 소재 수는 마지막 추적일 기준 누적 · 검색하면 TODAY 게임도 포함 · TOP5 일수는 11/9부터 집계</p></div>
-      <div class="flex flex-wrap items-center gap-2"><input id="adsListQ" type="search" placeholder="게임 이름 (패키지, 개발사명) 검색" value="${escapeAttr(adsListQ)}" oninput="adsListQ=this.value;adsListPage=0;adsRenderList()" class="h-8 w-56 rounded-md border border-slate-800 bg-slate-900 px-2.5 text-xs">
+      <div class="flex flex-wrap items-center gap-3"><label class="cal-toggle"><input type="checkbox" id="adsListZero" ${adsListZero ? 'checked' : ''} onchange="adsListZero=this.checked;adsListPage=0;adsRenderList()"><span class="knob"></span><span>소재 없는 게임 보기 <span class="muted" id="adsListZeroN"></span></span></label><input id="adsListQ" type="search" placeholder="게임 이름 (패키지, 개발사명) 검색" value="${escapeAttr(adsListQ)}" oninput="adsListQ=this.value;adsListPage=0;adsRenderList()" class="h-8 w-56 rounded-md border border-slate-800 bg-slate-900 px-2.5 text-xs">
         <div class="mk-seg" role="group" aria-label="보기">${[['all', '전체'], ['popular', '인기 추적'], ['sales', '매출 추적']].map(([k, lb]) => `<button type="button" data-k="${k}" onclick="adsListF='${k}';adsListPage=0;adsRenderList()">${lb}</button>`).join('')}</div></div></div>
     <div id="adsListGrid"></div></div>`;
   adsRenderList();
 }
 /* 추적한 게임 목록 (11/09): 데이터가 쌓이면 광고 집행 DB 가 되므로 순위 없이 게임을 표로 나열 · 30개씩 페이지 · 칸 제목으로 정렬 */
 const ADS_LIST_PAGE = 30;
-let adsListQ = '', adsListF = 'all', adsListSort = 'tracked', adsListDir = -1, adsListPage = 0;
+let adsListQ = '', adsListF = 'all', adsListSort = 'tracked', adsListDir = -1, adsListPage = 0, adsListZero = false;   /* adsListZero: Meta · Google 소재가 모두 0 인 게임도 보기 (기본 숨김, 11/30) */
 /* 개발사명: 추적기가 index 에 넣은 값 → 없으면 순위 데이터(매출·인기, 최근 60일)에서 찾음 */
 const adsPubCache = new Map();
 /* 목록의 소재 수 칸 (11/10): 0 은 '–'(광고를 찾지 못함). Meta 는 비로그인 한도로 일부만 수집되므로 전체 건수가 더 많으면 '47 /609' 처럼 함께 */
@@ -4105,11 +4106,13 @@ function adsRenderList(){
   let L = adsIndex.filter(x => (q ? (nz(x.name).includes(q) || nz(x.pkg).includes(q) || nz(adsPub(x)).includes(q) || (x.aliases || []).some(v => nz(v).includes(q))) : true)   /* aliases = Google 광고주 법인명 · Meta 페이지명 */
     && (adsListF === 'all' || x.charts?.[adsListF] != null || x.pool?.includes(adsListF))   /* pool = 순번 교체로 조회한 차트 (11/18) */
     && (q || !live(x)));   /* 11/12: 오늘 TOP5 는 위 TODAY 에만 (중복 제거) · 검색할 때는 포함 */
+  const zeroN = L.filter(x => !x.meta && !x.google).length; document.getElementById('adsListZeroN').textContent = zeroN || '';
+  if(!adsListZero) L = L.filter(x => x.meta || x.google);
   const key = { name: x => x.name, pub: x => adsPub(x) || '', meta: x => x.meta, google: x => x.google, days: x => x.days || 0, tracked: x => adsTrackedDay(x) }[adsListSort];   /* 마지막 추적 = 소재를 마지막으로 조회한 날 (11/18 순번 교체) */
   L = L.slice().sort((a, b) => { const A = key(a), B = key(b); return (typeof A === 'string' ? A.localeCompare(B, 'ko') : A - B) * adsListDir || b.tracked_at.localeCompare(a.tracked_at); });
   document.getElementById('adsPastT').firstChild.textContent = q ? '검색 결과 ' : '지난 추적 ';
   document.getElementById('adsListN').textContent = `${L.length}개`;
-  if(!L.length){ G.innerHTML = `<div class="text-xs muted py-6 text-center">${q ? `'${escapeHtml(adsListQ)}'에 맞는 게임이 없습니다.` : 'TOP5 에서 빠진 게임이 아직 없습니다.'}</div>`; return; }
+  if(!L.length){ G.innerHTML = `<div class="text-xs muted py-6 text-center">${zeroN ? `소재 없는 게임 ${zeroN}개가 숨겨져 있습니다.` : q ? `'${escapeHtml(adsListQ)}'에 맞는 게임이 없습니다.` : 'TOP5 에서 빠진 게임이 아직 없습니다.'}</div>`; return; }
   const pages = Math.ceil(L.length / ADS_LIST_PAGE); adsListPage = Math.min(adsListPage, pages - 1);
   const th = (k, lb, right) => `<th class="py-2 px-2 font-normal ${right ? 'text-right' : 'text-left'}"><button type="button" class="hover:underline ${adsListSort === k ? 'rk-v font-semibold' : ''}" onclick="adsListSet('${k}')">${lb}${adsListSort === k ? (adsListDir < 0 ? ' ▾' : ' ▴') : ''}</button></th>`;
   const tag = x => ['popular', 'sales'].filter(k => x.charts?.[k] != null || x.pool?.includes(k)).map(k => `<span class="ml-1.5 shrink-0 whitespace-nowrap text-[10px] px-1.5 py-px rounded bg-slate-800/70 muted align-middle">${k === 'popular' ? '인기' : '매출'}</span>`).join('');
