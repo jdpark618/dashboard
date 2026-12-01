@@ -86,7 +86,8 @@ once('</head>', """<style>/* 라이트 보정 (tools/build_light.py) */
 .shadow-lg { box-shadow:0 1px 2px rgba(15,23,42,.03) !important; }
 #rankTools { border:1px solid #e8ecf2; }
 /* 스팀 차트 (12/01): 흰 바탕용 구간 · 비교선 색 */
-#view-steam, #steamPanel { --stm-h2:#b9b1f7; --stm-h3:#e2deff; --stm-ln:#dfe3e9; --stm-s1:#5b4fe0; --stm-s2:#008f80; --stm-s3:#c2700a; --stm-gb:rgba(16,24,40,.022); --stm-gl:rgba(16,24,40,.08); --stm-hb:rgba(16,24,40,.035); --stm-hl:rgba(16,24,40,.14); }
+#view-steam, #steamPanel { --stm-h2:#b9b1f7; --stm-h3:#e2deff; --stm-ln:#dfe3e9; --stm-s1:#5b4fe0; --stm-s2:#008f80; --stm-s3:#c2700a; --stm-gb:rgba(16,24,40,.022); --stm-gl:rgba(16,24,40,.08); --stm-hb:#eef1f6; --stm-hl:#cbd5e1; }
+#view-steam .card { border-color:#e2e8f0 !important; } .stm-tb th { color:rgb(51,65,85) !important; } .stm-tb th.stm-gp { color:rgb(100,116,139) !important; }   /* rgb(): 아래 '따뜻한 회색' 치환에서 빼려고 */
 #stmTabs .mk-sec.on { color:#5046c8; }   /* 선택 탭 글자: 다크용 연보라가 흰 바탕에서 안 보임 */
 #steamPanel:not(.translate-x-full) { box-shadow:-12px 0 32px rgba(16,24,40,.12) !important; }
 /* 테마 스위치: 밝은 바탕 위 흰 캡슐 */

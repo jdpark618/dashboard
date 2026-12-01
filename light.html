@@ -873,7 +873,7 @@ html.panel-lock { overflow: hidden; }
 .nw-pf { display:inline-block; font-size:10px; font-weight:700; padding:0 5px; line-height:16px; border-radius:4px; color:var(--tc); background:color-mix(in srgb, var(--tc) 16%, transparent); }
 .nw-more { display:block; width:100%; padding:12px; font-size:12px; color:#787774; border-top:1px solid var(--line); } .nw-more:hover { color:#45433d; }
 /* 검색창 안 검색 대상 고르기 */
-.nw-srch .srch-in { padding-right:84px; } .nw-srch select { position:absolute; right:5px; top:50%; transform:translateY(-50%); height:24px; border-radius:6px; border:0; background:#f1f5f9; color:#787774; font-size:11.5px; padding:0 6px; outline:none; cursor:pointer; }
+
 @media (max-width:767px){ .nw-it { grid-template-columns:76px minmax(0,1fr); gap:12px; height:84px; padding:0 12px; } .nw-it + .nw-it::before { left:12px; right:12px; } .nw-it .th { width:76px; height:52px; } .nw-it .t { font-size:13.5px; } .nw-it .src { display:none; } .nw-day { padding:11px 12px; } .nw-srch { width:100% !important; } }
 .ev-body { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:16px; }
 @media (max-width:1199px){ .ev-body { grid-template-columns:1fr; } }
@@ -928,13 +928,13 @@ html.panel-lock { overflow: hidden; }
 .tb-ic i.fa-steam { font-size:17px; }
 #view-steam, #steamPanel { --stm-ac:#5b4fe0; --stm-h1:#5b4fe0; --stm-h2:#5046c8; --stm-h3:#ece9ff; --stm-s1:#8b7ff5; --stm-s2:#1aa392; --stm-s3:#bd7d10; --stm-mu:#787774; --stm-sf:#ffffff; --stm-s0:#f1f5f9; --stm-ln:#e2e8f0; --stm-fg:#37352f; --stm-gb:rgba(255,255,255,.02); --stm-gl:rgba(255,255,255,.06); --stm-hb:rgba(255,255,255,.04); --stm-hl:rgba(255,255,255,.12); }
 #view-steam { max-width:1280px; margin:0 auto; }
-.stm-f { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#787774; } .stm-f .mk-sel { max-width:140px; }
+
 .stm-tb { overflow-x:auto; } .stm-tb table { width:100%; border-collapse:collapse; font-size:13px; }
-.stm-tb thead { background:var(--stm-hb); } .stm-tb th { font-size:12px; font-weight:600; letter-spacing:-.02em; color:#45433d; text-align:center; vertical-align:middle; padding:7px 4px; white-space:nowrap; border-bottom:1px solid var(--stm-hl); } .stm-tb th.stm-gp { border-bottom:0; padding-bottom:3px; }
+.stm-tb thead { background:var(--stm-hb); } .stm-tb th { font-size:12px; font-weight:600; letter-spacing:-.02em; color:#45433d; text-align:center; vertical-align:middle; padding:7px 4px; white-space:nowrap; border-bottom:1px solid var(--stm-hl); } .stm-tb td.stm-gm { padding-left:8px; } .stm-tb th.stm-gp { border-bottom:0; padding-bottom:3px; }
 .stm-tb td { padding:6px 4px; text-align:center; vertical-align:middle; border-top:1px solid var(--line); } .stm-tb tbody tr:first-child td { border-top:0; }
 .stm-tb tbody tr { cursor:pointer; transition:background .12s; } .stm-tb tbody tr:hover, .stm-tb tbody tr.on { background:rgba(241,245,249,.7); }
 .stm-rk { width:62px; font-weight:800; font-size:15px; } .stm-rk small { display:block; font-size:11px; font-weight:600; } .stm-up { color:#dc2626; } .stm-dn { color:#2563eb; } .stm-nw { color:#5b4fe0; }
-.stm-tb td.stm-gm { text-align:left; } .stm-g { display:flex; align-items:center; gap:11px; min-width:250px; text-align:left; } .stm-g b { display:block; font-size:13.5px; line-height:1.35; overflow-wrap:anywhere; } .stm-g small { font-size:11.5px; color:#787774; }
+.stm-tb td.stm-gm { text-align:left; } .stm-g { display:flex; align-items:center; gap:11px; min-width:220px; text-align:left; } .stm-g b { display:block; font-size:13.5px; line-height:1.35; overflow-wrap:anywhere; } .stm-g small { font-size:11.5px; color:#787774; }
 .stm-th { flex:none; width:92px; height:35px; border-radius:4px; background:#f1f5f9; object-fit:cover; display:block; }
 .stm-tg { font-size:11.5px; color:#787774; min-width:84px; max-width:120px; word-break:keep-all; } .stm-mu { color:#787774; font-weight:400; } .stm-nm { white-space:nowrap; }
 .stm-tb .stm-c { width:42px; padding-left:2px; padding-right:2px; } .stm-tb td.stm-c { background:var(--stm-gb); } .stm-tb .stm-gp { border-left:1px solid var(--stm-gl); border-right:1px solid var(--stm-gl); } .stm-tb .stm-c.f { border-left:1px solid var(--stm-gl); } .stm-tb .stm-c.l { border-right:1px solid var(--stm-gl); }
@@ -957,9 +957,9 @@ html.panel-lock { overflow: hidden; }
 .stm-pt { width:100%; font-size:13px; } .stm-pt td { padding:5px 0; border-top:1px solid var(--line); } .stm-pt tr:first-child td { border-top:0; } .stm-pt td + td { text-align:right; }
 .stm-rv { display:flex; flex-wrap:wrap; gap:4px 18px; align-items:baseline; font-size:12.5px; color:#787774; padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid var(--line); } .stm-rv b { color:#37352f; font-size:13px; } .stm-rv b.big { font-size:26px; }
 .stm-br { display:grid; grid-template-columns:118px 1fr 40px 84px; gap:8px; align-items:center; margin-bottom:6px; font-size:12.5px; } .stm-br i { display:block; height:8px; border-radius:4px; background:#f1f5f9; } .stm-br u { display:block; height:100%; border-radius:4px; background:var(--stm-ac); } .stm-br > :nth-child(n+3) { text-align:right; }
-@media (max-width:720px){ .stm-tg, .stm-hd { display:none; } .stm-g { min-width:150px; gap:8px; } .stm-th { width:60px; height:23px; } .stm-rk { width:40px; } .stm-tb .stm-c { width:34px; } }
-#adsListQ, #stmQ { outline:2px solid #5b4fe0; outline-offset:0; border-radius:6px; }   /* 마케팅 추적 (11/30): 검색창 강조 기본 (누르지 않아도) */
-#searchQuery { border-color:#6257e8; box-shadow:0 0 0 3px rgba(98,87,232,.2); }   /* 순위 비교 (11/17): 검색이 주 기능이라 처음부터 강조 */
+@media (max-width:720px){ .stm-tg, .stm-hd { display:none; } .stm-tb th { width:auto !important; } .stm-g { min-width:150px; gap:8px; } .stm-th { width:60px; height:23px; } .stm-rk { width:40px; } .stm-tb .stm-c { width:34px; } }
+/* 검색창 강조(테두리)는 아래 '필터 공통' 규칙 */
+
 .srch-x { position:absolute; right:8px; top:50%; transform:translateY(-50%); color:#a5a4a0; font-size:12px; padding:2px 4px; }
 .srch-x:hover { color:#45433d; }
 .srch-in:placeholder-shown ~ .srch-x { display:none; }
@@ -1008,6 +1008,18 @@ html.panel-lock { overflow: hidden; }
 /* 카드 머리의 '더 보기' 버튼 (전체순위보기 · 신작 달력에서 보기 공통) */
 .more-btn { display:inline-flex; align-items:center; font-size:12px; font-weight:600; color:#55534e; background:rgba(241,245,249,.8); border:1px solid #e2e8f0; border-radius:8px; padding:4px 10px; white-space:nowrap; transition:background .15s, color .15s; }
 .more-btn:hover { color:#37352f; background:#e2e8f0; }
+/* ── 필터 공통 (12/01 · 앞으로의 기본값): 라벨을 상자 안에 넣은 선택 상자 · 고른 값이 있으면 보라 · 초기화는 고른 값이 있을 때만 · 검색창은 줄의 오른쪽 끝
+   스토어/국가 선택 같은 .mk-seg 는 대구분이라 이 규칙을 쓰지 않음 · DB 화면(매출·인기·신작 DB)은 자체 필터라 무관 */
+.flt { position:relative; display:inline-flex; align-items:center; height:34px; padding-left:10px; border-radius:6px; background:#f8fafc; border:1px solid #e2e8f0; font-size:12px; color:#787774; white-space:nowrap; cursor:pointer; transition:border-color .15s; } .flt:hover { border-color:#cbd5e1; } .flt:focus-within { border-color:#6257e8; }
+.flt select { appearance:none; background:transparent; border:0; outline:none; height:100%; padding:0 26px 0 5px; max-width:160px; field-sizing:content; font-size:12px; font-weight:600; color:#45433d; cursor:pointer; text-overflow:ellipsis; } .flt select:first-child { padding-left:0; } .flt option { background:#f8fafc; color:#45433d; }
+.flt i { position:absolute; right:10px; font-size:9px; color:#a5a4a0; pointer-events:none; }
+.flt:has(select.flt-v option:checked:not([value=""])) { border-color:#6257e8; } .flt:has(select.flt-v option:checked:not([value=""])) select, .flt:has(select.flt-v option:checked:not([value=""])) i { color:#5b4fe0; }
+.flt-rs { display:none; align-items:center; gap:4px; height:34px; padding:0 6px; font-size:12px; font-weight:600; color:#787774; white-space:nowrap; } .flt-rs:hover { color:#37352f; } .flt-rs i { font-size:10px; }
+.flt-set:has(select.flt-v option:checked:not([value=""])) .flt-rs, .flt-set:has(.cal-chip.on) .flt-rs { display:inline-flex; }
+.flt-q { width:230px; margin-left:auto; } .flt-q.flt-w { width:270px; } .flt-q.flt-fx { flex:1 1 140px; width:auto; max-width:230px; } .srch-in { height:34px; border-radius:6px; border-color:#5b4fe0; } .srch-in:hover { border-color:#5b4fe0; }
+.mk-sel { height:34px; border-radius:6px; border-color:#e2e8f0; } .cal-toggle, .cal-today-btn { height:34px; border-radius:6px; } .cal-navbtn { width:34px; height:34px; border-radius:6px; } .filter-row .more-btn { height:34px; border-radius:6px; }
+.cal-toggle { background:#f8fafc; border-color:#e2e8f0; font-size:12px; } #view-calendar .cal-chip, #evChips .cal-chip, #rankFilters .cal-chip { height:34px; border-radius:6px; }
+@media (max-width:767px){ .flt, .flt-rs, .srch-in, .mk-sel, .cal-today-btn, .cal-toggle, #view-calendar .cal-chip, #evChips .cal-chip, #rankFilters .cal-chip { height:36px; } .cal-navbtn { width:36px; height:36px; } .flt-q, .flt-q.flt-w, .flt-q.flt-fx { width:100%; max-width:none; flex-basis:100%; } }
 /* 대시보드 카드 공통: 머리(제목 + 오른쪽 버튼/설명)는 높이 28px 기준 가운데, 아래 구분선 */
 .card-p { padding:14px 20px 20px; }
 .card-hd { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:41px; padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid #eceef1; }
@@ -1356,7 +1368,8 @@ html[data-theme="light"] .theme-seg:not(.to-dark) button[data-t="light"], html[d
 .shadow-lg { box-shadow:0 1px 2px rgba(15,23,42,.03) !important; }
 #rankTools { border:1px solid #e8ecf2; }
 /* 스팀 차트 (12/01): 흰 바탕용 구간 · 비교선 색 */
-#view-steam, #steamPanel { --stm-h2:#b9b1f7; --stm-h3:#e2deff; --stm-ln:#dfe3e9; --stm-s1:#5b4fe0; --stm-s2:#008f80; --stm-s3:#c2700a; --stm-gb:rgba(16,24,40,.022); --stm-gl:rgba(16,24,40,.08); --stm-hb:rgba(16,24,40,.035); --stm-hl:rgba(16,24,40,.14); }
+#view-steam, #steamPanel { --stm-h2:#b9b1f7; --stm-h3:#e2deff; --stm-ln:#dfe3e9; --stm-s1:#5b4fe0; --stm-s2:#008f80; --stm-s3:#c2700a; --stm-gb:rgba(16,24,40,.022); --stm-gl:rgba(16,24,40,.08); --stm-hb:#eef1f6; --stm-hl:#cbd5e1; }
+#view-steam .card { border-color:#e2e8f0 !important; } .stm-tb th { color:rgb(51,65,85) !important; } .stm-tb th.stm-gp { color:rgb(100,116,139) !important; }   /* rgb(): 아래 '따뜻한 회색' 치환에서 빼려고 */
 #stmTabs .mk-sec.on { color:#5046c8; }   /* 선택 탭 글자: 다크용 연보라가 흰 바탕에서 안 보임 */
 #steamPanel:not(.translate-x-full) { box-shadow:-12px 0 32px rgba(16,24,40,.12) !important; }
 /* 테마 스위치: 밝은 바탕 위 흰 캡슐 */
@@ -1727,7 +1740,7 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
           <button type="button" data-v="month" onclick="mkRankPeriodSet('month')">월간</button>
           <button type="button" data-v="week" onclick="mkRankPeriodSet('week')">주간</button>
         </div>
-        <select id="mkMonthlySel" class="mk-sel" onchange="mkMonthly[mkMonthly.period === 'week' ? 'wk' : 'ym'] = this.value; mkMonthly.all = false; mkRender()" aria-label="기간 선택"></select>
+        <label class="flt"><span>기간:</span><select id="mkMonthlySel" onchange="mkMonthly[mkMonthly.period === 'week' ? 'wk' : 'ym'] = this.value; mkMonthly.all = false; mkRender()" aria-label="기간 선택"></select><i class="fa-solid fa-chevron-down"></i></label>
         <div class="mk-tabs" data-tab="monthly"></div>
       </div>
       <div class="mk-asof-slot"></div>
@@ -1755,15 +1768,16 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
         <button type="button" class="pos-type" data-v="bal" onclick="mkPosSet('view','bal')"><span class="h"><i></i>균형형<b class="n" id="mkPosN-bal">-</b></span><small>매출·인기 차이가 2배 안쪽</small></button>
         <button type="button" class="pos-type" data-v="pop" onclick="mkPosSet('view','pop')"><span class="h"><i></i>인기형<b class="n" id="mkPosN-pop">-</b></span><small>인기가 매출보다 2배 이상 높음</small></button>
       </div>
-      <div class="flex flex-wrap items-center gap-2 mb-3" data-nosnap>
+      <div class="flex flex-wrap items-center gap-2 mb-3 flt-set" data-nosnap>
         <div class="mk-seg" id="mkPosPeriod">
           <button type="button" data-v="d1" onclick="mkPosSet('period','d1')">전일</button>
           <button type="button" data-v="7d" onclick="mkPosSet('period','7d')">7일</button>
           <button type="button" data-v="30d" onclick="mkPosSet('period','30d')">30일</button>
         </div>
-        <select id="mkPosGenre" class="mk-sel" onchange="mkPosSet('genre', this.value)" aria-label="장르 필터"><option value="">전체 장르</option></select>
-        <select id="mkPosPub" class="mk-sel max-w-[180px]" onchange="mkPosSet('pub', this.value)" aria-label="퍼블리셔 필터"><option value="">전체 퍼블리셔</option></select>
-        <div class="srch w-48"><i class="fa-solid fa-magnifying-glass srch-ic" aria-hidden="true"></i><input id="mkPosSearch" list="mkPosNames" class="srch-in" placeholder="강조할 게임 검색" autocomplete="off" oninput="mkPosSet('q', this.value)"><datalist id="mkPosNames"></datalist><button type="button" class="srch-x" onclick="document.getElementById('mkPosSearch').value=''; mkPosSet('q','')" aria-label="검색 지우기"><i class="fa-solid fa-xmark"></i></button></div>
+        <label class="flt"><span>장르:</span><select id="mkPosGenre" class="flt-v" onchange="mkPosSet('genre', this.value)" aria-label="장르 필터"><option value="">전체</option></select><i class="fa-solid fa-chevron-down"></i></label>
+        <label class="flt"><span>퍼블리셔:</span><select id="mkPosPub" class="flt-v" onchange="mkPosSet('pub', this.value)" aria-label="퍼블리셔 필터"><option value="">전체</option></select><i class="fa-solid fa-chevron-down"></i></label>
+        <button type="button" class="flt-rs" onclick="mkPos.genre = ''; mkPosSet('pub', '')">초기화 <i class="fa-solid fa-rotate-left"></i></button>
+        <div class="srch flt-q"><i class="fa-solid fa-magnifying-glass srch-ic" aria-hidden="true"></i><input id="mkPosSearch" list="mkPosNames" class="srch-in" placeholder="강조할 게임 검색" autocomplete="off" oninput="mkPosSet('q', this.value)"><datalist id="mkPosNames"></datalist><button type="button" class="srch-x" onclick="document.getElementById('mkPosSearch').value=''; mkPosSet('q','')" aria-label="검색 지우기"><i class="fa-solid fa-xmark"></i></button></div>
       </div>
       <p class="text-[12px] text-slate-300 mb-2">매출·인기 모두 TOP100인 게임만 · 마우스를 올리면 이동 경로</p>
       <div class="relative h-[420px] md:h-[500px]"><canvas id="mkPosChart"></canvas></div>
@@ -1830,14 +1844,15 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
 <div id="view-steam" class="hidden space-y-3">
   <nav class="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-slate-800" id="stmTabs"></nav>
   <div class="filter-row">
-    <div class="filter-l">
-      <label class="stm-f">차트인 국가<select id="stmCc" class="mk-sel"></select></label>
-      <label class="stm-f">출시국가<select id="stmAv" class="mk-sel"></select></label>
-      <label class="stm-f">장르<select id="stmTg" class="mk-sel"></select></label>
-      <label class="stm-f">가격<select id="stmFr" class="mk-sel"><option value="">전체</option><option value="1">무료</option><option value="0">유료</option></select></label>
-      <label class="stm-f">출시<select id="stmRl" class="mk-sel"><option value="">전체</option><option value="30">30일 이내</option><option value="365">1년 이내</option></select></label>
-      <label class="srch" style="width:210px"><i class="fa-solid fa-magnifying-glass srch-ic"></i><input id="stmQ" class="srch-in" placeholder="게임 · 퍼블리셔 검색" aria-label="스팀 게임 검색"></label>
+    <div class="filter-l flt-set">
+      <label class="flt"><span>차트인:</span><select id="stmCc" class="flt-v"></select><i class="fa-solid fa-chevron-down"></i></label>
+      <label class="flt"><span>출시국가:</span><select id="stmAv" class="flt-v"></select><i class="fa-solid fa-chevron-down"></i></label>
+      <label class="flt"><span>장르:</span><select id="stmTg" class="flt-v"></select><i class="fa-solid fa-chevron-down"></i></label>
+      <label class="flt"><span>가격:</span><select id="stmFr" class="flt-v"><option value="">전체</option><option value="1">무료</option><option value="0">유료</option></select><i class="fa-solid fa-chevron-down"></i></label>
+      <label class="flt"><span>출시:</span><select id="stmRl" class="flt-v"><option value="">전체</option><option value="30">30일 이내</option><option value="365">1년 이내</option></select><i class="fa-solid fa-chevron-down"></i></label>
+      <button type="button" id="stmReset" class="flt-rs">초기화 <i class="fa-solid fa-rotate-left"></i></button>
     </div>
+    <label class="srch flt-q"><i class="fa-solid fa-magnifying-glass srch-ic"></i><input id="stmQ" class="srch-in" placeholder="게임 · 퍼블리셔 검색" aria-label="스팀 게임 검색"></label>
   </div>
   <div class="filter-row"><div id="stmCnt" class="text-[12px] muted"></div><span class="asof" id="stmAsof"></span></div>
   <section class="card rounded-xl overflow-hidden"><div class="stm-tb thin-scroll"><table><thead id="stmHd"></thead><tbody id="stmBd"></tbody></table></div><div id="stmEm" class="muted text-xs py-10 text-center">스팀 차트를 불러오는 중...</div></section>
@@ -1860,10 +1875,12 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
 
 <div id="view-news" class="hidden space-y-3">
   <div class="cal-bar">
-    <div class="flex items-center gap-2 flex-wrap">
-      <label class="srch nw-srch" style="width:380px"><i class="fa-solid fa-magnifying-glass srch-ic"></i><input id="nwQ" class="srch-in" placeholder="뉴스 검색" oninput="nwRender()"><select id="nwQF" onchange="nwRender()" aria-label="검색 대상"><option value="">전체</option><option value="g">게임명</option><option value="c">회사</option></select></label>
+    <div class="flex items-center gap-2 flex-wrap flt-set">
+      <label class="flt"><span>검색 대상:</span><select id="nwQF" class="flt-v" onchange="nwRender()" aria-label="검색 대상"><option value="">전체</option><option value="g">게임명</option><option value="c">회사</option></select><i class="fa-solid fa-chevron-down"></i></label>
+      <button type="button" class="flt-rs" onclick="document.getElementById('nwQF').value=''; nwRender()">초기화 <i class="fa-solid fa-rotate-left"></i></button>
+      <span id="nwUpd" class="text-[11px]" style="color:#a5a4a0"></span>
     </div>
-    <span id="nwUpd" class="text-[11px] ml-auto" style="color:#a5a4a0"></span>
+    <label class="srch flt-q" style="width:380px;max-width:100%"><i class="fa-solid fa-magnifying-glass srch-ic"></i><input id="nwQ" class="srch-in" placeholder="뉴스 검색" oninput="nwRender()"></label>
   </div>
   <div class="nw-cols" id="nwList"></div>
 </div>
@@ -1880,7 +1897,6 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
       <label class="cal-toggle"><input type="checkbox" id="calMobileOnly" onchange="renderCalendar()"><span class="knob"></span>모바일(멀티 플랫폼)만 보기</label>
     </div>
     <div class="flex items-center gap-2 ml-auto">
-      <div class="srch w-48"><i class="fa-solid fa-magnifying-glass srch-ic" aria-hidden="true"></i><input id="calSearch" class="srch-in" placeholder="게임 검색" autocomplete="off" oninput="calSearchInput(this.value)"><button type="button" class="srch-x" onclick="document.getElementById('calSearch').value=''; calSearchInput('')" aria-label="검색 지우기"><i class="fa-solid fa-xmark"></i></button></div>
       <div class="mk-seg" id="calCapRow" title="칸당 표시">
         <span id="calCapSel" class="contents">
           <button type="button" data-c="4" onclick="setCalCap(4)" class="on">4개</button>
@@ -1891,6 +1907,7 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
         <button type="button" data-v="grid" onclick="setCalView('grid')" title="달력" aria-label="달력 보기"><i class="fa-regular fa-calendar"></i></button>
         <button type="button" data-v="list" onclick="setCalView('list')" title="목록" aria-label="목록 보기"><i class="fa-solid fa-list"></i></button>
       </div>
+      <div class="srch w-48"><i class="fa-solid fa-magnifying-glass srch-ic" aria-hidden="true"></i><input id="calSearch" class="srch-in" placeholder="게임 검색" autocomplete="off" oninput="calSearchInput(this.value)"><button type="button" class="srch-x" onclick="document.getElementById('calSearch').value=''; calSearchInput('')" aria-label="검색 지우기"><i class="fa-solid fa-xmark"></i></button></div>
     </div>
   </div>
 
@@ -1967,10 +1984,10 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
   <div class="filter-row">
     <div class="filter-l">
       <div class="scope-slot" data-for="watch"></div>
-      <select id="wlSort" class="mk-sel" onchange="watchState.sort = this.value; renderWatchPage()" aria-label="정렬">
+      <label class="flt"><span>정렬:</span><select id="wlSort" onchange="watchState.sort = this.value; renderWatchPage()" aria-label="정렬">
         <option value="event">변동 있는 게임 먼저</option><option value="sales">매출 순위순</option><option value="popular">인기 순위순</option><option value="added">최근 등록순</option>
-      </select>
-      <button type="button" class="more-btn h-8" onclick="searchLoadWatch()"><i class="fa-solid fa-chart-line mr-1.5"></i>순위 비교에 모두 넣기</button>
+      </select><i class="fa-solid fa-chevron-down"></i></label>
+      <button type="button" class="more-btn" onclick="searchLoadWatch()"><i class="fa-solid fa-chart-line mr-1.5"></i>순위 비교에 모두 넣기</button>
     </div>
     <p class="asof" id="wlSub">-</p>
   </div>
@@ -1981,10 +1998,9 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
 <div id="view-ranking" class="hidden space-y-4">
   <section id="rankTools" class="card rounded-xl px-4 py-3 sticky z-20 shadow-lg shadow-black/30">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <div class="scope-slot" data-for="ranking"></div>
-      <div class="srch flex-1 min-w-[200px] max-w-[300px]"><i class="fa-solid fa-magnifying-glass srch-ic" aria-hidden="true"></i><input id="rankSearch" class="srch-in" placeholder="게임 검색" autocomplete="off" oninput="rankState.q = this.value; renderRanking()"><button type="button" class="srch-x" onclick="document.getElementById('rankSearch').value=''; rankState.q=''; renderRanking()" aria-label="검색 지우기"><i class="fa-solid fa-xmark"></i></button></div>
-      <span class="hidden lg:block w-px h-5 bg-slate-700" aria-hidden="true"></span>
-      <div class="flex flex-wrap items-center gap-1.5 flex-1" id="rankFilters"></div>
+      <div class="scope-slot w-full" data-for="ranking"></div>
+      <div class="flex flex-wrap items-center gap-2 flt-set" id="rankFilters"></div>
+      <div class="srch flt-q flt-fx"><i class="fa-solid fa-magnifying-glass srch-ic" aria-hidden="true"></i><input id="rankSearch" class="srch-in" placeholder="게임 검색" autocomplete="off" oninput="rankState.q = this.value; renderRanking()"><button type="button" class="srch-x" onclick="document.getElementById('rankSearch').value=''; rankState.q=''; renderRanking()" aria-label="검색 지우기"><i class="fa-solid fa-xmark"></i></button></div>
     </div>
   </section>
   <div class="mk-seg lg:hidden" id="rkColsSel">
@@ -2010,7 +2026,7 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
     <span id="searchLoadingIndicator" class="hidden text-[11px] font-normal text-indigo-300 mr-auto"><i class="fa-solid fa-spinner fa-spin mr-1"></i>지난 기간 데이터 불러오는 중...</span>
     <div class="flex flex-wrap items-center gap-2">
       <button type="button" class="cal-today-btn" onclick="searchLoadWatch()" title="대시보드 관심 게임을 불러와 비교"><i class="fa-solid fa-star text-amber-400 mr-1"></i>관심 게임</button>
-      <select id="searchPub" class="mk-sel max-w-[190px]" onchange="searchAddPublisher(this.value)" aria-label="퍼블리셔 게임 한 번에 추가"><option value="">퍼블리셔 게임 추가</option></select>
+      <label class="flt"><select id="searchPub" onchange="searchAddPublisher(this.value)" aria-label="퍼블리셔 게임 한 번에 추가"><option value="">퍼블리셔 게임 추가</option></select><i class="fa-solid fa-chevron-down"></i></label>
       <button type="button" class="cal-today-btn" onclick="searchExportCsv()" title="날짜별 순위표를 CSV로 받기"><i class="fa-solid fa-file-arrow-down mr-1"></i>CSV</button>
       <button type="button" class="cal-today-btn" onclick="searchCopyLink()" title="선택한 게임과 기간이 담긴 링크 복사"><i class="fa-solid fa-link mr-1"></i>링크 복사</button>
     </div>
@@ -2085,7 +2101,7 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
 <div id="view-report" class="hidden space-y-4">
   <div class="page-head end">
     <div class="flex flex-wrap items-center gap-2">
-      <select id="rpWeekSel" class="mk-sel" onchange="openReport(this.value)" aria-label="주 선택"></select>
+      <label class="flt"><span>주차:</span><select id="rpWeekSel" style="max-width:260px" onchange="openReport(this.value)" aria-label="주 선택"></select><i class="fa-solid fa-chevron-down"></i></label>
       <button type="button" class="cal-today-btn" onclick="reportCopyLink()"><i class="fa-solid fa-link mr-1"></i>링크 복사</button>
       <button type="button" class="hd-btn hd-report fresh" onclick="reportPrint()"><i class="fa-solid fa-file-pdf"></i>PDF로 저장</button>
     </div>
@@ -3191,12 +3207,13 @@ const STM = (() => {
   }
   function fillFilters(){
     const rest = S.cs.filter(c => !M.includes(c)).sort((a, b) => coll.compare(cn(a), cn(b))), opt = c => `<option value="${c}">${esc(cn(c))}</option>`;
-    $('stmCc').innerHTML = '<option value="">전체 (글로벌)</option>' + [...M, ...rest].map(opt).join('');
+    $('stmCc').innerHTML = '<option value="">전체</option>' + [...M, ...rest].map(opt).join('');
     $('stmAv').innerHTML = '<option value="">전체</option>' + [...M, ...rest].map(opt).join('');
     const T = {}; Object.values(S.games).forEach(g => genre(g).slice(0, 6).forEach(t => T[t] = (T[t] || 0) + 1));
     $('stmTg').innerHTML = '<option value="">전체</option>' + Object.entries(T).sort((a, b) => b[1] - a[1]).slice(0, 30).map(t => `<option>${esc(t[0])}</option>`).join('');
     ['stmCc', 'stmAv', 'stmTg', 'stmFr', 'stmRl'].forEach(i => $(i).onchange = () => { full = false; draw(); });
     $('stmQ').oninput = () => { full = false; draw(); };
+    $('stmReset').onclick = () => { ['stmCc', 'stmAv', 'stmTg', 'stmFr', 'stmRl'].forEach(i => $(i).value = ''); full = false; draw(); };   /* 검색어는 그대로 */
     $('stmMore').onclick = () => { full = !full; draw(); };
     $('stmTabs').onclick = e => { const b = e.target.closest('[data-t]'); if(!b) return; tab = b.dataset.t; full = false; close(); draw(); };
     $('stmBd').onclick = e => { const r = e.target.closest('tr'); if(r) show(r.dataset.a); };
@@ -3219,9 +3236,11 @@ const STM = (() => {
     $('stmMore').classList.toggle('hidden', L.length <= lim); $('stmMore').textContent = full ? (flt ? '50개만 보기' : '50위까지만 보기') : `나머지 ${L.length - lim}개 보기`;
     $('stmEm').classList.toggle('hidden', L.length > 0); $('stmEm').textContent = '조건에 맞는 게임이 없습니다.';
     const ex = tab === 'ccu' ? '<th class="stm-hd">30일 추이</th><th>24시간 최고</th><th>현재 접속</th>' : pre ? '<th>출시일</th>' : '<th class="stm-hd">순위 유지</th>';
-    const CL = cols(cc);
+    /* 열 폭(%): 남는 폭이 게임명에 몰리지 않게 나눔 — [순위, 게임명, 장르, 탭별 칸…, 국가 한 칸, 차트인, 출시국가] */
+    const CL = cols(cc), WD = tab === 'ccu' ? [6, 22, 12, 12, 9, 8.5, 4.25, 6.5, 7] : [6, 31, 16, 10, 5, 8.5, 8.5];
+    let wi = 0; const tw = h => h.replace(/<th/g, () => `<th style="width:${WD[wi++]}%"`);
     const th = h => h.replace(/<th/g, '<th rowspan="2"');   /* 2단 헤더: 국가 칸만 아래 줄, 나머지는 두 줄을 합쳐 세로 중앙 */
-    $('stmHd').innerHTML = `<tr>${th(`<th>순위</th><th>게임명</th><th class="stm-hd">장르</th>${ex}`)}<th class="stm-gp" colspan="${CL.length}">국가별 매출 순위</th>${th('<th>차트인</th><th class="stm-hd">출시국가</th>')}</tr><tr>${CL.map((c, i) => `<th class="stm-c${edge(i, CL.length)}${c === cc ? ' on' : ''}" title="${esc(cn(c))}" aria-label="${esc(cn(c))}">${flag(c)}</th>`).join('')}</tr>`;
+    $('stmHd').innerHTML = `<tr>${th(tw(`<th>순위</th><th>게임명</th><th class="stm-hd">장르</th>${ex}`))}<th class="stm-gp" colspan="${CL.length}">국가별 매출 순위</th>${th((wi++, tw('<th>차트인</th><th class="stm-hd">출시국가</th>')))}</tr><tr>${CL.map((c, i) => `<th style="width:${WD[WD.length - 3]}%" class="stm-c${edge(i, CL.length)}${c === cc ? ' on' : ''}" title="${esc(cn(c))}" aria-label="${esc(cn(c))}">${flag(c)}</th>`).join('')}</tr>`;
     $('stmBd').innerHTML = L.slice(0, N).map(x => { const g = S.games[x.a], n = g.ranks.length; let mv = '';
       if(tab === 'sales'){ const d = x.lw - x.r; mv = x.lw <= 0 ? (x.wk > 1 ? '<small class="stm-mu">재진입</small>' : '<small class="stm-nw">신규</small>') : d > 0 ? `<small class="stm-up">▲${d}</small>` : d < 0 ? `<small class="stm-dn">▼${-d}</small>` : '<small class="stm-mu">–</small>'; }
       const e = tab === 'ccu' ? `<td class="stm-sp stm-hd">${mini(x.a)}</td><td class="stm-nm"><b>${nf(x.m)}</b></td><td class="stm-nm stm-mu">${nf(x.c)}</td>` : pre ? `<td class="stm-nm stm-mu">${g.r ? day(g.r) : '미정'}</td>` : `<td class="stm-nm stm-hd stm-mu">${x.wk > 1 ? x.wk + '주' : '첫 주'}</td>`;
@@ -4263,8 +4282,7 @@ async function openAdsView(){
   L.innerHTML = `<div id="adsToday" class="mb-4"></div>
     <div class="card rounded-xl p-5">
     <div class="mk-card-head flex-wrap gap-3"><div><h3 class="font-semibold text-sm border-l-[3px] border-indigo-500 pl-2.5" id="adsPastT">지난 추적 <span class="muted font-normal" id="adsListN"></span></h3><p class="text-[11px] muted mt-1 pl-[13px]" id="adsPastSub">TOP5 에서 빠진 게임 · 소재 수는 마지막 추적일 기준 누적 · 검색하면 TODAY 게임도 포함 · TOP5 일수는 11/9부터 집계</p></div>
-      <div class="flex flex-wrap items-center gap-3"><label class="cal-toggle"><input type="checkbox" id="adsListZero" ${adsListZero ? 'checked' : ''} onchange="adsListZero=this.checked;adsListPage=0;adsRenderList()"><span class="knob"></span><span>소재 없는 게임 보기 <span class="muted" id="adsListZeroN"></span></span></label><input id="adsListQ" type="search" placeholder="게임 이름 (패키지, 개발사명) 검색" value="${escapeAttr(adsListQ)}" oninput="adsListQ=this.value;adsListPage=0;adsRenderList()" class="h-8 w-56 rounded-md border border-slate-800 bg-slate-900 px-2.5 text-xs">
-        <div class="mk-seg" role="group" aria-label="보기">${[['all', '전체'], ['popular', '인기 추적'], ['sales', '매출 추적']].map(([k, lb]) => `<button type="button" data-k="${k}" onclick="adsListF='${k}';adsListPage=0;adsRenderList()">${lb}</button>`).join('')}</div></div></div>
+      <div class="flex flex-wrap items-center gap-3 w-full"><label class="cal-toggle"><input type="checkbox" id="adsListZero" ${adsListZero ? 'checked' : ''} onchange="adsListZero=this.checked;adsListPage=0;adsRenderList()"><span class="knob"></span><span>소재 없는 게임 보기 <span class="muted" id="adsListZeroN"></span></span></label><div class="mk-seg" role="group" aria-label="보기">${[['all', '전체'], ['popular', '인기 추적'], ['sales', '매출 추적']].map(([k, lb]) => `<button type="button" data-k="${k}" onclick="adsListF='${k}';adsListPage=0;adsRenderList()">${lb}</button>`).join('')}</div><label class="srch flt-q flt-w"><i class="fa-solid fa-magnifying-glass srch-ic"></i><input id="adsListQ" type="search" placeholder="게임 이름 (패키지, 개발사명) 검색" value="${escapeAttr(adsListQ)}" oninput="adsListQ=this.value;adsListPage=0;adsRenderList()" class="srch-in" style="padding-right:10px"></label></div></div>
     <div id="adsListGrid"></div></div>`;
   adsRenderList();
 }
@@ -5776,11 +5794,11 @@ function renderRanking(){
 
   /* 빠른 필터 + 장르 + 퍼블리셔 (인기·매출 합산 개수) */
   const all = [...data.popular.items, ...data.sales.items], count = f => all.filter(x => rankMatchFilter(x, f)).length;
-  const fchip = (f, text, cls) => `<button type="button" class="cal-chip !py-1 !px-2.5 !text-[11px] ${filter === f ? 'on' : ''}" onclick="rankSetFilter('${f}')" aria-pressed="${filter === f}"><span class="${cls}">${text}</span> <b>${count(f)}</b></button>`;
+  const fchip = (f, text, cls) => `<button type="button" class="cal-chip ${filter === f ? 'on' : ''}" onclick="rankSetFilter('${f}')" aria-pressed="${filter === f}"><span class="${cls}">${text}</span> <b>${count(f)}</b></button>`;
   const tally = f => [...all.reduce((m, x) => { const v = f(x); return v && v !== '-' && v !== '미분류' && v !== '미상' ? m.set(v, (m.get(v) || 0) + 1) : m; }, new Map())].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'));
-  const sel = (key, label, list, cur) => `<select class="mk-sel !py-1 !text-[11px] max-w-[170px]" onchange="rankState.${key} = this.value; renderRanking()" aria-label="${label} 필터"><option value="">전체 ${label}</option>${list.map(([g, c]) => `<option value="${escapeAttr(g)}" ${g === cur ? 'selected' : ''}>${escapeHtml(g)} (${c})</option>`).join('')}</select>`;
+  const sel = (key, label, list, cur) => `<label class="flt"><span>${label}:</span><select class="flt-v" onchange="rankState.${key} = this.value; renderRanking()" aria-label="${label} 필터"><option value="">전체</option>${list.map(([g, c]) => `<option value="${escapeAttr(g)}" ${g === cur ? 'selected' : ''}>${escapeHtml(g)} (${c})</option>`).join('')}</select><i class="fa-solid fa-chevron-down"></i></label>`;
   document.getElementById('rankFilters').innerHTML = fchip('up', '급상승', 'rank-up') + fchip('down', '급하락', 'rank-down')
-    + `<span class="ml-auto flex flex-wrap items-center gap-1.5"><span class="hidden lg:block w-px h-5 bg-slate-700" aria-hidden="true"></span><select class="mk-sel !py-1 !text-[11px]" onchange="rankState.sort = this.value; renderRanking()" aria-label="정렬">${[['rank', '순위순'], ['up', '전일 대비 상승순'], ['down', '전일 대비 하락순']].map(([v, t]) => `<option value="${v}" ${v === sort ? 'selected' : ''}>${t}</option>`).join('')}</select>${sel('genre', '장르', tally(x => x.genre), genre)}${sel('pub', '퍼블리셔', tally(x => x.publisher), pub)}</span>`;
+    + `<label class="flt"><span>정렬:</span><select onchange="rankState.sort = this.value; renderRanking()" aria-label="정렬">${[['rank', '순위순'], ['up', '전일 대비 상승순'], ['down', '전일 대비 하락순']].map(([v, t]) => `<option value="${v}" ${v === sort ? 'selected' : ''}>${t}</option>`).join('')}</select><i class="fa-solid fa-chevron-down"></i></label>${sel('genre', '장르', tally(x => x.genre), genre)}${sel('pub', '퍼블리셔', tally(x => x.publisher), pub)}<button type="button" class="flt-rs" onclick="rankState.filter = rankState.genre = rankState.pub = ''; renderRanking()">초기화 <i class="fa-solid fa-rotate-left"></i></button>`;
 
   /* 두 열 목록 */
   const q = getGameKey(rankState.q.trim());
@@ -7386,8 +7404,8 @@ function mkRenderPosition(){
     if(cur && !list.some(([v]) => v === cur)) list.push([cur, 0]);
     document.getElementById(id).innerHTML = `<option value="">${allLabel}</option>` + list.map(([v, c]) => `<option value="${escapeAttr(v)}" ${v === cur ? 'selected' : ''}>${escapeHtml(v)} (${c})</option>`).join('');
   };
-  fill('mkPosGenre', countBy('genre'), mkPos.genre, '전체 장르');
-  fill('mkPosPub', countBy('publisher').slice(0, 40), mkPos.pub, '전체 퍼블리셔');
+  fill('mkPosGenre', countBy('genre'), mkPos.genre, '전체');
+  fill('mkPosPub', countBy('publisher').slice(0, 40), mkPos.pub, '전체');
   document.getElementById('mkPosNames').innerHTML = all.map(it => `<option value="${escapeAttr(it.name)}"></option>`).join('');
   mkPosEnsureFirstSeen();
   document.querySelectorAll('#mkPosView button').forEach(b => { const v = b.dataset.v, on = v === mkPos.view; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); setText('mkPosN-' + v, mkPosShown(D, v).filter(it => MK_POS_VIEWS[v].f(it) && mkPosMatch(it)).length); });
