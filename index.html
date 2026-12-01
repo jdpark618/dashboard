@@ -961,7 +961,7 @@ html.panel-lock { overflow: hidden; }
 .stm-cd { background:#25292d; border-radius:10px; padding:14px; min-width:0; } #steamPanel .stm-cd h3 { margin:0 0 8px; } #steamPanel .stm-cd .stm-h3r { margin:0 0 8px; } #steamPanel .stm-cd .stm-h3r h3 { margin:0; } .stm-cd .stm-chips span, .stm-cd .stm-br2 i { background:#343a3e; }
 .stm-cd .stm-gh:first-of-type { margin-top:8px; }
 .stm-br2 { margin-top:7px; font-size:12.5px; } .stm-br2 p { display:flex; justify-content:space-between; gap:8px; margin:0 0 4px; } .stm-br2 p span:last-child { color:#a0a7ad; white-space:nowrap; } .stm-br2 p b { color:#e8eaed; } .stm-br2 i { display:block; height:5px; border-radius:3px; } .stm-br2 u { display:block; height:100%; border-radius:3px; background:var(--stm-ac); } .stm-cd u.hi { background:#34d399; } .stm-cd u.lo { background:#fbbf24; } .stm-cd b.hi { color:#34d399; } .stm-cd b.mid { color:#a59aff; } .stm-cd b.lo { color:#fbbf24; }
-.stm-now { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px; margin-bottom:6px; font-size:12px; color:#a0a7ad; } .stm-now b { color:#e8eaed; font-size:15px; margin-left:3px; } .stm-now b.big { font-size:24px; line-height:1.15; } .stm-now small { margin-left:auto; font-size:11px; color:#8a9298; }
+.stm-now { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px; margin-bottom:6px; font-size:12px; color:#a0a7ad; } .stm-now b { color:#e8eaed; font-size:15px; margin-left:3px; } .stm-now b.big { font-size:24px; line-height:1.15; }
 @media (min-width:1024px){
   #steamPanel { max-width:none; width:min(calc(100vw - var(--sb-w) - 24px), 1200px); top:52px; height:calc(100vh - 52px); border-top-left-radius:14px; border:1px solid #343a3e; border-right:0; border-bottom:0; } #steamPanel:not(.translate-x-full) { box-shadow:-18px 0 48px rgba(0,0,0,.5); }
   #steamOverlay { top:52px; left:var(--sb-w); background:rgba(10,12,14,.62); } .stm-dh { padding:14px 24px; flex-wrap:nowrap; border-top-left-radius:14px; } .stm-dh .th { width:128px; height:48px; } .stm-dh h2 { font-size:20px; } .stm-db { padding:16px 24px 20px; }
@@ -3273,7 +3273,7 @@ const STM = (() => {
     const meta = [d === pb ? `개발·배급 ${d}` : `개발 ${d} · 배급 ${pb}`, `출시일 ${g.r ? day(g.r) : '미정'}${g.ea ? ' (앞서 해보기)' : ''}`, g.f ? '무료' : g.pr.KR ? g.pr.KR[0] : '', g.ko ? '한국어 지원' : '한국어 미지원'].filter(Boolean).map(esc).join(' · ');
     if(!keep || !sel.some(c => c && keys.includes(c))) sel = keys.length ? [keys[0]] : [];
     const card = (h, cls = '') => `<section class="stm-cd ${cls}">${h}</section>`, prices = !g.f && Object.keys(g.pr).length;
-    const now = cu ? `<div class="stm-now"><span>현재 <b class="big">${nf(cu[2])}</b></span><span>24시간 최고 <b>${nf(cu[3])}</b></span><small>${at(S.at)}</small></div>` : '';
+    const now = cu ? `<div class="stm-now"><span>현재 <b class="big">${nf(cu[2])}</b></span><span>24시간 최고 <b>${nf(cu[3])}</b></span></div>` : '';
     /* 왼쪽 = 동접(현재 · 추이) + 주간 순위 추이 · 가운데 = 국가별 순위 · 오른쪽 = 태그 · 가격 · 평가 */
     openPanel(head(g, meta, a) + `<div class="stm-db">
       <div class="stm-col c1">
