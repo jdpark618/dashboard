@@ -3338,7 +3338,7 @@ const STM = (() => {
     const card = (h, cls = '') => `<section class="stm-cd ${cls}">${h}</section>`, prices = !g.f && Object.keys(g.pr).length;
     const now = cu ? `<div class="stm-now"><span>현재 <b class="big">${nf(cu[2])}</b></span><span>24시간 최고 <b>${nf(cu[3])}</b></span></div>` : '';
     const ccuCd = hasC || (cu && !keys.length) ? card(`<div class="stm-h3r"><h3${hasC ? ' title="과거 기록 출처 SteamCharts"' : ''}>동시접속자 추이</h3>${hasC ? `<div class="mk-seg sm" id="stmSg">${[['30', '30일'], ['90', '90일'], ['all', '전체']].map(x => `<button type="button" data-s="${x[0]}">${x[1]}</button>`).join('')}</div>` : ''}</div>${now}${hasC ? '<div class="stm-st" id="stmCst"></div><div class="stm-ch" id="stmCch"></div>' : '<span class="stm-mu text-xs">과거 기록 없음</span>'}`) : '';
-    const wkCd = keys.length ? card(`${!hasC && cu ? `<div class="stm-h3r"><h3>주간 매출 순위 추이 · 최근 ${W.length}주</h3><span class="stm-now" style="margin:0">${now.replace(/^<div[^>]*>|<\/div>$/g, '').replace(' class="big"', '').replace('현재', '동접 현재')}</span></div>` : `<h3>주간 매출 순위 추이 · 최근 ${W.length}주</h3>`}<div class="stm-pick" id="stmPk"></div><div class="stm-ch" id="stmWk"></div><div class="stm-nt">최대 3개 비교</div>`) : '', chart = hasC || keys.length;
+    const wkCd = keys.length ? card(`${!hasC && cu ? `<div class="stm-h3r"><h3 title="국가는 3개까지 비교">주간 매출 순위 추이 · 최근 ${W.length}주</h3><span class="stm-now" style="margin:0">${now.replace(/^<div[^>]*>|<\/div>$/g, '').replace(' class="big"', '').replace('현재', '동접 현재')}</span></div>` : `<h3 title="국가는 3개까지 비교">주간 매출 순위 추이 · 최근 ${W.length}주</h3>`}<div class="stm-pick" id="stmPk"></div><div class="stm-ch" id="stmWk"></div>`) : '', chart = hasC || keys.length;
     /* 추이가 하나도 없는 게임(인기 찜 · 신작)은 위 칸을 만들지 않고 패널을 내용 높이로 */
     $('steamPanel').classList.toggle('short', !chart);
     openPanel(head(g, meta, a) + `<div class="stm-db thin-scroll">
@@ -3351,6 +3351,10 @@ const STM = (() => {
           ${card(`<h3>태그</h3><div class="stm-chips">${g.t.map(t => `<span>${esc(t)}</span>`).join('')}</div>${same.length ? `<div class="stm-meta" style="margin:10px 0 0">다른 지역판 ${same.map(k => `<button type="button" data-o="${k}">${esc(S.games[k].n)} (${S.games[k].sv.size}개국)</button>`).join(' · ')}</div>` : ''}`, 'grow')}
         </div></div>
       </div></div>`, keep);
+    /* 위 카드 높이 = 아래 카드 높이 (화면이 낮으면 남는 높이까지만). 남으면 패널을 그만큼 짧게 */
+    const P = $('steamPanel'), db = P.querySelector('.stm-db'), r1 = P.querySelector('.stm-r1'), r2 = P.querySelector('.stm-r2');
+    if(r1 && chart && matchMedia('(min-width:1180px)').matches){ const cs = getComputedStyle(db), room = db.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(cs.rowGap || 0) - r2.offsetHeight, h = Math.min(room, Math.max(r2.offsetHeight, 240)), mn = parseFloat(getComputedStyle(r1).minHeight) || 0;
+      if(h < room - 1) P.classList.add('short'); r1.style.cssText = `flex:none;height:${Math.max(h, mn)}px;max-height:none`; }
     if(hasC){ $('stmSg').onclick = e => { if(e.target.dataset.s){ span = e.target.dataset.s; drawCCU(a); } }; drawCCU(a); }
     if(keys.length) drawWk(a, keys);
     $('steamPanel').querySelectorAll('[data-o]').forEach(b => b.onclick = () => show(b.dataset.o)); }
