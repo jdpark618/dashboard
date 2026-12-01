@@ -922,6 +922,41 @@ html.panel-lock { overflow: hidden; }
 .srch-in::placeholder { color:#6f767b; }
 .srch-in:hover { border-color:#50575c; }
 .srch-in:focus { border-color:#6257e8; box-shadow:0 0 0 3px rgba(98,87,232,.2); }
+/* ── 스팀 차트 (12/01): gchart data/steam · 모바일 데이터와 무관 ── */
+.sb-item > i.fa-steam { width:20px; flex:none; font-size:18px; text-align:center; color:#929ba1; } .sb-item:hover > i.fa-steam { color:#a0a7ad; } .sb-item.active > i.fa-steam { color:#a59aff; }
+.tb-ic i.fa-steam { font-size:17px; }
+#view-steam, #steamPanel { --stm-ac:#a59aff; --stm-h1:#a59aff; --stm-h2:#5046c8; --stm-h3:#302d4d; --stm-s1:#8b7ff5; --stm-s2:#1aa392; --stm-s3:#bd7d10; --stm-mu:#a0a7ad; --stm-sf:#202428; --stm-s0:#292f33; --stm-ln:#343a3e; --stm-fg:#e8eaed; }
+#view-steam { max-width:1280px; margin:0 auto; }
+.stm-f { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#a0a7ad; } .stm-f .mk-sel { max-width:140px; }
+.stm-tb { overflow-x:auto; } .stm-tb table { width:100%; border-collapse:collapse; font-size:13px; }
+.stm-tb th { font-size:12px; font-weight:600; color:#a0a7ad; text-align:center; padding:10px 4px; white-space:nowrap; border-bottom:1px solid var(--line); }
+.stm-tb td { padding:6px 4px; text-align:center; vertical-align:middle; border-top:1px solid var(--line); } .stm-tb tbody tr:first-child td { border-top:0; }
+.stm-tb tbody tr { cursor:pointer; transition:background .12s; } .stm-tb tbody tr:hover, .stm-tb tbody tr.on { background:rgba(41,47,51,.7); }
+.stm-rk { width:62px; font-weight:800; font-size:15px; } .stm-rk small { display:block; font-size:11px; font-weight:600; } .stm-up { color:#f87171; } .stm-dn { color:#60a5fa; } .stm-nw { color:#a59aff; }
+.stm-tb td.stm-gm { text-align:left; } .stm-g { display:flex; align-items:center; gap:11px; min-width:250px; text-align:left; } .stm-g b { display:block; font-size:13.5px; line-height:1.35; overflow-wrap:anywhere; } .stm-g small { font-size:11.5px; color:#a0a7ad; }
+.stm-th { flex:none; width:92px; height:35px; border-radius:4px; background:#292f33; object-fit:cover; display:block; }
+.stm-tg { font-size:11.5px; color:#a0a7ad; max-width:120px; } .stm-mu { color:#a0a7ad; font-weight:400; } .stm-cs { min-width:290px; } .stm-nm { white-space:nowrap; }
+.stm-fs { display:flex; align-items:center; justify-content:center; } .stm-fr { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; font-weight:700; } .stm-fr.r1 { color:#a59aff; } .stm-fr.r3 { font-weight:500; } .stm-fr.foc { font-size:15px; }
+.stm-sl { color:#6f767b; margin:0 5px; } .stm-mo { margin-left:9px; padding:3px 8px; border-radius:6px; background:#292f33; color:#a0a7ad; font-size:12px; font-weight:700; white-space:nowrap; } .stm-mo:hover { color:#e8eaed; }
+.stm-sp svg { display:block; width:120px; height:30px; margin:0 auto; }
+#steamPanel h3 { font-size:13px; font-weight:700; margin:22px 0 8px; } .stm-meta { font-size:12.5px; line-height:1.6; color:#a0a7ad; margin-bottom:10px; overflow-wrap:anywhere; } .stm-meta button, .stm-go { color:#a59aff; font-weight:600; }
+.stm-chips { display:flex; flex-wrap:wrap; gap:5px; } .stm-chips span { background:#292f33; border-radius:5px; padding:3px 7px; font-size:12px; }
+.stm-kpi { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; } .stm-kpi div { background:#292f33; border-radius:8px; padding:10px 12px; } .stm-kpi span { display:block; font-size:12px; color:#a0a7ad; } .stm-kpi b { font-size:22px; }
+.stm-h3r { display:flex; justify-content:space-between; align-items:center; margin:22px 0 8px; } #steamPanel .stm-h3r h3 { margin:0; }
+.stm-st { display:flex; flex-wrap:wrap; gap:4px 18px; font-size:12px; color:#a0a7ad; margin-bottom:6px; } .stm-st b { color:#e8eaed; font-size:13px; margin-left:5px; } .stm-nt { font-size:11.5px; color:#a0a7ad; margin-top:6px; }
+.stm-ch { position:relative; } .stm-ch svg { display:block; width:100%; height:auto; overflow:visible; } .stm-ch text { fill:#a0a7ad; font-size:11px; } .stm-ch text.en { fill:#e8eaed; }
+.stm-tip { position:absolute; top:0; transform:translateX(-50%); pointer-events:none; background:#292f33; border:1px solid #343a3e; border-radius:6px; padding:4px 8px; font-size:12px; white-space:nowrap; z-index:1; } .stm-tip[hidden] { display:none; }
+.stm-dist { display:flex; gap:2px; height:10px; } .stm-dist i { display:block; min-width:4px; } .stm-dist i:first-child { border-radius:4px 0 0 4px; } .stm-dist i:last-child { border-radius:0 4px 4px 0; } .stm-dist i:only-child { border-radius:4px; }
+.stm-b1 { background:var(--stm-h1); } .stm-b2 { background:var(--stm-h2); } .stm-b3 { background:var(--stm-h3); } .stm-b4 { background:var(--stm-ln); }
+.stm-dl { display:flex; flex-wrap:wrap; gap:4px 14px; margin:7px 0 2px; font-size:12px; color:#a0a7ad; } .stm-dl span { display:inline-flex; gap:5px; align-items:center; } .stm-dl i { width:9px; height:9px; border-radius:2px; } .stm-dl b { color:#e8eaed; }
+.stm-gh { font-size:12px; font-weight:700; margin:12px 0 6px; padding-bottom:4px; border-bottom:1px solid var(--line); } .stm-gl { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:6px 14px; } .stm-gl span { display:flex; gap:6px; align-items:center; font-size:12.5px; } .stm-gl b { margin-left:auto; }
+#steamPanel details { margin-top:12px; font-size:12px; color:#a0a7ad; } #steamPanel summary { cursor:pointer; } .stm-na { display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:8px; } .stm-na span { display:inline-flex; gap:5px; align-items:center; } .stm-na.off img { filter:grayscale(1); opacity:.55; }
+.stm-pick { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; } .stm-pick button { border:1px solid #343a3e; border-radius:999px; padding:4px 10px; font-size:12px; display:inline-flex; gap:6px; align-items:center; color:#a0a7ad; } .stm-pick button[aria-pressed=true] { color:#e8eaed; font-weight:700; border-color:#a0a7ad; } .stm-pick i { width:9px; height:9px; border-radius:50%; background:#343a3e; }
+.stm-pt { width:100%; font-size:13px; } .stm-pt td { padding:5px 0; border-top:1px solid var(--line); } .stm-pt tr:first-child td { border-top:0; } .stm-pt td + td { text-align:right; }
+.stm-rv { display:flex; flex-wrap:wrap; gap:4px 18px; align-items:baseline; font-size:12.5px; color:#a0a7ad; padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid var(--line); } .stm-rv b { color:#e8eaed; font-size:13px; } .stm-rv b.big { font-size:26px; }
+.stm-br { display:grid; grid-template-columns:118px 1fr 40px 84px; gap:8px; align-items:center; margin-bottom:6px; font-size:12.5px; } .stm-br i { display:block; height:8px; border-radius:4px; background:#292f33; } .stm-br u { display:block; height:100%; border-radius:4px; background:var(--stm-ac); } .stm-br > :nth-child(n+3) { text-align:right; }
+.stm-lst { margin-top:10px; } .stm-lst .stm-fr { display:flex; gap:8px; padding:9px 2px; border-bottom:1px solid var(--line); font-size:13.5px; } .stm-lst b { margin-left:auto; }
+@media (max-width:720px){ .stm-tg, .stm-hd { display:none; } .stm-g { min-width:150px; gap:8px; } .stm-th { width:60px; height:23px; } .stm-rk { width:40px; } .stm-cs { min-width:190px; } .stm-fs { flex-wrap:wrap; row-gap:3px; } }
 #adsListQ { outline:2px solid #a59aff; outline-offset:0; border-radius:6px; }   /* 마케팅 추적 (11/30): 검색창 강조 기본 (누르지 않아도) */
 #searchQuery { border-color:#6257e8; box-shadow:0 0 0 3px rgba(98,87,232,.2); }   /* 순위 비교 (11/17): 검색이 주 기능이라 처음부터 강조 */
 .srch-x { position:absolute; right:8px; top:50%; transform:translateY(-50%); color:#6f767b; font-size:12px; padding:2px 4px; }
@@ -1322,6 +1357,7 @@ html[data-theme="light"] .theme-seg:not(.to-dark) button[data-t="light"], html[d
     <button class="sb-item" data-view="dashboard" onclick="switchView('dashboard')" data-tip="일간 요약"><i data-lucide="gauge"></i><span class="sb-tx">일간 요약</span></button>
     <button id="reportBtn" class="sb-item sb-rep kr-only" data-view="report" onclick="openReport()" data-tip="주간 리포트"><i data-lucide="file-chart-column"></i><span class="sb-tx">주간 리포트</span><span id="reportNew" class="hd-new hidden">NEW</span></button>
     <button class="sb-item sb-hot" data-view="ads" onclick="switchView('ads')" data-tip="마케팅 추적"><i data-lucide="megaphone"></i><span class="sb-tx">마케팅 추적</span><span class="hd-new">HOT</span></button>
+    <button class="sb-item" data-view="steam" onclick="switchView('steam')" data-tip="스팀 차트"><i class="fa-brands fa-steam"></i><span class="sb-tx">스팀 차트</span></button>
     <button class="sb-item" data-view="watch" onclick="switchView('watch')" data-tip="관심 게임"><i data-lucide="star"></i><span class="sb-tx">관심 게임</span><span id="sbWatchN" class="sb-tx sb-cnt"></span></button>
     <div class="sb-group raw">분석</div>
     <button class="sb-item" data-view="global" onclick="switchView('global')" data-tip="글로벌 순위"><i data-lucide="globe"></i><span class="sb-tx">글로벌 순위</span></button>
@@ -1732,6 +1768,26 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
 <!-- CALENDAR VIEW -->
 <!-- 행사 달력 (11/09): 직접 관리하는 공개 구글 캘린더를 gchart 가 6시간마다 data/events.json 으로 받아 두고 여기서 직접 그림.
      왼쪽 월 달력(여러 날 행사 = 막대 3줄까지 · 당일 일정 = 점 줄) + 오른쪽 고른 날짜 일정. 나라·스토어와 무관 -->
+<!-- 스팀 차트 (12/01) -->
+<div id="view-steam" class="hidden space-y-3">
+  <nav class="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-slate-800" id="stmTabs"></nav>
+  <div class="filter-row">
+    <div class="filter-l">
+      <label class="stm-f">차트인 국가<select id="stmCc" class="mk-sel"></select></label>
+      <label class="stm-f">차트인 수<select id="stmSc" class="mk-sel"><option value="">전체</option><option value="20">20개국 이상</option><option value="10">10개국 이상</option><option value="2">2개국 이상</option><option value="1">1개국만</option></select></label>
+      <label class="stm-f">출시국가<select id="stmAv" class="mk-sel"></select></label>
+      <label class="stm-f">장르<select id="stmTg" class="mk-sel"></select></label>
+      <label class="stm-f">가격<select id="stmFr" class="mk-sel"><option value="">전체</option><option value="1">무료</option><option value="0">유료</option></select></label>
+      <label class="stm-f">출시<select id="stmRl" class="mk-sel"><option value="">전체</option><option value="30">30일 이내</option><option value="365">1년 이내</option></select></label>
+      <label class="cal-toggle"><input type="checkbox" id="stmKo"><span class="knob"></span><span>한국어 지원</span></label>
+      <label class="srch" style="width:210px"><i class="fa-solid fa-magnifying-glass srch-ic"></i><input id="stmQ" class="srch-in" placeholder="게임 · 퍼블리셔 검색" aria-label="스팀 게임 검색"></label>
+    </div>
+  </div>
+  <div class="filter-row"><div id="stmCnt" class="text-[12px] muted"></div><span class="asof" id="stmAsof"></span></div>
+  <section class="card rounded-xl overflow-hidden"><div class="stm-tb thin-scroll"><table><thead id="stmHd"></thead><tbody id="stmBd"></tbody></table></div><div id="stmEm" class="muted text-xs py-10 text-center">스팀 차트를 불러오는 중...</div></section>
+  <button type="button" id="stmMore" class="more-btn hidden"></button>
+</div>
+
 <div id="view-events" class="hidden space-y-3">
   <div class="cal-bar">
     <div class="flex items-center gap-2">
@@ -2023,6 +2079,8 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
 
 
 <!-- GAME DETAIL SIDE PANEL (매출·인기 순위 데이터) -->
+<div id="steamOverlay" class="fixed inset-0 bg-black/70 z-40 hidden opacity-0 transition-opacity duration-300"></div>
+<div id="steamPanel" class="fixed top-0 right-0 w-full max-w-[520px] h-full bg-slate-900 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 overflow-y-auto thin-scroll border-l border-slate-700 px-5 pb-8" style="visibility:hidden" role="dialog" aria-label="스팀 게임 상세"></div>
 <div id="detailOverlay" class="fixed inset-0 bg-black/70 z-40 hidden opacity-0 transition-opacity duration-300" onclick="closeGameDetail()"></div>
 <div id="detailPanel" class="fixed top-0 right-0 w-full max-w-[520px] h-full bg-slate-900 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 overflow-y-auto thin-scroll border-l border-slate-700 flex flex-col" role="dialog" aria-labelledby="detailTitle">
   <div class="gd-hd px-5 pt-4 pb-3 border-b border-slate-800 sticky top-0 bg-slate-900/95 backdrop-blur z-20">
@@ -2952,7 +3010,7 @@ function sbSync(){
   });
   document.querySelectorAll('.sb-sub button, #sbFly button').forEach(b => b.classList.toggle('on', b.dataset.go === key));
   const item = group ? group.firstElementChild : document.querySelector(`.sb-item[data-view="${currentView}"]`);
-  const name = item?.querySelector('.sb-tx')?.textContent || '', icon = item?.querySelector('svg')?.outerHTML || '';
+  const name = item?.querySelector('.sb-tx')?.textContent || '', icon = item?.querySelector('svg, i.fa-steam')?.outerHTML || '';
   const chev = '<svg class="tb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
   let crumb = group ? `<span class="tb-par">${name}</span>${chev}<b>${SB_LABEL[key] || ''}</b>` : `<b>${name}</b>`;
   /* 게임 상세가 열려 있으면 마지막에 게임 이름 (앞 단계는 보조 글자로) */
@@ -3010,7 +3068,7 @@ function switchView(view){
   sbDrawer(false); sbSync();
   if(!document.getElementById('detailPanel').classList.contains('translate-x-full')) closeGameDetail();
   document.documentElement.dataset.view = view;
-  ['dashboard','global','watch','ranking','market','business','search','ads','calendar','events','news','database','report'].forEach(v => {
+  ['dashboard','global','watch','ranking','market','business','search','ads','steam','calendar','events','news','database','report'].forEach(v => {
     const el = document.getElementById(`view-${v}`);
     if(el) el.classList.toggle('hidden', v==='database' ? !(view==='sales'||view==='popular'||view==='newReleases') : view!==v);
   });
@@ -3020,6 +3078,8 @@ function switchView(view){
   if(view==='business')work.push(openBusinessAnalysis());
   if(view==='search')work.push(openSearchView());
   if(view==='ads')work.push(openAdsView());
+  STM.close();
+  if(view==='steam')work.push(STM.open());
   if(view==='calendar')work.push(ensureCalendarMonthLoaded());
   if(view==='events')openEventsView();
   if(view==='news')work.push(openNewsView());
@@ -3035,6 +3095,163 @@ function switchView(view){
 }
 /* 스토어·국가 선택을 지금 페이지 칸으로: both = 스토어+국가, store = 스토어만(4개국을 함께 보는 화면)
    country = 국가만(두 스토어를 나란히 보는 일간 마켓별 순위). 신작 달력 · 신작 DB · 신작 동향 · 주간 리포트는 없음 */
+/* ── 스팀 차트 (12/01) ──
+   gchart data/steam: sales(주간 매출 29개국+글로벌) · daily(동접·찜·신작) · games · reviews · weeks/주차 · ccu_base(과거, SteamCharts) + ccu/월 (일 최고 동접, UTC 하루)
+   모바일 순위 · 관심 게임 · 통합 검색 · 스토어/국가 선택과 무관 */
+const STM = (() => {
+  const $ = id => document.getElementById(id), esc = escapeHtml, nf = n => n.toLocaleString('ko-KR'), coll = new Intl.Collator('ko');
+  const M = ['KR', 'US', 'JP', 'TW', 'CN'], TABS = [['sales', '매출 (주간)'], ['ccu', '동시접속'], ['wish', '인기 찜'], ['new', '인기 신작']], MAX = 4, SC = ['var(--stm-s1)', 'var(--stm-s2)', 'var(--stm-s3)'];
+  /* 장르 칸에서 빼는 태그 (놀이 방식 · 그림체 · 수위) */
+  const SKIP = new Set(['멀티플레이어', '싱글 플레이어', '무료 플레이', '협동', '온라인 협동', '풍부한 스토리', '오픈 월드', '애니메이션', '3D', '2D', '픽셀 그래픽', '귀여운', '여주인공', '선정적 콘텐츠', '신체 노출', '헨타이', '1인칭', '3인칭', 'PvP', 'PvE', '유머', '중세', '판타지', '캐릭터 커스터마이즈', '공상과학', '인디', '탐험', '좀비', '분위기 있는', '다크 판타지', '성인용', '고어', '폭력', '로컬 협동', '앞서 해보기', '크래프팅', '건설', '누드']);
+  const BK = [['1위', 1, 1], ['2~10위', 2, 10], ['11~30위', 11, 30], ['31~100위', 31, 100]];
+  let S = null, loading = null, W = [], wkH = {}, C = null, tab = 'sales', full = false, cur = null, span = '30', sel = [];
+  const get = async f => { const r = await fetch(`${DATA_BASE}steam/${f}.json`); if(!r.ok) throw new Error(`${f} ${r.status}`); return r.json(); };
+  const day = t => { const d = new Date(t * 1000 + 324e5); return `${d.getUTCFullYear()}.${d.getUTCMonth() + 1}.${d.getUTCDate()}`; };
+  const at = iso => `${+iso.slice(5, 7)}/${+iso.slice(8, 10)} ${iso.slice(11, 16)}`;
+  const cn = c => c === 'GL' ? '글로벌' : S.name[c] || c, flag = c => glFlag(c.toLowerCase(), 'sm'), rt = r => r <= 10 ? 'r1' : r <= 30 ? 'r2' : 'r3';
+  const has = (g, c) => g.sv.has(c), ranks = a => S.games[a].ranks, genre = g => g.t.filter(t => !SKIP.has(t));
+  const thumb = g => g.img && !g.ad ? `<img class="stm-th" src="https://shared.akamai.steamstatic.com/store_item_assets/${esc(g.img)}" loading="lazy" alt="" onerror="this.style.visibility='hidden'">` : '<span class="stm-th"></span>';
+
+  async function load(){
+    const [sl, dl, gm, rv, ix] = await Promise.all(['sales', 'daily', 'games', 'reviews', 'index'].map(f => f === 'reviews' ? get(f).catch(() => ({ games: {} })) : get(f)));
+    const cs = sl.countries.map(c => c[0]), G = gm.games;
+    const T = { cs, name: Object.fromEntries(sl.countries), games: G, sales: {}, start: sl.start, at: dl.updated, now: Date.parse(dl.updated) / 1000, gl: {} };
+    /* 차트인 국가(ranks) 와 출시국가(sv) 는 따로 */
+    for(const k in G){ const no = new Set(G[k].no); G[k].sv = new Set(cs.filter(c => !no.has(c))); G[k].ranks = []; G[k].ls = rv.games[k] || []; }
+    for(const c in sl.sales){ T.sales[c] = sl.sales[c].filter(r => G[r[1]]); if(c !== 'GL') T.sales[c].forEach(r => G[r[1]].ranks.push({ c, r: r[0] })); }
+    T.ccu = dl.ccu.filter(r => G[r[1]]); ['wish', 'new'].forEach(k => T[k] = dl[k].map((a, i) => [i + 1, a]).filter(x => G[x[1]]));
+    S = T;
+    /* 순위 높은 순, 같으면 국가명 내림차순 (정렬은 여기서 한 번만) */
+    for(const k in G) G[k].ranks.sort((x, y) => x.r - y.r || coll.compare(cn(y.c), cn(x.c)));
+    fillFilters();
+    /* 순위 추이 · 동접 추이는 뒤에서 이어 받고, 도착하면 다시 그림 */
+    W = ix.weeks.slice(-12);
+    Promise.all(W.map(w => get('weeks/' + w).catch(() => null))).then(L => L.forEach((j, i) => { if(!j) return; ['GL', ...M].forEach(c => (j[c] || []).forEach((a, r) => { if(G[a]) ((wkH[a] ||= {})[c] ||= Array(W.length).fill(0))[i] = r + 1; })); })).then(() => { if(cur && !$('steamPanel').dataset.list) show(cur, true); });
+    Promise.all([get('ccu_base').catch(() => ({ games: {} })), ...ix.ccu.map(m => get('ccu/' + m).catch(() => ({})))]).then(([b, ...ms]) => {
+      const X = {}; for(const a in b.games) X[a] = { d: Object.fromEntries(b.games[a].d), m: Object.fromEntries(b.games[a].m) };
+      ms.forEach(m => { for(const d in m) for(const a in m[d]){ const x = X[a] ||= { d: {}, m: {} }; x.d[d] = m[d][a]; x.m[d.slice(0, 7)] = Math.max(x.m[d.slice(0, 7)] || 0, m[d][a]); } });
+      let last = ''; for(const a in X) for(const d in X[a].d) if(d > last) last = d;
+      C = { X, last }; if(tab === 'ccu') draw(); if(cur && !$('steamPanel').dataset.list) show(cur, true); });
+  }
+  function fillFilters(){
+    const rest = S.cs.filter(c => !M.includes(c)).sort((a, b) => coll.compare(cn(a), cn(b))), opt = c => `<option value="${c}">${esc(cn(c))}</option>`;
+    $('stmCc').innerHTML = '<option value="">전체 (글로벌)</option>' + [...M, ...rest].map(opt).join('');
+    $('stmAv').innerHTML = '<option value="">전체</option>' + [...M, ...rest].map(opt).join('');
+    const T = {}; Object.values(S.games).forEach(g => genre(g).slice(0, 6).forEach(t => T[t] = (T[t] || 0) + 1));
+    $('stmTg').innerHTML = '<option value="">전체</option>' + Object.entries(T).sort((a, b) => b[1] - a[1]).slice(0, 30).map(t => `<option>${esc(t[0])}</option>`).join('');
+    ['stmCc', 'stmSc', 'stmAv', 'stmTg', 'stmFr', 'stmRl', 'stmKo'].forEach(i => $(i).onchange = () => { full = false; draw(); });
+    $('stmQ').oninput = () => { full = false; draw(); };
+    $('stmMore').onclick = () => { full = !full; draw(); };
+    $('stmTabs').onclick = e => { const b = e.target.closest('[data-t]'); if(!b) return; tab = b.dataset.t; full = false; close(); draw(); };
+    $('stmBd').onclick = e => { const m = e.target.closest('[data-r]'), r = e.target.closest('tr'); if(m) showRanks(m.dataset.r); else if(r) show(r.dataset.a); };
+    $('stmBd').onkeydown = e => { if(e.key === 'Enter' && e.target.matches('tr')) show(e.target.dataset.a); };
+  }
+  function line(a, f){
+    const L = ranks(a), chip = x => `<span class="stm-fr ${rt(x.r)}" title="${esc(cn(x.c))} ${x.r}위">${flag(x.c)}${x.r}</span>`;
+    if(f){ const x = L.find(y => y.c === f); return x ? `<span class="stm-fr foc ${rt(x.r)}">${flag(f)}${x.r}위</span>` : '<span class="stm-mu">–</span>'; }
+    if(!L.length) return '<span class="stm-mu">–</span>';
+    return `<div class="stm-fs">${L.slice(0, MAX).map(chip).join('<span class="stm-sl">/</span>')}${L.length > MAX ? `<button type="button" class="stm-mo" data-r="${a}" aria-label="전체 국가 순위 보기">+${L.length - MAX}</button>` : ''}</div>`;
+  }
+  const rows = cc => tab === 'sales' ? S.sales[cc || 'GL'].map(r => ({ r: r[0], a: r[1], lw: r[2], wk: r[3] })) : tab === 'ccu' ? S.ccu.map(r => ({ r: r[0], a: r[1], c: r[2], m: r[3] })) : S[tab].map(r => ({ r: r[0], a: r[1] }));
+  function draw(){
+    const cc = $('stmCc').value, sc = +$('stmSc').value, av = $('stmAv').value, tg = $('stmTg').value, fr = $('stmFr').value, rl = $('stmRl').value, ko = $('stmKo').checked, q = $('stmQ').value.trim().toLowerCase(), pre = tab === 'wish' || tab === 'new';
+    $('stmTabs').innerHTML = TABS.map(([k, n]) => `<button type="button" data-t="${k}" class="mk-sec${k === tab ? ' on' : ''}" aria-pressed="${k === tab}">${n}</button>`).join('');
+    $('stmAsof').textContent = tab === 'sales' ? `주간 집계 ${day(S.start)} 시작` : `${at(S.at)} 조회`;
+    const L = rows(cc).filter(x => { const g = S.games[x.a], n = g.ranks.length;
+      return (!cc || g.ranks.some(y => y.c === cc)) && (!sc || (sc === 1 ? n === 1 : n >= sc)) && (!av || has(g, av)) && (!tg || g.t.includes(tg)) && (!fr || +g.f === +fr) && (!rl || (g.r && g.r <= S.now && S.now - g.r < rl * 86400)) && (!ko || g.ko) && (!q || [g.n, g.e, ...g.p].join(' ').toLowerCase().includes(q)); });
+    const N = full ? L.length : Math.min(30, L.length);
+    $('stmCnt').textContent = `${nf(L.length)}개 중 ${N}개 표시`;
+    $('stmMore').classList.toggle('hidden', L.length <= 30); $('stmMore').textContent = full ? '30개만 보기' : `나머지 ${L.length - 30}개 보기`;
+    $('stmEm').classList.toggle('hidden', L.length > 0); $('stmEm').textContent = '조건에 맞는 게임이 없습니다.';
+    const ex = tab === 'ccu' ? '<th class="stm-hd">30일 추이</th><th>24시간 최고</th><th>현재 접속</th>' : pre ? '<th>출시일</th>' : '<th class="stm-hd">순위 유지</th>';
+    $('stmHd').innerHTML = `<tr><th>순위</th><th>게임</th><th class="stm-hd">장르</th>${ex}<th>${cc ? esc(cn(cc)) + ' 매출 순위' : '국가별 매출 순위'}</th><th>차트인</th><th class="stm-hd">출시국가</th></tr>`;
+    $('stmBd').innerHTML = L.slice(0, N).map(x => { const g = S.games[x.a], n = g.ranks.length; let mv = '';
+      if(tab === 'sales'){ const d = x.lw - x.r; mv = x.lw <= 0 ? (x.wk > 1 ? '<small class="stm-mu">재진입</small>' : '<small class="stm-nw">신규</small>') : d > 0 ? `<small class="stm-up">▲${d}</small>` : d < 0 ? `<small class="stm-dn">▼${-d}</small>` : '<small class="stm-mu">–</small>'; }
+      const e = tab === 'ccu' ? `<td class="stm-sp stm-hd">${mini(x.a)}</td><td class="stm-nm"><b>${nf(x.m)}</b></td><td class="stm-nm stm-mu">${nf(x.c)}</td>` : pre ? `<td class="stm-nm stm-mu">${g.r ? day(g.r) : '미정'}</td>` : `<td class="stm-nm stm-hd stm-mu">${x.wk > 1 ? x.wk + '주' : '첫 주'}</td>`;
+      return `<tr data-a="${x.a}" tabindex="0" class="${cur == x.a ? 'on' : ''}"><td class="stm-rk">${x.r}${mv}</td><td class="stm-gm"><div class="stm-g">${thumb(g)}<span class="min-w-0"><b>${esc(g.n)}</b><small>${esc(g.p[0] || '')}</small></span></div></td><td class="stm-tg">${esc(genre(g).slice(0, 2).join(' · '))}</td>${e}<td class="stm-cs">${line(x.a, cc)}</td><td class="stm-nm">${n ? `<b>${n}</b><span class="stm-mu">개국</span>` : '–'}</td><td class="stm-nm stm-hd stm-mu">${g.sv.size}개국</td></tr>`; }).join('');
+  }
+  /* 동접: 30일·90일 = 일 최고, 전체 = 월 최고 (끝난 달만). 기록 없는 날은 빈칸 */
+  const dAdd = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  function series(a, k){ const x = C?.X[a]; if(!x) return [];
+    if(k === 'all') return Object.entries(x.m).filter(e => e[0] < dAdd(C.last, 1).slice(0, 7)).sort().map(([m, v]) => [Date.parse(m + '-01T00:00:00Z'), v]);
+    const from = dAdd(C.last, 1 - +k); return Object.entries(x.d).filter(e => e[0] >= from).sort().map(([d, v]) => [Date.parse(d + 'T00:00:00Z'), v]); }
+  function mini(a){ const P = series(a, '30'); if(P.length < 2) return '<span class="stm-mu">–</span>';
+    const t0 = Date.parse(dAdd(C.last, -29) + 'T00:00:00Z'), V = P.map(p => p[1]), mx = Math.max(...V), mn = Math.min(...V), X = t => 3 + (t - t0) / 864e5 * 114 / 29, Y = v => 27 - (v - mn) / ((mx - mn) || 1) * 24, l = P.at(-1);
+    return `<svg viewBox="0 0 120 30" role="img" aria-label="30일 일 최고 동접"><path d="${P.map((p, i) => `${i && p[0] - P[i - 1][0] <= 864e5 ? 'L' : 'M'}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join('')}" fill="none" stroke="var(--stm-ac)" stroke-width="1.6"/><circle cx="${X(l[0])}" cy="${Y(l[1])}" r="2.4" fill="var(--stm-ac)"/></svg>`; }
+  const dl = (t, k) => { const d = new Date(t); return k === 'all' ? `${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, '0')}` : `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+  function tipAt(box, html, x){ const tip = box.querySelector('.stm-tip'), r = box.getBoundingClientRect(); tip.hidden = false; tip.textContent = html; const w = tip.offsetWidth / 2; tip.style.left = Math.min(Math.max(x / 480 * r.width, w), r.width - w) + 'px'; }
+  function drawCCU(a){
+    $('stmSg').querySelectorAll('button').forEach(b => { const on = b.dataset.s === span; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    const P = series(a, span), box = $('stmCch'); $('stmCnote').textContent = (span === 'all' ? '월 최고' : '일 최고') + ' · 과거 기록 출처 SteamCharts';
+    if(P.length < 2){ $('stmCst').innerHTML = ''; box.innerHTML = '<span class="stm-mu text-xs">기록이 아직 부족합니다.</span>'; box.onpointermove = box.onpointerleave = null; return; }
+    const V = P.map(p => p[1]), raw = Math.max(...V, 1), e = 10 ** Math.floor(Math.log10(raw)), top = [1, 2, 2.5, 5, 10].map(m => m * e).find(m => m >= raw), a0 = P[0][0], a1 = P.at(-1)[0], X = t => 56 + (t - a0) / ((a1 - a0) || 1) * 414, Y = v => 146 - v / top * 132, gap = span === 'all' ? 864e5 * 40 : 864e5;
+    $('stmCst').innerHTML = [['최고', raw], ['평균', V.reduce((x, y) => x + y, 0) / V.length], ['최저', Math.min(...V)]].map(x => `<span>${x[0]}<b>${nf(Math.round(x[1]))}</b></span>`).join('');
+    box.innerHTML = `<svg viewBox="0 0 480 168">${[0, .5, 1].map(f => `<line x1="56" x2="470" y1="${Y(top * f)}" y2="${Y(top * f)}" stroke="var(--stm-ln)"/><text x="50" y="${Y(top * f) + 4}" text-anchor="end">${nf(Math.round(top * f))}</text>`).join('')}<text x="56" y="164">${dl(a0, span)}</text><text x="470" y="164" text-anchor="end">${dl(a1, span)}</text><path d="${P.map((p, i) => `${i && p[0] - P[i - 1][0] <= gap ? 'L' : 'M'}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join('')}" fill="none" stroke="var(--stm-ac)" stroke-width="2"/><circle cx="${X(a1)}" cy="${Y(V.at(-1))}" r="3.5" fill="var(--stm-ac)"/><line class="xh" y1="14" y2="146" stroke="var(--stm-mu)" visibility="hidden"/><circle class="xd" r="4" fill="var(--stm-ac)" stroke="var(--stm-sf)" stroke-width="2" visibility="hidden"/></svg><div class="stm-tip" hidden></div>`;
+    const xh = box.querySelector('.xh'), xd = box.querySelector('.xd');
+    box.onpointermove = ev => { const r = box.getBoundingClientRect(), vx = (ev.clientX - r.left) / r.width * 480; let b = P[0]; for(const p of P) if(Math.abs(X(p[0]) - vx) < Math.abs(X(b[0]) - vx)) b = p;
+      xh.setAttribute('x1', X(b[0])); xh.setAttribute('x2', X(b[0])); xd.setAttribute('cx', X(b[0])); xd.setAttribute('cy', Y(b[1])); xh.setAttribute('visibility', 'visible'); xd.setAttribute('visibility', 'visible'); tipAt(box, `${dl(b[0], span)} · ${nf(b[1])}명`, X(b[0])); };
+    box.onpointerleave = () => { box.querySelector('.stm-tip').hidden = true; xh.setAttribute('visibility', 'hidden'); xd.setAttribute('visibility', 'hidden'); };
+  }
+  function groups(a){
+    const L = ranks(a), g = S.games[a], off = S.cs.filter(c => !L.some(x => x.c === c)), by = l => l.sort((x, y) => coll.compare(cn(x), cn(y))).map(c => `<span>${flag(c)}${esc(cn(c))}</span>`).join('');
+    const B = BK.map(([n, lo, hi], i) => ({ n, i, L: L.filter(x => x.r >= lo && x.r <= hi) })).filter(b => b.L.length), ok = off.filter(c => has(g, c)), no = off.filter(c => !has(g, c));
+    return (L.length ? `<div class="stm-dist">${B.map(b => `<i class="stm-b${b.i + 1}" style="flex:${b.L.length}" title="${b.n} ${b.L.length}개국"></i>`).join('')}</div><div class="stm-dl">${B.map(b => `<span><i class="stm-b${b.i + 1}"></i>${b.n}<b>${b.L.length}개국</b></span>`).join('')}</div>${B.map(b => `<div class="stm-gh">${b.n} · ${b.L.length}개국</div><div class="stm-gl">${b.L.map(x => `<span>${flag(x.c)}${esc(cn(x.c))}${b.i ? `<b>${x.r}위</b>` : ''}</span>`).join('')}</div>`).join('')}` : '<span class="stm-mu text-xs">차트인 국가 없음</span>')
+      + (ok.length ? `<details><summary>100위 밖 · ${ok.length}개국</summary><div class="stm-na">${by(ok)}</div></details>` : '') + (no.length ? `<details><summary>스팀 미제공 · ${no.length}개국</summary><div class="stm-na off">${by(no)}</div></details>` : '');
+  }
+  /* 주간 순위 추이: 국가를 골라 최대 3개 비교 */
+  const wl = i => `${+W[i].slice(5, 7)}/${+W[i].slice(8)}`;
+  function drawWk(a, keys){
+    const H = wkH[a], n = W.length - 1, on = sel.map((c, i) => [c, i]).filter(x => x[0]), box = $('stmWk');
+    $('stmPk').innerHTML = keys.map(c => { const i = sel.indexOf(c); return `<button type="button" data-c="${c}" aria-pressed="${i >= 0}"><i${i >= 0 ? ` style="background:${SC[i]}"` : ''}></i>${cn(c)} ${H[c][n] ? H[c][n] + '위' : '100위 밖'}</button>`; }).join('');
+    const mx = Math.max(...on.flatMap(([c]) => H[c])), bot = [5, 10, 30, 50, 100].find(x => x >= mx) || 100, X = i => 40 + i * 376 / (n || 1), Y = r => 14 + (r - 1) / (bot - 1) * 140, tk = { 5: [1, 3, 5], 10: [1, 5, 10], 30: [1, 10, 20, 30], 50: [1, 10, 30, 50], 100: [1, 30, 50, 100] }[bot];
+    const ends = on.filter(([c]) => H[c][n]).map(([c]) => ({ c, y: Y(H[c][n]) })).sort((p, q) => p.y - q.y); for(let k = 1; k < ends.length; k++) if(ends[k].y - ends[k - 1].y < 13) ends[k].y = ends[k - 1].y + 13;
+    const path = h => { let o = '', p = false; h.forEach((r, i) => { if(!r){ p = false; return; } o += `${p ? 'L' : 'M'}${X(i)} ${Y(r)}`; p = true; }); return o; };
+    box.innerHTML = `<svg viewBox="0 0 480 180">${tk.map(r => `<line x1="40" x2="416" y1="${Y(r)}" y2="${Y(r)}" stroke="var(--stm-ln)"/><text x="34" y="${Y(r) + 4}" text-anchor="end">${r}위</text>`).join('')}${[...new Set([0, Math.round(n / 3), Math.round(n * 2 / 3), n])].map(i => `<text x="${X(i)}" y="174" text-anchor="${i === 0 ? 'start' : i === n ? 'end' : 'middle'}">${wl(i)}</text>`).join('')}${on.map(([c, i]) => `<path d="${path(H[c])}" fill="none" stroke="${SC[i]}" stroke-width="2" ${['', 'stroke-dasharray="7 3"', 'stroke-dasharray="2 3"'][i]}/>${H[c].map((r, k) => r ? `<circle cx="${X(k)}" cy="${Y(r)}" r="${k === n ? 4.5 : 3}" fill="${SC[i]}" stroke="var(--stm-sf)" stroke-width="1.5"/>` : '').join('')}`).join('')}${ends.map(e => `<text class="en" x="425" y="${e.y + 4}">${cn(e.c)}</text>`).join('')}<line class="wx" y1="14" y2="154" stroke="var(--stm-mu)" visibility="hidden"/></svg><div class="stm-tip" hidden></div>`;
+    const wx = box.querySelector('.wx');
+    box.onpointermove = ev => { const r = box.getBoundingClientRect(), i = Math.max(0, Math.min(n, Math.round(((ev.clientX - r.left) / r.width * 480 - 40) / 376 * n))); wx.setAttribute('x1', X(i)); wx.setAttribute('x2', X(i)); wx.setAttribute('visibility', 'visible'); tipAt(box, `${wl(i)} 주 · ` + on.map(([c]) => `${cn(c)} ${H[c][i] ? H[c][i] + '위' : '100위 밖'}`).join(' · '), X(i)); };
+    box.onpointerleave = () => { box.querySelector('.stm-tip').hidden = true; wx.setAttribute('visibility', 'hidden'); };
+    $('stmPk').onclick = e => { const b = e.target.closest('[data-c]'); if(!b) return; const c = b.dataset.c, i = sel.indexOf(c); if(i >= 0){ if(sel.filter(Boolean).length > 1) sel[i] = null; } else { let k = [0, 1, 2].find(m => !sel[m]); if(k === undefined) k = 2; sel[k] = c; } drawWk(a, keys); };
+  }
+  /* 패널 */
+  const head = (t, s) => `<div class="sticky top-0 z-10 bg-slate-900 -mx-5 px-5 pt-4 pb-3 border-b border-slate-800 flex items-start gap-3"><div class="min-w-0 flex-1"><h2 class="text-lg font-bold leading-snug" style="overflow-wrap:anywhere">${esc(t)}</h2>${s ? `<div class="text-xs muted">${esc(s)}</div>` : ''}</div><button type="button" data-x class="hd-btn hd-icon shrink-0" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button></div>`;
+  function openPanel(html, list, keep){
+    const p = $('steamPanel'), top = p.scrollTop; p.innerHTML = html; p.dataset.list = list ? '1' : ''; p.scrollTop = keep ? top : 0;
+    p.querySelector('[data-x]').onclick = close; p.style.visibility = ''; $('steamOverlay').onclick = close; $('steamOverlay').classList.remove('hidden');
+    setTimeout(() => { if(cur){ p.classList.remove('translate-x-full'); $('steamOverlay').classList.remove('opacity-0'); } }, 10);
+    document.querySelectorAll('#stmBd tr').forEach(t => t.classList.toggle('on', t.dataset.a == cur));
+  }
+  function close(){
+    if(!cur) return; cur = null; const p = $('steamPanel'), o = $('steamOverlay');
+    p.classList.add('translate-x-full'); o.classList.add('opacity-0'); setTimeout(() => { if(!cur){ o.classList.add('hidden'); p.style.visibility = 'hidden'; } }, 300);
+    document.querySelectorAll('#stmBd tr.on').forEach(t => t.classList.remove('on'));
+  }
+  function showRanks(a){ cur = a; const L = ranks(a);
+    openPanel(head(S.games[a].n, `${L.length}개국 차트인 · 순위 높은 순`) + `<div class="pt-3 text-[12.5px]"><button type="button" class="stm-go" data-d>게임 상세 보기</button></div><div class="stm-lst">${L.map(x => `<span class="stm-fr ${rt(x.r)}">${flag(x.c)}${esc(cn(x.c))}<b>${x.r}위</b></span>`).join('')}</div>`, true);
+    $('steamPanel').querySelector('[data-d]').onclick = () => show(a); }
+  function show(a, keep){ cur = a; const g = S.games[a], H = wkH[a] || {}, cu = S.ccu.find(r => r[1] == a), hasC = !!C?.X[a];
+    const norm = x => (x || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''), nm = x => [norm(x.e), norm(x.n)].filter(Boolean), mine = nm(g), same = Object.keys(S.games).filter(k => k != a && nm(S.games[k]).some(x => mine.includes(x)) && ![...S.games[k].sv].some(c => has(g, c)));
+    const d = g.d.join(', '), pb = g.p.join(', '), n = W.length - 1, keys = Object.keys(H).sort((x, y) => (y === 'GL') - (x === 'GL') || (H[x][n] || 999) - (H[y][n] || 999) || coll.compare(cn(y), cn(x)));
+    const meta = [d === pb ? `개발·배급 ${d}` : `개발 ${d} · 배급 ${pb}`, `출시일 ${g.r ? day(g.r) : '미정'}${g.ea ? ' (앞서 해보기)' : ''}`, g.f ? '무료' : g.pr.KR ? g.pr.KR[0] : '', g.ko ? '한국어 지원' : '한국어 미지원'].filter(Boolean).map(esc).join(' · ');
+    if(!keep || !sel.some(c => c && keys.includes(c))) sel = keys.length ? [keys[0]] : [];
+    openPanel(head(g.n, g.e !== g.n ? g.e : '') + `<div class="stm-meta pt-3">${meta}</div><div class="stm-chips">${g.t.slice(0, 6).map(t => `<span>${esc(t)}</span>`).join('')}${g.t.length > 6 ? `<span title="${esc(g.t.slice(6).join(', '))}">+${g.t.length - 6}</span>` : ''}</div>
+      ${same.length ? `<div class="stm-meta" style="margin:10px 0 0">다른 지역판 ${same.map(k => `<button type="button" data-o="${k}">${esc(S.games[k].n)} (${S.games[k].sv.size}개국)</button>`).join(' · ')}</div>` : ''}
+      ${cu ? `<div class="stm-kpi"><div><span>24시간 최고 동접</span><b>${nf(cu[3])}</b></div><div><span>현재 접속 (${at(S.at)})</span><b>${nf(cu[2])}</b></div></div>` : ''}
+      ${hasC ? `<div class="stm-h3r"><h3>동시접속자 추이</h3><div class="mk-seg sm" id="stmSg">${[['30', '30일'], ['90', '90일'], ['all', '전체']].map(x => `<button type="button" data-s="${x[0]}">${x[1]}</button>`).join('')}</div></div><div class="stm-st" id="stmCst"></div><div class="stm-ch" id="stmCch"></div><div class="stm-nt" id="stmCnote"></div>` : ''}
+      <h3>국가별 매출 순위 · 차트인 ${g.ranks.length}개국</h3>${groups(a)}
+      ${keys.length ? `<h3>주간 매출 순위 추이 · 최근 ${W.length}주</h3><div class="stm-pick" id="stmPk"></div><div class="stm-ch" id="stmWk"></div><div class="stm-nt">최대 3개 비교</div>` : ''}
+      ${!g.f && Object.keys(g.pr).length ? `<h3>국가별 가격</h3><table class="stm-pt">${M.filter(c => g.pr[c]).map(c => `<tr><td>${cn(c)}</td><td>${g.pr[c][1] ? `<span class="stm-up">-${g.pr[c][1]}%</span> ` : ''}<b>${esc(g.pr[c][0])}</b></td></tr>`).join('')}</table>` : ''}
+      <h3>사용자 평가</h3>${g.rv[0] ? `<div class="stm-rv"><span><b class="big">${g.rv[1]}%</b> 전체 긍정 비율</span><span>전체 평가 <b>${nf(g.rv[0])}건</b></span></div>${g.ls.map(l => `<div class="stm-br"><span>${esc(l[0])}</span><i><u style="width:${l[2]}%"></u></i><b>${l[2]}%</b><span class="stm-mu">${nf(l[1])}건</span></div>`).join('')}` : '<span class="stm-mu text-xs">평가 없음</span>'}
+      <p class="mt-5 text-xs"><a class="stm-go" href="https://store.steampowered.com/app/${a}/?l=koreana" target="_blank" rel="noopener">Steam 상점 페이지 ↗</a></p>`, false, keep);
+    if(hasC){ $('stmSg').onclick = e => { if(e.target.dataset.s){ span = e.target.dataset.s; drawCCU(a); } }; drawCCU(a); }
+    if(keys.length) drawWk(a, keys);
+    $('steamPanel').querySelectorAll('[data-o]').forEach(b => b.onclick = () => show(b.dataset.o)); }
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') close(); });
+  async function open(){
+    if(!S){ try{ await (loading ||= load()); }catch(e){ console.warn('스팀 차트', e); loading = null; S = null; $('stmEm').classList.remove('hidden'); $('stmEm').textContent = '스팀 차트를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'; return; } }
+    draw();
+  }
+  return { open, close };
+})();
 /* 행사 달력 (11/09): gchart data/events.json (6시간마다 공개 구글 캘린더에서 받음) → 직접 그림 */
 /* 분류: 제목 앞 [..] 머리표 */
 const EV_CATS = [['행사', '#7c6cf0', ['행사', '쇼']], ['e스포츠', '#e0567a', ['e']], ['비즈니스', '#2f9e8f', ['비즈니스', 'Biz', '국회', '토론']],
@@ -3236,7 +3453,7 @@ function showToast(msg){
   t.textContent = msg; t.classList.add('on');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2500);
 }
-const VALID_VIEWS = ['dashboard','global','watch','ranking','market','monthly','business','calendar','events','news','sales','popular','newReleases','search','ads','report'];
+const VALID_VIEWS = ['dashboard','global','watch','ranking','market','monthly','business','calendar','events','news','sales','popular','newReleases','search','ads','steam','report'];
 function viewFromHash(){ const v = decodeURIComponent(location.hash.slice(1)).split('?')[0]; return VALID_VIEWS.includes(v) && !((COUNTRY !== 'kr' || STORE !== 'gp') && KR_ONLY_VIEWS.includes(v)) ? v : 'dashboard'; }
 /* 다른 나라에서 한국 전용 메뉴를 누르면 한국으로 바꿔 그 화면을 연다 */
 document.addEventListener('click', e => {
