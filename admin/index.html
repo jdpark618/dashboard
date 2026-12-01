@@ -15,12 +15,7 @@
   h1 { font-size:18px; margin:0; border-left:3px solid var(--pu); padding-left:10px; }
   .sub { color:var(--mu); font-size:12px; margin-top:6px; padding-left:13px; }
   .note { font-size:11px; color:var(--warn); }
-  .day { background:var(--surface); border:1px solid var(--line); border-radius:12px; margin-bottom:14px; overflow:hidden; }
-  .day-hd { display:flex; align-items:center; gap:12px; padding:12px 18px; border-bottom:1px solid var(--line); }
-  .day-hd b { font-size:14px; }
-  .day-hd .sum { color:var(--mu); font-size:12px; }
   .pill { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; }
-  .pill.ok { background:rgba(34,197,94,.14); color:var(--ok); } .pill.ng { background:rgba(239,68,68,.15); color:var(--ng); }
   table { width:100%; border-collapse:collapse; table-layout:fixed; }
   th { text-align:left; font-weight:400; color:var(--mu); font-size:11px; padding:8px 18px; }
   td { padding:10px 18px; border-top:1px solid var(--line); vertical-align:top; }
@@ -63,6 +58,22 @@
   .cap .dv { font-weight:700; color:#a59cf6; font-size:12px; min-width:52px; } .cap .dv.hi { color:var(--warn); }
   .cap .dv small { display:block; font-weight:400; color:var(--mu); font-size:10px; }
   @media (max-width:640px){ .cap { flex-wrap:wrap; gap:8px 12px; } .cap .bar { flex-basis:100%; order:3; } .cap .life { margin-left:auto; } }
+  /* 날짜 × 항목 상태표 (12/01): 상태만 보이고, 날짜(전체)나 상태 칸(그 항목)을 누르면 아래에 세부 로그 */
+  .box { background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .mx > thead th { padding:11px 4px; font-size:12px; text-align:center; background:var(--surface-2); color:var(--tx); font-weight:600; }
+  .mx > thead th:first-child { text-align:left; padding-left:34px; }
+  .mx > tbody > tr > td { padding:0; vertical-align:middle; }
+  .mx button { all:unset; box-sizing:border-box; display:flex; width:100%; height:42px; align-items:center; justify-content:center; gap:8px; cursor:pointer; font-size:12px; }
+  .mx button:hover, .mx button.on { background:var(--surface-2); } .mx button:focus-visible { outline:2px solid var(--pu); outline-offset:-2px; } .mx button.on { box-shadow:inset 0 -2px 0 var(--pu); }
+  .mx .dt { justify-content:flex-start; gap:8px; padding-left:16px; font-weight:600; font-size:13px; white-space:nowrap; } .mx .dt.on { box-shadow:inset 2px 0 0 var(--pu); }
+  .mx .dt i { font-style:normal; font-size:9px; color:var(--mu); transition:transform .15s; } .mx .open .dt i { transform:rotate(90deg); }
+  .mx .s { white-space:nowrap; color:var(--mu); } .mx .s.ng { color:var(--ng); font-weight:700; } .mx .s.run { color:var(--warn); font-weight:600; }
+  .mx .s small { color:var(--warn); font-size:10.5px; font-weight:400; margin-left:4px; }
+  .mx button .dot { width:8px; height:8px; box-shadow:none; } .mx .na { color:var(--wait); text-align:center; }
+  .mx .log > td { background:var(--bg); } .mx .log[hidden] { display:none; }
+  .mx .log tr:first-child > td { border-top:0; } .mx .log tr[hidden] { display:none; }
+  @media (max-width:760px){ .wrap { padding:20px 12px 40px; } .box > .mx { table-layout:auto; } .mx > thead th { font-size:10.5px; padding:8px 2px; word-break:keep-all; } .mx > thead th:first-child { padding-left:10px; } .mx .dt { padding:0 4px 0 8px; gap:4px; font-size:12px; } .mx .s { font-size:0; } .mx .s small { font-size:10px; margin:0; } .mx .s small b { display:none; } .mx button { gap:2px; }
+    .mx .log table, .mx .log tbody, .mx .log tr:not([hidden]), .mx .log tr td { display:block; } .mx .log colgroup { display:none; } .mx .log tr td { border:0; padding:3px 14px; overflow-wrap:anywhere; } .mx .log tr { border-top:1px solid var(--line); padding:10px 0; } }
 </style>
 </head>
 <body>
@@ -142,13 +153,13 @@ async function getLog(day, k){ try{ const r = await fetch(`${LOG_BASE}${day}/${k
 /* 하루 여러 번 도는 수집 (뉴스, 11/25): 상태 = 마지막 실행 · 실행 횟수 · 하루 새 기사 합계 · 실패가 있었으면 시각 */
 function multiRow(c, A, R, isToday){
   const head = `<td><div class="cat"><span class="dot %s"></span>${c.lb}</div></td><td>${c.cron}</td>`;
-  if(!A.length) return { st: 'wait', html: head.replace('%s', 'wait') + `<td style="color:var(--mu)">${isToday ? '아직 실행 전' : '실행 기록 없음'}</td><td><ul class="msgs"><li class="m">-</li></ul></td>` };
+  if(!A.length) return { k: c.k, st: 'wait', html: head.replace('%s', 'wait') + `<td style="color:var(--mu)">${isToday ? '아직 실행 전' : '실행 기록 없음'}</td><td><ul class="msgs"><li class="m">-</li></ul></td>` };
   const last = A.at(-1), st = last.ok ? 'ok' : 'ng', s = kst(last.start), fails = A.filter(a => !a.ok);
   const sumNew = A.reduce((t, a) => t + (Number(String(a.msgs[0]?.[1] || '').match(/새 기사 (\d+)건/)?.[1]) || 0), 0);
   const run = R.filter(r => r.name === c.wf && Math.abs(Date.parse(r.run_started_at) - Date.parse(last.start)) < 10 * 60e3)[0];
   const msgs = [...last.msgs];
   if(fails.length) msgs.push(['w', `실패 ${fails.length}회 · ${fails.map(a => hm(kst(a.start))).join(', ')}`]);
-  return { st, html: head.replace('%s', st) + `<td><span class="t">${hm(s)}</span><span class="late">마지막</span><div class="extra">${A.length}회 실행 · 새 기사 ${sumNew}건${run ? ` · <a class="run" href="${run.html_url}" target="_blank" rel="noopener">실행 기록 ↗</a>` : ''}</div></td><td>${msgList(msgs)}</td>` };
+  return { k: c.k, st, sub: fails.length ? ['실패', fails.length] : null, html: head.replace('%s', st) + `<td><span class="t">${hm(s)}</span><span class="late">마지막</span><div class="extra">${A.length}회 실행 · 새 기사 ${sumNew}건${run ? ` · <a class="run" href="${run.html_url}" target="_blank" rel="noopener">실행 기록 ↗</a>` : ''}</div></td><td>${msgList(msgs)}</td>` };
 }
 async function main(){
   const today = ymd(kst(new Date().toISOString())), days = [];
@@ -161,7 +172,8 @@ async function main(){
   if(api) runs = api.workflow_runs; else document.getElementById('note').textContent = `GitHub 실행 기록을 못 불러옴 (${apiErr}) · 시간당 조회 한도일 수 있음 — 수집 로그만 표시`;
   const byDay = new Map();
   runs.filter(r => CATS.some(c => c.wf === r.name)).forEach(r => { const d = ymd(kst(r.run_started_at || r.created_at)); if(!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(r); });
-  document.getElementById('days').innerHTML = days.map(day => {
+  const cols = CATS.filter(c => !c.from || days[0] >= c.from), W = { ok: '정상', ng: '실패', run: '실행 중' };
+  const bodyRows = days.map(day => {
     const R = byDay.get(day) || [], dw = DOW[new Date(day + 'T00:00:00Z').getUTCDay()];
     const rows = CATS.filter(c => !c.from || day >= c.from).map(c => {
       const L = logs[`${day}/${c.k}`], A = L?.attempts || [], cron = c.fixed ? c.cron : L?.sched || c.cron;
@@ -171,7 +183,7 @@ async function main(){
       const sch = (t0 && mine.find(r => Date.parse(r.run_started_at) <= t0 + 60e3 && t0 <= Date.parse(r.updated_at))) || mine.find(r => r.event === 'schedule');
       const manual = mine.filter(r => r !== sch && r.event === 'workflow_dispatch').length;
       const extraManual = manual ? `<div class="extra">수동 실행 ${manual}회${sch ? ' 더 있음' : ''}</div>` : '';
-      if(!sch && !A.length) return { st: 'wait', html: `<td><div class="cat"><span class="dot wait"></span>${c.lb}</div></td><td>${cron}</td><td style="color:var(--mu)">${day === today ? '아직 실행 전' : '예약 실행 없음'}</td><td><ul class="msgs"><li class="m">-</li></ul>${extraManual}</td>` };
+      if(!sch && !A.length) return { k: c.k, st: 'wait', html: `<td><div class="cat"><span class="dot wait"></span>${c.lb}</div></td><td>${cron}</td><td style="color:var(--mu)">${day === today ? '아직 실행 전' : '예약 실행 없음'}</td><td><ul class="msgs"><li class="m">-</li></ul>${extraManual}</td>` };
       /* 상태: 실행 중(재시도 대기 포함) → 노랑 / 마지막 시도 결과 → 초록·빨강 / 로그 없으면 GitHub 결과 */
       const running = sch && sch.status !== 'completed', last = A.at(-1);
       const st = running ? 'run' : last ? (last.ok ? 'ok' : 'ng') : sch.conclusion === 'success' ? 'ok' : 'ng';
@@ -189,15 +201,23 @@ async function main(){
         body = `<ul class="tl">${tl.join('')}</ul>${msgList(last.msgs)}`;
       }
       const reN = Math.max(0, A.length - 1);
-      return { st, html: `<td><div class="cat"><span class="dot ${st}"></span>${c.lb}${reN ? `<span class="pill re">재시도 ${reN}</span>` : ''}</div></td><td>${cron}</td>
+      return { k: c.k, st, sub: reN ? ['재시도', reN] : null, html: `<td><div class="cat"><span class="dot ${st}"></span>${c.lb}${reN ? `<span class="pill re">재시도 ${reN}</span>` : ''}</div></td><td>${cron}</td>
         <td><span class="t">${hm(s)}</span>${lateTxt(cron, s)}<div class="extra">${running ? '실행 중' : `${dur}분 소요`}${sch ? ` · <a class="run" href="${sch.html_url}" target="_blank" rel="noopener">실행 기록 ↗</a>` : ''}</div></td>
         <td>${body}${extraManual}</td>` };
     });
-    const ng = rows.filter(r => r.st === 'ng').length, ok = rows.filter(r => r.st === 'ok').length;
-    return `<section class="day"><div class="day-hd"><b>${Number(day.slice(5, 7))}/${Number(day.slice(8))} (${dw})</b>${ng ? `<span class="pill ng">실패 ${ng}</span>` : ok === rows.length ? '<span class="pill ok">모두 정상</span>' : ''}<span class="sum">${ok}/${rows.length} 정상</span></div>
-      <table><colgroup><col style="width:170px"><col style="width:90px"><col style="width:220px"><col></colgroup>
-      <thead><tr><th>카테고리</th><th>예약 시간</th><th>실제 실행</th><th>수집 로그</th></tr></thead><tbody>${rows.map(r => `<tr>${r.html}</tr>`).join('')}</tbody></table></section>`;
+    const cell = c => { const r = rows.find(x => x.k === c.k); if(!r) return '<td class="na">–</td>';
+      const w = W[r.st] || (day === today ? '대기' : '없음');
+      return `<td><button type="button" data-k="${c.k}" title="${c.lb} · ${w}" aria-expanded="false"><span class="dot ${r.st}"></span><span class="s ${r.st}">${w}${r.sub ? `<small><b>${r.sub[0]} </b>${r.sub[1]}</small>` : ''}</span></button></td>`; };
+    return `<tr class="dr"><td><button type="button" class="dt" aria-expanded="false"><i>▶</i>${Number(day.slice(5, 7))}/${Number(day.slice(8))} (${dw})</button></td>${cols.map(cell).join('')}</tr>
+      <tr class="log" hidden><td colspan="${cols.length + 1}"><table><colgroup><col style="width:170px"><col style="width:90px"><col style="width:220px"><col></colgroup><tbody>${rows.map(r => `<tr data-k="${r.k}">${r.html}</tr>`).join('')}</tbody></table></td></tr>`;
   }).join('');
+  const box = document.getElementById('days');
+  box.innerHTML = `<div class="box"><table class="mx"><colgroup><col style="width:130px">${cols.map(() => '<col>').join('')}</colgroup><thead><tr><th>날짜</th>${cols.map(c => `<th>${c.lb}</th>`).join('')}</tr></thead><tbody>${bodyRows}</tbody></table></div>`;
+  /* 날짜 = 그날 전체 · 상태 칸 = 그 항목만. 같은 곳을 다시 누르면 닫힘 */
+  box.onclick = e => { const b = e.target.closest('.dr button'); if(!b) return;
+    const tr = b.closest('tr'), log = tr.nextElementSibling, k = b.dataset.k || '', close = b.classList.contains('on');
+    tr.querySelectorAll('button').forEach(x => { const on = !close && x === b; x.classList.toggle('on', on); x.setAttribute('aria-expanded', on); });
+    tr.classList.toggle('open', !close); log.hidden = close; log.querySelectorAll('tr[data-k]').forEach(r => r.hidden = !!k && r.dataset.k !== k); };
 }
 main();
 </script>
