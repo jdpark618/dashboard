@@ -926,18 +926,18 @@ html.panel-lock { overflow: hidden; }
 /* ── 스팀 차트 (12/01): gchart data/steam · 모바일 데이터와 무관 ── */
 .sb-item > i.fa-steam { width:20px; flex:none; font-size:18px; text-align:center; color:#787774; } .sb-item:hover > i.fa-steam { color:#787774; } .sb-item.active > i.fa-steam { color:#5b4fe0; }
 .tb-ic i.fa-steam { font-size:17px; }
-#view-steam, #steamPanel { --stm-ac:#5b4fe0; --stm-h1:#5b4fe0; --stm-h2:#5046c8; --stm-h3:#ece9ff; --stm-s1:#8b7ff5; --stm-s2:#1aa392; --stm-s3:#bd7d10; --stm-mu:#787774; --stm-sf:#ffffff; --stm-s0:#f1f5f9; --stm-ln:#e2e8f0; --stm-fg:#37352f; --stm-gb:rgba(255,255,255,.02); --stm-gl:rgba(255,255,255,.06); }
+#view-steam, #steamPanel { --stm-ac:#5b4fe0; --stm-h1:#5b4fe0; --stm-h2:#5046c8; --stm-h3:#ece9ff; --stm-s1:#8b7ff5; --stm-s2:#1aa392; --stm-s3:#bd7d10; --stm-mu:#787774; --stm-sf:#ffffff; --stm-s0:#f1f5f9; --stm-ln:#e2e8f0; --stm-fg:#37352f; --stm-gb:rgba(255,255,255,.02); --stm-gl:rgba(255,255,255,.06); --stm-hb:rgba(255,255,255,.04); --stm-hl:rgba(255,255,255,.12); }
 #view-steam { max-width:1280px; margin:0 auto; }
 .stm-f { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#787774; } .stm-f .mk-sel { max-width:140px; }
 .stm-tb { overflow-x:auto; } .stm-tb table { width:100%; border-collapse:collapse; font-size:13px; }
-.stm-tb th { font-size:12px; font-weight:600; color:#787774; text-align:center; vertical-align:middle; padding:7px 4px; white-space:nowrap; border-bottom:1px solid var(--line); } .stm-tb th.stm-gp { border-bottom:0; padding-bottom:3px; }
+.stm-tb thead { background:var(--stm-hb); } .stm-tb th { font-size:12px; font-weight:600; letter-spacing:-.02em; color:#45433d; text-align:center; vertical-align:middle; padding:7px 4px; white-space:nowrap; border-bottom:1px solid var(--stm-hl); } .stm-tb th.stm-gp { border-bottom:0; padding-bottom:3px; }
 .stm-tb td { padding:6px 4px; text-align:center; vertical-align:middle; border-top:1px solid var(--line); } .stm-tb tbody tr:first-child td { border-top:0; }
 .stm-tb tbody tr { cursor:pointer; transition:background .12s; } .stm-tb tbody tr:hover, .stm-tb tbody tr.on { background:rgba(241,245,249,.7); }
 .stm-rk { width:62px; font-weight:800; font-size:15px; } .stm-rk small { display:block; font-size:11px; font-weight:600; } .stm-up { color:#dc2626; } .stm-dn { color:#2563eb; } .stm-nw { color:#5b4fe0; }
 .stm-tb td.stm-gm { text-align:left; } .stm-g { display:flex; align-items:center; gap:11px; min-width:250px; text-align:left; } .stm-g b { display:block; font-size:13.5px; line-height:1.35; overflow-wrap:anywhere; } .stm-g small { font-size:11.5px; color:#787774; }
 .stm-th { flex:none; width:92px; height:35px; border-radius:4px; background:#f1f5f9; object-fit:cover; display:block; }
 .stm-tg { font-size:11.5px; color:#787774; min-width:84px; max-width:120px; word-break:keep-all; } .stm-mu { color:#787774; font-weight:400; } .stm-nm { white-space:nowrap; }
-.stm-tb .stm-c { width:42px; padding-left:2px; padding-right:2px; background:var(--stm-gb); } .stm-tb .stm-gp { background:var(--stm-gb); border-left:1px solid var(--stm-gl); border-right:1px solid var(--stm-gl); } .stm-tb .stm-c.f { border-left:1px solid var(--stm-gl); } .stm-tb .stm-c.l { border-right:1px solid var(--stm-gl); }
+.stm-tb .stm-c { width:42px; padding-left:2px; padding-right:2px; } .stm-tb td.stm-c { background:var(--stm-gb); } .stm-tb .stm-gp { border-left:1px solid var(--stm-gl); border-right:1px solid var(--stm-gl); } .stm-tb .stm-c.f { border-left:1px solid var(--stm-gl); } .stm-tb .stm-c.l { border-right:1px solid var(--stm-gl); }
 .stm-tb th.stm-c img { display:block; margin:0 auto; width:20px; height:15px; } .stm-tb th.stm-c.on img { outline:2px solid #5b4fe0; outline-offset:2px; }
 .stm-c .r1 { color:var(--c-sales); font-weight:700; } .stm-c .r2 { color:#37352f; font-weight:600; } .stm-c .r3 { color:#787774; font-weight:400; } .stm-c .off { color:#a5a4a0; font-weight:400; }   /* 1~3위 · 4~10위 · 11위 밖 */
 .stm-sp svg { display:block; width:120px; height:30px; margin:0 auto; }
@@ -1356,7 +1356,7 @@ html[data-theme="light"] .theme-seg:not(.to-dark) button[data-t="light"], html[d
 .shadow-lg { box-shadow:0 1px 2px rgba(15,23,42,.03) !important; }
 #rankTools { border:1px solid #e8ecf2; }
 /* 스팀 차트 (12/01): 흰 바탕용 구간 · 비교선 색 */
-#view-steam, #steamPanel { --stm-h2:#b9b1f7; --stm-h3:#e2deff; --stm-ln:#dfe3e9; --stm-s1:#5b4fe0; --stm-s2:#008f80; --stm-s3:#c2700a; --stm-gb:rgba(16,24,40,.022); --stm-gl:rgba(16,24,40,.08); }
+#view-steam, #steamPanel { --stm-h2:#b9b1f7; --stm-h3:#e2deff; --stm-ln:#dfe3e9; --stm-s1:#5b4fe0; --stm-s2:#008f80; --stm-s3:#c2700a; --stm-gb:rgba(16,24,40,.022); --stm-gl:rgba(16,24,40,.08); --stm-hb:rgba(16,24,40,.035); --stm-hl:rgba(16,24,40,.14); }
 #stmTabs .mk-sec.on { color:#5046c8; }   /* 선택 탭 글자: 다크용 연보라가 흰 바탕에서 안 보임 */
 #steamPanel:not(.translate-x-full) { box-shadow:-12px 0 32px rgba(16,24,40,.12) !important; }
 /* 테마 스위치: 밝은 바탕 위 흰 캡슐 */
@@ -3213,14 +3213,15 @@ const STM = (() => {
     $('stmAsof').textContent = tab === 'sales' ? `주간 집계 ${day(S.start)} 시작` : `${at(S.at)} 조회`;
     const L = rows(cc).filter(x => { const g = S.games[x.a];
       return (!cc || g.ranks.some(y => y.c === cc)) && (!av || has(g, av)) && (!tg || g.t.includes(tg)) && (!fr || +g.f === +fr) && (!rl || (g.r && g.r <= S.now && S.now - g.r < rl * 86400)) && (!q || [g.n, g.e, ...g.p].join(' ').toLowerCase().includes(q)); });
-    const N = full ? L.length : Math.min(30, L.length);
+    /* 기본 = 50위까지 (게임이 아닌 항목은 빠져 50개보다 적을 수 있음) · 필터를 걸면 50개까지 */
+    const flt = !!(av || tg || fr || rl || q || (cc && tab !== 'sales')), lim = flt ? Math.min(50, L.length) : L.filter(x => x.r <= 50).length, N = full ? L.length : lim;
     $('stmCnt').textContent = `${nf(L.length)}개 중 ${N}개 표시`;
-    $('stmMore').classList.toggle('hidden', L.length <= 30); $('stmMore').textContent = full ? '30개만 보기' : `나머지 ${L.length - 30}개 보기`;
+    $('stmMore').classList.toggle('hidden', L.length <= lim); $('stmMore').textContent = full ? (flt ? '50개만 보기' : '50위까지만 보기') : `나머지 ${L.length - lim}개 보기`;
     $('stmEm').classList.toggle('hidden', L.length > 0); $('stmEm').textContent = '조건에 맞는 게임이 없습니다.';
     const ex = tab === 'ccu' ? '<th class="stm-hd">30일 추이</th><th>24시간 최고</th><th>현재 접속</th>' : pre ? '<th>출시일</th>' : '<th class="stm-hd">순위 유지</th>';
     const CL = cols(cc);
     const th = h => h.replace(/<th/g, '<th rowspan="2"');   /* 2단 헤더: 국가 칸만 아래 줄, 나머지는 두 줄을 합쳐 세로 중앙 */
-    $('stmHd').innerHTML = `<tr>${th(`<th>순위</th><th>게임</th><th class="stm-hd">장르</th>${ex}`)}<th class="stm-gp" colspan="${CL.length}">국가별 매출 순위</th>${th('<th>차트인</th><th class="stm-hd">출시국가</th>')}</tr><tr>${CL.map((c, i) => `<th class="stm-c${edge(i, CL.length)}${c === cc ? ' on' : ''}" title="${esc(cn(c))}" aria-label="${esc(cn(c))}">${flag(c)}</th>`).join('')}</tr>`;
+    $('stmHd').innerHTML = `<tr>${th(`<th>순위</th><th>게임명</th><th class="stm-hd">장르</th>${ex}`)}<th class="stm-gp" colspan="${CL.length}">국가별 매출 순위</th>${th('<th>차트인</th><th class="stm-hd">출시국가</th>')}</tr><tr>${CL.map((c, i) => `<th class="stm-c${edge(i, CL.length)}${c === cc ? ' on' : ''}" title="${esc(cn(c))}" aria-label="${esc(cn(c))}">${flag(c)}</th>`).join('')}</tr>`;
     $('stmBd').innerHTML = L.slice(0, N).map(x => { const g = S.games[x.a], n = g.ranks.length; let mv = '';
       if(tab === 'sales'){ const d = x.lw - x.r; mv = x.lw <= 0 ? (x.wk > 1 ? '<small class="stm-mu">재진입</small>' : '<small class="stm-nw">신규</small>') : d > 0 ? `<small class="stm-up">▲${d}</small>` : d < 0 ? `<small class="stm-dn">▼${-d}</small>` : '<small class="stm-mu">–</small>'; }
       const e = tab === 'ccu' ? `<td class="stm-sp stm-hd">${mini(x.a)}</td><td class="stm-nm"><b>${nf(x.m)}</b></td><td class="stm-nm stm-mu">${nf(x.c)}</td>` : pre ? `<td class="stm-nm stm-mu">${g.r ? day(g.r) : '미정'}</td>` : `<td class="stm-nm stm-hd stm-mu">${x.wk > 1 ? x.wk + '주' : '첫 주'}</td>`;
