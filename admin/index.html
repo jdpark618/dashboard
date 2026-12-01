@@ -115,6 +115,7 @@ const CATS = [
   { k: 'ads_rot',  lb: '마케팅 순번', wf: 'Ad Tracker (마케팅 추적)', cron: '이어서' },   /* 11/19: 단계마다 다른 서버(IP) */
   { k: 'ads_fill', lb: '마케팅 보충', wf: 'Ad Tracker (마케팅 추적)', cron: '이어서' },
   { k: 'news', lb: '뉴스', wf: 'Game News (게임 뉴스)', cron: '3시간마다', multi: 1, from: '2026-11-25' },   /* 11/25: 하루 여러 번 → 마지막 실행 + 하루 합계 */
+  { k: 'steam', lb: '스팀', wf: 'Steam Charts (스팀 차트)', cron: '09:30', from: '2026-12-02' },   /* 12/01: 신작의 Cloud 09:30 호출이 부름 */
 ];
 const LOG_BASE = 'https://jdpark618.github.io/gchart/data/runlog/', DAYS = 14, FIRST_DAY = '2026-11-03';   /* 10/27~11/2 는 보지 않음 (11/09) */
 const kst = iso => new Date(Date.parse(iso) + 9 * 3600e3);   /* UTC ISO → KST 를 UTC 칸에 담은 Date (표시용) */
