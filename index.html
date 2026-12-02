@@ -3185,7 +3185,7 @@ function switchView(view){
    모바일 순위 · 관심 게임 · 통합 검색 · 스토어/국가 선택과 무관 */
 const STM = (() => {
   const $ = id => document.getElementById(id), esc = escapeHtml, nf = n => n.toLocaleString('ko-KR'), coll = new Intl.Collator('ko');
-  const M = ['KR', 'US', 'JP', 'TW', 'CN'], TABS = [['sales', '매출 (주간)'], ['ccu', '동시접속'], ['wish', '인기 찜'], ['new', '인기 신작'], ['tag', '태그 분석']], KEY = ['KR', 'US', 'CN', 'JP'], TOP = ['US', 'CN', 'KR', 'JP', 'DE', 'GB'] /* 상세: 같은 순위 안에서 먼저 보일 나라 */, SC = ['var(--stm-s1)', 'var(--stm-s2)', 'var(--stm-s3)'];
+  const M = ['KR', 'US', 'JP', 'TW', 'CN'], TABS = [['sales', '매출 (주간)'], ['ccu', '동시접속'], ['wish', '인기 찜'], ['new', '인기 신작'], ['tag', '장르 분석']], KEY = ['KR', 'US', 'CN', 'JP'], TOP = ['US', 'CN', 'KR', 'JP', 'DE', 'GB'] /* 상세: 같은 순위 안에서 먼저 보일 나라 */, SC = ['var(--stm-s1)', 'var(--stm-s2)', 'var(--stm-s3)'];
   /* 장르 칸에서 빼는 태그 (놀이 방식 · 그림체 · 수위) */
   const SKIP = new Set(['멀티플레이어', '싱글 플레이어', '무료 플레이', '협동', '온라인 협동', '풍부한 스토리', '오픈 월드', '애니메이션', '3D', '2D', '픽셀 그래픽', '귀여운', '여주인공', '선정적 콘텐츠', '신체 노출', '헨타이', '1인칭', '3인칭', 'PvP', 'PvE', '유머', '중세', '판타지', '캐릭터 커스터마이즈', '공상과학', '인디', '탐험', '좀비', '분위기 있는', '다크 판타지', '성인용', '고어', '폭력', '로컬 협동', '앞서 해보기', '크래프팅', '건설', '누드']);
   const BK = [['1위', 1, 1], ['2~10위', 2, 10], ['11~30위', 11, 30], ['31~100위', 31, 100]];
@@ -3441,7 +3441,7 @@ const STM = (() => {
     $('staCh').value = A.ch; $('staCc').value = A.cc; $('staCc').disabled = A.ch === 'ccu'; $('staTop').value = top; $('staTop').disabled = pair; $('staGood').checked = A.good; $('staNf').checked = A.nofree;
     $('staTop').closest('.flt').title = pair ? '조합은 TOP100 고정' : '';
     $('staMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === A.mode));
-    $('staAsof').textContent = A.ch === 'ccu' ? `동접 ${at(S.at)} 기준` : `매출 ${day(S.start)} 주 기준`;
+    $('staAsof').textContent = `스팀 태그 기반 · ${A.ch === 'ccu' ? `동접 ${at(S.at)}` : `매출 ${day(S.start)} 주`} 기준`;
     /* 비교 대상: 글로벌 매출 ↔ 동접, 나라별 매출 → 글로벌 매출 */
     const ck = A.ch === 'ccu' || A.cc !== 'GL' ? ['s', 'GL'] : ['ccu', 'GL'], CL = aList(...ck), cmp = aName(...ck), me = aName(A.ch, A.cc);
     const Sx = combos(L, top, size), Cx = combos(CL, top, size);
