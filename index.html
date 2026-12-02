@@ -852,6 +852,7 @@ html.panel-lock { overflow: hidden; }
 .nw-cols .nw-it:hover { background:rgba(98,87,232,.07); } .nw-cols .nw-it:hover .t { color:#a59aff; }
 .nw-col .bd { scrollbar-color:rgba(111,118,123,.2) transparent; } .nw-col .bd:hover { scrollbar-color:rgba(160,167,173,.75) transparent; }
 .nw-tabs { display:none; }
+.nw-biz { max-width:960px; overflow:hidden; } .nw-biz .nw-day { cursor:default; } .nw-biz .nw-it .t { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }   /* 업계 뉴스 (12/02) */
 @media (max-width:1023px){ .nw-tabs { display:flex; gap:6px; } .nw-tabs button { flex:1; height:36px; border-radius:8px; border:1px solid #343a3e; background:#1b1f22; color:#a0a7ad; font-size:13px; font-weight:600; } .nw-tabs button b { font-weight:500; opacity:.7; } .nw-tabs button.on { color:#dfe1e3; border-color:#6257e8; background:rgba(98,87,232,.14); } .nw-col:not(.tab-on) { display:none; } .nw-col > h3 { display:none; } }
 .nw-cols .nw-it { grid-template-columns:96px minmax(0,1fr); gap:14px; height:104px; } .nw-cols .nw-it .th { width:96px; height:60px; }
 .nw-cols .nw-it .t { font-size:14.5px; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.38; }   /* 11/20: 제목 최대 2줄 · 요약 1줄 · 줄 높이 고정 */
@@ -1880,6 +1881,8 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
 </div>
 
 <div id="view-news" class="hidden space-y-3">
+  <nav class="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-slate-800" id="nwSecs" onclick="nwSec(event)"><button type="button" class="mk-sec on" data-s="game">게임 뉴스</button><button type="button" class="mk-sec" data-s="biz">업계 뉴스</button></nav>
+  <div id="nwGameBox" class="space-y-3">
   <div class="cal-bar">
     <div class="flex items-center gap-2 flex-wrap flt-set">
       <label class="flt"><span>검색 대상:</span><select id="nwQF" class="flt-v" onchange="nwRender()" aria-label="검색 대상"><option value="">전체</option><option value="g">게임명</option><option value="c">회사</option></select><i class="fa-solid fa-chevron-down"></i></label>
@@ -1889,6 +1892,14 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
     <label class="srch flt-q" style="width:380px;max-width:100%"><i class="fa-solid fa-magnifying-glass srch-ic"></i><input id="nwQ" class="srch-in" placeholder="뉴스 검색" oninput="nwRender()"></label>
   </div>
   <div class="nw-cols" id="nwList"></div>
+  </div>
+  <div id="nwBizBox" class="hidden space-y-3">
+    <div class="cal-bar">
+      <div class="flex items-center gap-2 flex-wrap flt-set"><span id="nwBizUpd" class="text-[11px]" style="color:#6f767b"></span></div>
+      <label class="srch flt-q" style="width:380px;max-width:100%"><i class="fa-solid fa-magnifying-glass srch-ic"></i><input id="nwBizQ" class="srch-in" placeholder="업계 뉴스 검색" oninput="nwBizRender()"></label>
+    </div>
+    <section class="card rounded-xl nw-biz" id="nwBiz"></section>
+  </div>
 </div>
 
 <div id="view-calendar" class="hidden space-y-3">
@@ -3603,6 +3614,36 @@ async function openNewsView(){
     }catch(e){ document.getElementById('nwList').innerHTML = `<div class="card rounded-xl" style="grid-column:1/-1">${mkEmpty('뉴스를 불러오지 못했습니다.')}</div>`; return; }
   }
   nwRender();
+}
+/* 업계 뉴스 (12/02): MTN 서정근 기자 기사 목록 (gchart mtn.py, 하루 한 번) · 제목 · 시각 · 썸네일만, 누르면 원문 */
+const nwBiz = { items: null, upd: '', who: '' };
+function nwSec(e){
+  const b = e.target.closest('[data-s]'); if(!b) return;
+  const biz = b.dataset.s === 'biz';
+  document.querySelectorAll('#nwSecs [data-s]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+  document.getElementById('nwGameBox').classList.toggle('hidden', biz); document.getElementById('nwBizBox').classList.toggle('hidden', !biz);
+  if(biz) nwBizOpen(); else nwRender();
+}
+async function nwBizOpen(){
+  const box = document.getElementById('nwBiz');
+  if(!nwBiz.items){
+    box.innerHTML = `<div class="p-10 text-center text-xs muted"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i>업계 뉴스를 불러오는 중...</div>`;
+    try{ const j = await (await fetch(`${NEWS_BASE}mtn.json`, { cache: 'no-cache' })).json(); nwBiz.items = j.items || []; nwBiz.upd = j.updated || ''; nwBiz.who = j.reporter || ''; }
+    catch(e){ box.innerHTML = mkEmpty('업계 뉴스를 불러오지 못했습니다.'); return; }
+  }
+  nwBizRender();
+}
+function nwBizRender(){
+  if(!nwBiz.items) return;
+  const q = (document.getElementById('nwBizQ').value || '').trim().toLowerCase(), L = nwBiz.items.filter(x => !q || x.t.toLowerCase().includes(q));
+  const dw = d => '일월화수목금토'[new Date(d + 'T00:00:00Z').getUTCDay()];
+  document.getElementById('nwBizUpd').textContent = nwBiz.upd ? `MTN ${nwBiz.who} 기자 · 수집 ${evMD(nwBiz.upd.slice(0, 10))} ${nwBiz.upd.slice(11, 16)} · 하루 한 번` : '';
+  const months = [...new Set(L.map(x => x.ts.slice(0, 7)))];
+  document.getElementById('nwBiz').innerHTML = !L.length ? mkEmpty(q ? '검색 결과가 없습니다.' : '기사가 없습니다.')
+    : months.map(m => { const R = L.filter(x => x.ts.startsWith(m));
+        return `<div class="nw-day">${m.slice(0, 4)}년 ${+m.slice(5)}월<b>${R.length}건</b></div>` + R.map(x => `<a class="nw-it" href="https://news.mtn.co.kr/${x.u === 'news-detail' ? 'news-detail' : 'article'}/${encodeURIComponent(x.id)}" target="_blank" rel="noopener" title="${escapeAttr(x.t)}">
+          <span class="th">${x.th ? `<img src="${escapeAttr(x.th)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>
+          <span class="min-w-0"><span class="t">${escapeHtml(x.t)}</span><span class="d">${+x.ts.slice(5, 7)}월 ${+x.ts.slice(8, 10)}일 (${dw(x.ts.slice(0, 10))}) ${x.ts.slice(11, 16)}</span></span></a>`).join(''); }).join('');
 }
 function nwTab(c){ nwS.tab = c; nwRender(); }
 function nwMore(c){ nwS.days[c] += 7; nwRender(); }
