@@ -853,7 +853,15 @@ html.panel-lock { overflow: hidden; }
 .nw-cols .nw-it:hover { background:rgba(98,87,232,.07); } .nw-cols .nw-it:hover .t { color:#5b4fe0; }
 .nw-col .bd { scrollbar-color:rgba(165,164,160,.2) transparent; } .nw-col .bd:hover { scrollbar-color:rgba(120,119,116,.75) transparent; }
 .nw-tabs { display:none; }
-.nw-biz { max-width:960px; overflow:hidden; } .nw-biz .nw-day { cursor:default; } .nw-biz .nw-it .t { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }   /* 업계 뉴스 (12/02) */
+.nw-biz-wrap { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:14px; align-items:start; max-width:1280px; } .nw-biz { overflow:hidden; }
+.nwc { position:sticky; top:68px; padding:14px 14px 12px; } .nwc-hd { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; } .nwc-hd b { font-size:14px; font-weight:700; } .nwc-hd button { width:28px; height:28px; border-radius:6px; color:#787774; } .nwc-hd button:hover { color:#37352f; background:#f1f5f9; } .nwc-hd button[disabled] { opacity:.3; pointer-events:none; }
+.nwc-g { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; text-align:center; } .nwc-g em { font-style:normal; font-size:11px; font-weight:600; color:#a5a4a0; padding-bottom:4px; } .nwc-g em.sun, .nwc-g .sun { color:#dc2626; } .nwc-g em.sat, .nwc-g .sat { color:#2563eb; }
+.nwc-g > span, .nwc-g > button { position:relative; height:34px; display:flex; align-items:center; justify-content:center; font-size:12.5px; border-radius:7px; color:#a5a4a0; font-variant-numeric:tabular-nums; } .nwc-g > span.td { box-shadow:inset 0 0 0 1px #e2e8f0; }
+.nwc-g > button { color:#37352f; font-weight:700; background:rgba(98,87,232,.18); cursor:pointer; } .nwc-g > button:hover { background:rgba(98,87,232,.32); } .nwc-g > button.sel { background:#5046c8; color:#37352f; }
+.nwc-g > button i { position:absolute; right:3px; top:1px; font-style:normal; font-size:9px; font-weight:600; color:#5b4fe0; } .nwc-g > button.sel i { color:#e6e3ff; }
+.nwc-ft { margin-top:10px; font-size:11.5px; color:#787774; text-align:center; } .nwc-ft b { color:#37352f; }
+.nw-biz .nw-it.hit { background:rgba(98,87,232,.12); } .nw-biz .nw-it.hit .t { color:#5b4fe0; }
+@media (max-width:1023px){ .nw-biz-wrap { grid-template-columns:minmax(0,1fr); gap:10px; } .nwc { position:static; order:-1; } .nwc-g > span, .nwc-g > button { height:30px; } } .nw-biz .nw-day { cursor:default; } .nw-biz .nw-it .t { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }   /* 업계 뉴스 (12/02) */
 @media (max-width:1023px){ .nw-tabs { display:flex; gap:6px; } .nw-tabs button { flex:1; height:36px; border-radius:8px; border:1px solid #e2e8f0; background:#f8fafc; color:#787774; font-size:13px; font-weight:600; } .nw-tabs button b { font-weight:500; opacity:.7; } .nw-tabs button.on { color:#45433d; border-color:#6257e8; background:rgba(98,87,232,.14); } .nw-col:not(.tab-on) { display:none; } .nw-col > h3 { display:none; } }
 .nw-cols .nw-it { grid-template-columns:96px minmax(0,1fr); gap:14px; height:104px; } .nw-cols .nw-it .th { width:96px; height:60px; }
 .nw-cols .nw-it .t { font-size:14.5px; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.38; }   /* 11/20: 제목 최대 2줄 · 요약 1줄 · 줄 높이 고정 */
@@ -1958,7 +1966,7 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
       <div class="flex items-center gap-2 flex-wrap flt-set"><span id="nwBizUpd" class="text-[11px]" style="color:#a5a4a0"></span></div>
       <label class="srch flt-q" style="width:380px;max-width:100%"><i class="fa-solid fa-magnifying-glass srch-ic"></i><input id="nwBizQ" class="srch-in" placeholder="업계 뉴스 검색" oninput="nwBizRender()"></label>
     </div>
-    <section class="card rounded-xl nw-biz" id="nwBiz"></section>
+    <div class="nw-biz-wrap"><section class="card rounded-xl nw-biz" id="nwBiz"></section><aside class="card rounded-xl nwc" id="nwCal" onclick="nwCalClick(event)"></aside></div>
   </div>
 </div>
 
@@ -3676,7 +3684,7 @@ async function openNewsView(){
   nwRender();
 }
 /* 업계 뉴스 (12/02): MTN 서정근 기자 기사 목록 (gchart mtn.py, 하루 한 번) · 제목 · 시각 · 썸네일만, 누르면 원문 */
-const nwBiz = { items: null, upd: '', who: '' };
+const nwBiz = { items: null, upd: '', who: '', cm: '', sel: '' };   /* cm = 달력에 보이는 달 · sel = 고른 날짜 */
 function nwSec(e){
   const b = e.target.closest('[data-s]'); if(!b) return;
   const biz = b.dataset.s === 'biz';
@@ -3701,9 +3709,37 @@ function nwBizRender(){
   const months = [...new Set(L.map(x => x.ts.slice(0, 7)))];
   document.getElementById('nwBiz').innerHTML = !L.length ? mkEmpty(q ? '검색 결과가 없습니다.' : '기사가 없습니다.')
     : months.map(m => { const R = L.filter(x => x.ts.startsWith(m));
-        return `<div class="nw-day">${m.slice(0, 4)}년 ${+m.slice(5)}월<b>${R.length}건</b></div>` + R.map(x => `<a class="nw-it" href="https://news.mtn.co.kr/${x.u === 'news-detail' ? 'news-detail' : 'article'}/${encodeURIComponent(x.id)}" target="_blank" rel="noopener" title="${escapeAttr(x.t)}">
+        return `<div class="nw-day">${m.slice(0, 4)}년 ${+m.slice(5)}월<b>${R.length}건</b></div>` + R.map(x => `<a class="nw-it${x.ts.startsWith(nwBiz.sel) && nwBiz.sel ? ' hit' : ''}" data-d="${x.ts.slice(0, 10)}" href="https://news.mtn.co.kr/${x.u === 'news-detail' ? 'news-detail' : 'article'}/${encodeURIComponent(x.id)}" target="_blank" rel="noopener" title="${escapeAttr(x.t)}">
           <span class="th">${x.th ? `<img src="${escapeAttr(x.th)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>
           <span class="min-w-0"><span class="t">${escapeHtml(x.t)}</span><span class="d">${+x.ts.slice(5, 7)}월 ${+x.ts.slice(8, 10)}일 (${dw(x.ts.slice(0, 10))}) ${x.ts.slice(11, 16)}</span></span></a>`).join(''); }).join('');
+  nwCalRender(L);
+}
+/* 오른쪽 달력 (12/02): 기사 있는 날에 점 · 누르면 그 날 기사로 이동 · ◀ ▶ 는 기사 있는 달 사이만 */
+function nwCalRender(L){
+  L = L || nwBiz.items || [];
+  const ms = [...new Set(nwBiz.items.map(x => x.ts.slice(0, 7)))].sort();
+  if(!ms.length){ document.getElementById('nwCal').innerHTML = ''; return; }
+  if(!ms.includes(nwBiz.cm)) nwBiz.cm = ms.at(-1);
+  const cm = nwBiz.cm, y = +cm.slice(0, 4), m = +cm.slice(5), first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const cnt = {}; L.forEach(x => { if(x.ts.startsWith(cm)) cnt[x.ts.slice(0, 10)] = (cnt[x.ts.slice(0, 10)] || 0) + 1; });
+  const tot = Object.values(cnt).reduce((a, b) => a + b, 0), i = ms.indexOf(cm), today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  let cells = '<span></span>'.repeat(first);
+  for(let d = 1; d <= n; d++){ const k = `${cm}-${String(d).padStart(2, '0')}`, c = cnt[k], w = (first + d - 1) % 7;
+    cells += c ? `<button type="button" class="on${k === nwBiz.sel ? ' sel' : ''}${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}" data-d="${k}" title="${m}월 ${d}일 기사 ${c}건">${d}<i>${c > 1 ? c : ''}</i></button>`
+      : `<span class="${k === today ? 'td' : ''}${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}">${d}</span>`; }
+  document.getElementById('nwCal').innerHTML = `<div class="nwc-hd"><button type="button" data-m="${ms[i - 1] || ''}" ${i > 0 ? '' : 'disabled'} aria-label="이전 달"><i class="fa-solid fa-chevron-left"></i></button><b>${y}년 ${m}월</b><button type="button" data-m="${ms[i + 1] || ''}" ${i < ms.length - 1 ? '' : 'disabled'} aria-label="다음 달"><i class="fa-solid fa-chevron-right"></i></button></div>
+    <div class="nwc-g">${['일', '월', '화', '수', '목', '금', '토'].map((d, j) => `<em class="${j === 0 ? 'sun' : j === 6 ? 'sat' : ''}">${d}</em>`).join('')}${cells}</div>
+    <p class="nwc-ft">${tot ? `이달 기사 <b>${tot}건</b> · 날짜를 누르면 그 날 기사로` : '이달 기사 없음'}</p>`;
+}
+function nwCalClick(e){
+  const mb = e.target.closest('.nwc-hd button[data-m]');
+  if(mb){ nwBiz.cm = mb.dataset.m; nwCalRender(); return; }
+  const db = e.target.closest('.nwc-g button[data-d]'); if(!db) return;
+  nwBiz.sel = nwBiz.sel === db.dataset.d ? '' : db.dataset.d;
+  document.querySelectorAll('#nwBiz .nw-it').forEach(a => a.classList.toggle('hit', !!nwBiz.sel && a.dataset.d === nwBiz.sel));
+  nwCalRender();
+  const a = nwBiz.sel && document.querySelector(`#nwBiz .nw-it[data-d="${nwBiz.sel}"]`);
+  if(a) window.scrollTo({ top: a.getBoundingClientRect().top + scrollY - (innerWidth < 1024 ? 120 : 140), behavior: 'smooth' });
 }
 function nwTab(c){ nwS.tab = c; nwRender(); }
 function nwMore(c){ nwS.days[c] += 7; nwRender(); }
