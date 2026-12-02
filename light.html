@@ -931,6 +931,8 @@ html.panel-lock { overflow: hidden; }
 /* 스팀 태그 분석 (12/02) */
 #stmAn .filter-row { margin-bottom:0; }
 .sta-sum h3 { font-size:15px; font-weight:600; line-height:1.5; } .sta-sum h3 b, .sta-sum li b { color:#37352f; font-weight:700; } .sta-sum ul { margin-top:8px; padding-left:18px; list-style:disc; color:#787774; font-size:13px; line-height:1.85; }
+.sta-fn .row { display:grid; grid-template-columns:92px minmax(0,1fr); gap:8px; align-items:start; padding:6px 0; border-top:1px solid var(--line); } .sta-fn .row:first-child { border-top:0; } .sta-fn .g { font-size:12px; font-weight:600; color:#787774; padding-top:3px; } .sta-fn .row > div { display:flex; flex-wrap:wrap; gap:5px; }
+.sta-fn .c { font-size:12px; padding:3px 8px; border-radius:6px; background:#f1f5f9; color:#55534e; white-space:nowrap; } .sta-fn .c b { color:#37352f; margin-left:3px; } .sta-fn .c i { font-style:normal; font-size:10.5px; font-weight:600; margin-left:5px; color:#a5a4a0; } .sta-fn .c i.up { color:#059669; } .sta-fn .c i.dn { color:#fb923c; } @media (max-width:640px){ .sta-fn .row { grid-template-columns:minmax(0,1fr); gap:4px; } }
 .sta-g2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; align-items:start; } @media (max-width:900px){ .sta-g2 { grid-template-columns:minmax(0,1fr); } }
 .sta-tr { display:grid; grid-template-columns:22px minmax(0,130px) minmax(0,1fr) 42px 56px; gap:8px; align-items:center; padding:5px 6px; border-radius:6px; font-size:12.5px; cursor:pointer; } .wide .sta-tr { grid-template-columns:22px minmax(0,1.7fr) minmax(0,1fr) 40px 54px; } @media (max-width:640px){ .sta-tr, .wide .sta-tr { grid-template-columns:20px minmax(0,1fr) 36px 40px 50px; } }
 .sta-tr:hover { background:rgba(241,245,249,.7); } .sta-tr.on { background:rgba(98,87,232,.18); } .sta-tr .r { color:#a5a4a0; font-size:11px; text-align:right; } .sta-tr .t { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -3402,14 +3404,20 @@ const STM = (() => {
   let rsT = null; addEventListener('resize', () => { if(!cur) return; clearTimeout(rsT); rsT = setTimeout(() => { if(cur) show(cur, true); }, 150); });   /* 창 크기가 바뀌면 그래프 비율을 다시 맞춤 */
   /* ── 태그 분석 (12/02): 게임마다 장르를 정하지 않고, 매출 · 동접 차트에 많이 잡힌 태그(와 2~3개 조합)로 장르 선호를 간접 확인.
      숫자만 보여 주고 해석 문장은 쓰지 않음 · 게임 아닌 항목 제외 · 순위는 스팀 원래 순위 */
-  const A = { ch: 's', cc: 'GL', top: 100, n: 5, mode: 'one', sel: '', good: false }, J = ' + ', GOOD = [90, 1000];
+  const A = { ch: 's', cc: 'GL', top: 100, mode: 'one', sel: '', good: false }, J = ' + ', GOOD = [90, 1000];
+  /* 12/02: 장르가 아닌 태그(인원 · 시점 · 분위기 · 형태)는 순위 · 조합에서 빼고 '플레이 방식 · 특징' 카드에 따로 */
+  const FNG = [['인원 · 모드', ['싱글 플레이어', '멀티플레이어', '협동', '온라인 협동', '로컬 협동', '로컬 멀티플레이어', '분할 화면', '협동 캠페인', '4인 로컬 플레이', '비동기 멀티플레이어', 'PvP', 'PvE', 'MMO', '팀 기반', '경쟁', 'e스포츠', '클래스 기반']],
+    ['시점 · 그래픽', ['1인칭', '3인칭', '탑다운', '아이소메트릭', '횡스크롤', '3D', '2D', '2.5D', '픽셀 그래픽', '애니메이션', '손으로 그린', '만화 같은', '양식화된', '복셀', '미니멀리스트', '현실적', '시네마틱', '귀여운', '다채로운', '아름다운', '복고풍', 'FMV']],
+    ['특징 · 분위기', ['풍부한 스토리', '분위기 있는', '웅장한 사운드트랙', '선택의 중요성', '복수 결말', '감성적', '릴랙싱', '아늑함', '초고난도', '리플레이 가치', '빠른 진행', '중독성', '유머', '코미디', '어두운', '깊은 세계관', '캐릭터 커스터마이즈', '총 커스터마이즈', '절차적 생성', '퍼마 데스', '물리', '파괴', '비선형', '선형', '다이내믹 내레이션', '몰입형', '건전함', '블랙 유머', '블랙 코미디', '패러디', '풍자', '밈', '퀵타임 이벤트', '인벤토리 관리', '일시 정지 가능한 실시간', '그리드 기반 움직임', '육각형 그리드', '시간 조작', '대화', '텍스트 기반', '내러티브', '철학적', '심리적', '초현실', '깜놀', '서사', '올드 스쿨', '실시간']],
+    ['형태 · 등급', ['무료 플레이', '앞서 해보기', '인디', '컨트롤러', '모드 가능', '모드', 'VR', '레벨 에디터', '리메이크', '속편', '클래식', '단편', '보이스 컨트롤', '하드웨어', '선정적 콘텐츠', '신체 노출', '유혈', '폭력', '헨타이', '전체 이용가']]];
+  const FN = new Set(FNG.flatMap(g => g[1]));
   const aList = (ch, cc) => (ch === 'ccu' ? S.ccu : S.sales[cc] || []).map(r => [r[0], r[1]]);
-  const aTags = (a, n) => S.games[a].t.slice(0, n), nest = (x, y) => x.includes(y) || y.includes(x);   /* 1인칭 슈팅 ⊃ 슈팅 은 한 조합에 넣지 않음 */
-  const aHas = (a, ks) => { const t = aTags(a, A.n); return ks.every(k => t.includes(k)); }, pct = (c, n) => n ? Math.round(c / n * 100) : 0;
+  const aTags = a => S.games[a].t.filter(t => !FN.has(t)), nest = (x, y) => x.includes(y) || y.includes(x);   /* 1인칭 슈팅 ⊃ 슈팅 은 한 조합에 넣지 않음 */
+  const aHas = (a, ks) => { const t = aTags(a); return ks.every(k => t.includes(k)); }, pct = (c, n) => n ? Math.round(c / n * 100) : 0;
   const aGood = a => { const v = S.games[a].rv || [0, 0]; return v[1] >= GOOD[0] && v[0] >= GOOD[1]; };
   const aName = (ch, cc) => ch === 'ccu' ? '동접' : `매출 ${cn(cc)}`;
   function combos(L, top, size){ const sub = L.filter(x => x[0] <= top), m = new Map();
-    sub.forEach(([, a]) => { const t = [...aTags(a, A.n)].sort();
+    sub.forEach(([, a]) => { const t = [...aTags(a)].sort();
       const go = (i, acc) => { if(acc.length === size){ const k = acc.join(J); m.set(k, (m.get(k) || 0) + 1); return; }
         for(let j = i; j < t.length; j++){ if(acc.some(x => nest(x, t[j]))) continue; go(j + 1, [...acc, t[j]]); } };
       go(0, []); });
@@ -3421,11 +3429,11 @@ const STM = (() => {
         <label class="flt"><span>차트:</span><select id="staCh"><option value="s">매출 (주간)</option><option value="ccu">동시접속</option></select><i class="fa-solid fa-chevron-down"></i></label>
         <label class="flt"><span>국가:</span><select id="staCc">${['GL', ...M, ...rest].map(opt).join('')}</select><i class="fa-solid fa-chevron-down"></i></label>
         <label class="flt"><span>범위:</span><select id="staTop"><option value="10">TOP10</option><option value="30">TOP30</option><option value="100" selected>TOP100</option></select><i class="fa-solid fa-chevron-down"></i></label>
-        <label class="flt"><span>태그:</span><select id="staN"><option value="5">게임별 상위 5개</option><option value="20">전체</option></select><i class="fa-solid fa-chevron-down"></i></label>
       </div></div>
       <section class="card rounded-xl p-5 sta-sum" id="staSum"></section>
+      <section class="card rounded-xl card-p"><div class="card-hd"><h3 class="font-semibold text-sm">플레이 방식 · 특징</h3><span class="text-[11px] muted" id="staFnL"></span></div><div class="sta-fn" id="staFn"></div></section>
       <div class="sta-g2">
-        <section class="card rounded-xl card-p"><div class="card-hd"><div class="flex items-center gap-2"><h3 class="font-semibold text-sm">많이 잡힌 태그</h3><div class="mk-seg sm" id="staMode"><button type="button" data-m="one">단일</button><button type="button" data-m="pair">조합</button></div></div><span class="text-[11px] muted" id="staCmp"></span></div><div id="staTags"></div><div id="staTri"></div></section>
+        <section class="card rounded-xl card-p"><div class="card-hd"><div class="flex items-center gap-2"><h3 class="font-semibold text-sm">많이 잡힌 장르 태그</h3><div class="mk-seg sm" id="staMode"><button type="button" data-m="one">단일</button><button type="button" data-m="pair">조합</button></div></div><span class="text-[11px] muted" id="staCmp"></span></div><div id="staTags"></div><div id="staTri"></div></section>
         <section class="card rounded-xl card-p"><div class="card-hd"><h3 class="font-semibold text-sm" id="staGt"></h3><label class="sta-ck"><input type="checkbox" id="staGood">평가 높은 게임만</label></div><div id="staCo"></div><div id="staGames"></div><div class="text-[11px] muted mt-2" id="staGn"></div></section>
       </div>
       <section class="card rounded-xl card-p"><div class="card-hd"><h3 class="font-semibold text-sm">국가 · 차트별 태그 비중</h3><span class="text-[11px] muted" id="staHmL"></span></div><div class="sta-hm thin-scroll" id="staHm"></div></section>
@@ -3434,7 +3442,6 @@ const STM = (() => {
     $('staCh').onchange = e => { A.ch = e.target.value; if(A.ch === 'ccu') A.cc = 'GL'; anDraw(); };
     $('staCc').onchange = e => { A.cc = e.target.value; anDraw(); };
     $('staTop').onchange = e => { A.top = +e.target.value; anDraw(); };
-    $('staN').onchange = e => { A.n = +e.target.value; anDraw(); };
     $('staGood').onchange = e => { A.good = e.target.checked; anDraw(); };
     $('staMode').onclick = e => { const b = e.target.closest('[data-m]'); if(b){ A.mode = b.dataset.m; A.sel = ''; anDraw(); } };
     const pick = e => { const r = e.target.closest('[data-k]'); if(r){ A.sel = r.dataset.k; anDraw(); } };
@@ -3447,7 +3454,7 @@ const STM = (() => {
     return `<div class="sta-tr${r.t === A.sel ? ' on' : ''}" data-k="${esc(r.t)}" tabindex="0" title="${esc(r.t)} · ${r.c}개 / ${sub}개 · ${esc(cmp)} ${r.cp}%"><span class="r">${i + 1}</span><span class="t">${esc(r.t)}</span><span class="b"><u style="width:${Math.min(100, r.p / mx * 100)}%"></u></span><span class="p">${r.p}%</span><span class="d ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '+' : ''}${d}%p</span></div>`; };
   function anDraw(){
     anInit();
-    $('staCh').value = A.ch; $('staCc').value = A.cc; $('staCc').disabled = A.ch === 'ccu'; $('staTop').value = A.top; $('staN').value = A.n; $('staGood').checked = A.good;
+    $('staCh').value = A.ch; $('staCc').value = A.cc; $('staCc').disabled = A.ch === 'ccu'; $('staTop').value = A.top; $('staGood').checked = A.good;
     $('staMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === A.mode));
     const pair = A.mode === 'pair', top = pair ? 100 : A.top, size = pair ? 2 : 1, L = aList(A.ch, A.cc);
     /* 비교 대상: 글로벌 매출 ↔ 동접, 나라별 매출 → 글로벌 매출 */
@@ -3460,9 +3467,13 @@ const STM = (() => {
     const up = gap.filter(r => r.d > 0).slice(0, 3), dn = gap.filter(r => r.d < 0).slice(-3).reverse();
     const P = pair ? null : [...combos(L, 100, 2).m].sort((a, b) => b[1] - a[1])[0], good = L.filter(x => x[0] <= top && aGood(x[1])).length;
     const li = (t, arr, sign) => `<li>${esc(cmp)} TOP${top}보다 ${t} ${word}: ${arr.map(r => `<b>${esc(r.t)}</b> ${sign}${r.d}%p`).join(' · ') || '없음'}</li>`;
-    $('staSum').innerHTML = rows.length ? `<h3>${esc(me)} TOP${top}에서 가장 많이 잡힌 ${pair ? '조합은' : '태그는'} <b>${esc(lead[0].t)}</b> (${lead[0].c}개 · ${lead[0].p}%)</h3>
-      <ul><li>그다음 ${lead.slice(1).map(r => `<b>${esc(r.t)}</b> ${r.p}%`).join(' · ')}</li>${P ? `<li>가장 많이 잡힌 태그 조합 (TOP100): <b>${esc(P[0])}</b> ${P[1]}개</li>` : ''}${li('많은', up, '+')}${li('적은', dn, '')}
+    $('staSum').innerHTML = rows.length ? `<h3>${esc(me)} TOP${top}에서 가장 많이 잡힌 ${pair ? '장르 조합은' : '장르 태그는'} <b>${esc(lead[0].t)}</b> (${lead[0].c}개 · ${lead[0].p}%)</h3>
+      <ul><li>그다음 ${lead.slice(1).map(r => `<b>${esc(r.t)}</b> ${r.p}%`).join(' · ')}</li>${P ? `<li>가장 많이 잡힌 장르 조합 (TOP100): <b>${esc(P[0])}</b> ${P[1]}개</li>` : ''}${li('많은', up, '+')}${li('적은', dn, '')}
       <li>평가 ${GOOD[0]}% 이상 · 리뷰 ${nf(GOOD[1])}건 이상 게임: <b>${pct(good, Sx.n)}%</b> (${good} / ${Sx.n}개)</li></ul>` : '<h3>이 차트에 태그 정보가 있는 게임이 없습니다.</h3>';
+    const fnc = (X, t) => { const sub = X.filter(x => x[0] <= top); return [sub.length, pct(sub.filter(x => S.games[x[1]].t.includes(t)).length, sub.length)]; };
+    $('staFn').innerHTML = FNG.map(([g, ts]) => { const v = ts.map(t => { const [n, p] = fnc(L, t); return { t, n, p, d: p - fnc(CL, t)[1] }; }).filter(x => x.p >= 5).sort((a, b) => b.p - a.p).slice(0, 6);
+      return `<div class="row"><span class="g">${g}</span><div>${v.length ? v.map(x => `<span class="c" title="${esc(x.t)} · ${esc(cmp)} ${x.p - x.d}%">${esc(x.t)} <b>${x.p}%</b><i class="${x.d > 0 ? 'up' : x.d < 0 ? 'dn' : ''}">${x.d > 0 ? '+' : ''}${x.d}%p</i></span>`).join('') : '<span class="muted text-xs">–</span>'}</div></div>`; }).join('');
+    $('staFnL').textContent = `TOP${top} 중 비중 · 비교: ${cmp}`;
     $('staCmp').textContent = (pair ? 'TOP100 고정 · ' : '') + '비교: ' + cmp;
     const mx = rows[0]?.p || 1;
     $('staTags').classList.toggle('wide', pair); $('staTri').classList.toggle('wide', pair);
@@ -3473,10 +3484,10 @@ const STM = (() => {
     /* 고른 태그(조합)의 게임: 순위순 · 함께 붙은 태그를 누르면 조합으로 좁힘 */
     const sel = selT(), gs = L.filter(x => x[0] <= top && aHas(x[1], sel)), shown = gs.filter(x => !A.good || aGood(x[1]));
     $('staGt').textContent = `'${A.sel}' 게임 ${shown.length}개`;
-    const co = new Map(); gs.forEach(([, a]) => aTags(a, A.n).forEach(t => { if(!sel.some(x => nest(x, t))) co.set(t, (co.get(t) || 0) + 1); }));
+    const co = new Map(); gs.forEach(([, a]) => aTags(a).forEach(t => { if(!sel.some(x => nest(x, t))) co.set(t, (co.get(t) || 0) + 1); }));
     $('staCo').innerHTML = gs.length ? `<div class="sta-co"><span>${sel.length > 1 ? '조합 풀기' : '함께 붙은 태그'}</span>${sel.length > 1 ? sel.map(t => `<button type="button" class="back" data-k="${esc(t)}">${esc(t)}만</button>`).join('') : ''}${[...co].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([t, c]) => `<button type="button" data-k="${esc([...sel, t].sort().join(J))}" title="${c}개 / ${gs.length}개">${esc(t)} <b>${pct(c, gs.length)}%</b></button>`).join('')}</div>` : '';
     $('staGames').innerHTML = shown.length ? shown.map(([r, a]) => { const g = S.games[a], v = g.rv || [0, 0];
-      return `<div class="sta-gr${cur == a ? ' on' : ''}" data-a="${a}" tabindex="0"><span class="rk">${r}</span><span class="nm"><b>${esc(g.n)}</b>${g.f ? '<em>무료</em>' : ''}<small>${esc(g.t.slice(0, 4).join(' · '))}</small></span><span class="sc ${v[0] ? pc(v[1]) : ''}">${v[0] ? v[1] + '%' : '–'}</span><span class="rc">${v[0] ? nf(v[0]) : ''}</span></div>`; }).join('') : '<p class="text-xs muted py-6 text-center">조건에 맞는 게임이 없습니다.</p>';
+      return `<div class="sta-gr${cur == a ? ' on' : ''}" data-a="${a}" tabindex="0"><span class="rk">${r}</span><span class="nm"><b>${esc(g.n)}</b>${g.f ? '<em>무료</em>' : ''}<small>${esc(aTags(a).slice(0, 4).join(' · '))}</small></span><span class="sc ${v[0] ? pc(v[1]) : ''}">${v[0] ? v[1] + '%' : '–'}</span><span class="rc">${v[0] ? nf(v[0]) : ''}</span></div>`; }).join('') : '<p class="text-xs muted py-6 text-center">조건에 맞는 게임이 없습니다.</p>';
     $('staGn').textContent = A.good ? `평가 ${GOOD[0]}%↑ · 리뷰 ${nf(GOOD[1])}건↑ · 전체 ${gs.length}개 중` : '';
     /* 태그 × 나라 · 차트 (행 = 글로벌 매출 TOP100 상위 태그) */
     const base = [...combos(aList('s', 'GL'), 100, 1).m].sort((a, b) => b[1] - a[1]).slice(0, 14).map(x => x[0]);
@@ -3486,7 +3497,7 @@ const STM = (() => {
     const BD = [[1, 10], [11, 30], [31, 100]];
     $('staBk').innerHTML = `<table><thead><tr><th>${esc(me)}</th><th>게임 수</th><th>평균 평가</th><th>평가 90%↑</th><th>무료 게임</th></tr></thead><tbody>${BD.map(([a, b]) => { const x = L.filter(r => r[0] >= a && r[0] <= b).map(r => S.games[r[1]]), n = x.length, rv = x.filter(g => g.rv?.[0]);
       return `<tr><td>${a}~${b}위</td><td>${n}</td><td>${rv.length ? Math.round(rv.reduce((s, g) => s + g.rv[1], 0) / rv.length) + '%' : '–'}</td><td>${pct(x.filter(g => g.rv?.[1] >= 90).length, n)}%</td><td>${pct(x.filter(g => g.f).length, n)}%</td></tr>`; }).join('')}</tbody></table>`;
-    $('staFt').textContent = `매출 ${day(S.start)} 주 · 동접 ${at(S.at)} 기준 · 게임 아닌 항목 제외`;
+    $('staFt').textContent = `매출 ${day(S.start)} 주 · 동접 ${at(S.at)} 기준 · 게임 아닌 항목 제외 · 순위 · 조합은 장르 태그만`;
   }
   async function open(){
     if(!S){ try{ await (loading ||= load()); }catch(e){ console.warn('스팀 차트', e); loading = null; S = null; $('stmEm').classList.remove('hidden'); $('stmEm').textContent = '스팀 차트를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'; return; } }
