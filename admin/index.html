@@ -14,6 +14,7 @@
   header { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:20px; }
   h1 { font-size:18px; margin:0; border-left:3px solid var(--pu); padding-left:10px; }
   .sub { color:var(--mu); font-size:12px; margin-top:6px; padding-left:13px; }
+  .dbl a { color:#a59aff; } .dbl a:hover { text-decoration:underline; }   /* 12/03: 사이트 메뉴에서 RAW DATA 를 숨겨서 여기로 */
   .note { font-size:11px; color:var(--warn); }
   .pill { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; }
   table { width:100%; border-collapse:collapse; table-layout:fixed; }
@@ -79,7 +80,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div><h1>수집 로그</h1><div class="sub">GitHub Actions · jdpark618/gchart · 시간은 모두 KST · 최근 14일 (11/3부터)</div></div>
+    <div><h1>수집 로그</h1><div class="sub">GitHub Actions · jdpark618/gchart · 시간은 모두 KST · 최근 14일 (11/3부터)</div><div class="sub dbl">원본 DB <a href="../#sales">매출</a> · <a href="../#popular">인기</a> · <a href="../#newReleases">신작</a></div></div>
     <div class="note" id="note"></div>
   </header>
   <div class="cap" id="cap"></div>

@@ -897,6 +897,8 @@ html.panel-lock { overflow: hidden; }
 /* 사전예약 달력 (12/03): 월마다 카드 3열 · 글자를 자르지 않음 · 카드 = 구분 · 날짜 · 아이콘 · 이름 · 사전예약 기간 */
 /* 관심 게임 숨김 (12/03): 메뉴 · 상세 버튼 · 순위 별표 · 순위 비교 불러오기. 되살리려면 이 줄만 지움 (#watch 주소는 일간 요약으로) */
 .watch-ui { display:none !important; }
+/* RAW DATA 숨김 (12/03): 묶음 제목(위 경계선 포함) · DB 메뉴 3개 · 화면은 그대로 (#sales · #popular · #newReleases, /admin 바로가기) */
+.rawdb-ui { display:none !important; }
 .pr-sum { display:flex; flex-wrap:wrap; gap:8px; } .pr-sum button { font-size:12.5px; color:#787774; padding:6px 13px; border:1px solid var(--line); border-radius:999px; background:#f8fafc; cursor:pointer; transition:all .15s; } .pr-sum button:hover { color:#45433d; border-color:rgba(120,119,116,.45); } .pr-sum b { color:#45433d; font-weight:700; margin-left:5px; }
 .pr-sum button.on { color:#45433d; border-color:#6366f1; background:rgba(99,102,241,.16); } .pr-sum button.on b { color:#5b4fe0; }
 .pr-mon { overflow:hidden; } .pr-mon > h3 { display:flex; align-items:baseline; gap:8px; padding:13px 18px; font-size:15px; font-weight:700; color:#45433d; border-bottom:1px solid var(--line); } .pr-mon > h3 b { font-size:12px; color:#8b9297; font-weight:500; }
@@ -1555,10 +1557,10 @@ body, main { background:#f6f7f9 !important; }
     <button class="sb-item" data-view="prereg" onclick="switchView('prereg')" data-tip="사전 예약"><i data-lucide="calendar-clock"></i><span class="sb-tx">사전 예약</span></button>
     <button class="sb-item sb-upd" data-view="events" onclick="switchView('events')" data-tip="행사 달력"><i data-lucide="calendar-range"></i><span class="sb-tx">행사 달력</span><span id="updEvents" class="hd-new hd-upd hidden">UPDATE</span></button>
     <!-- DB 메뉴: 원본 데이터가 필요할 때만 쓰는 메뉴라 맨 아래 묶음으로 -->
-    <div class="sb-group raw">RAW DATA</div>
-    <button class="sb-item" data-view="sales" onclick="switchView('sales')" data-tip="매출 DB"><i data-lucide="database"></i><span class="sb-tx">매출 DB</span></button>
-    <button class="sb-item" data-view="popular" onclick="switchView('popular')" data-tip="인기 DB"><i data-lucide="flame"></i><span class="sb-tx">인기 DB</span></button>
-    <button class="sb-item" data-view="newReleases" onclick="switchView('newReleases')" data-tip="신작 DB"><i data-lucide="table-properties"></i><span class="sb-tx">신작 DB</span></button>
+    <div class="sb-group raw rawdb-ui">RAW DATA</div>
+    <button class="sb-item rawdb-ui" data-view="sales" onclick="switchView('sales')" data-tip="매출 DB"><i data-lucide="database"></i><span class="sb-tx">매출 DB</span></button>
+    <button class="sb-item rawdb-ui" data-view="popular" onclick="switchView('popular')" data-tip="인기 DB"><i data-lucide="flame"></i><span class="sb-tx">인기 DB</span></button>
+    <button class="sb-item rawdb-ui" data-view="newReleases" onclick="switchView('newReleases')" data-tip="신작 DB"><i data-lucide="table-properties"></i><span class="sb-tx">신작 DB</span></button>
   </nav>
 </aside>
 <script>(() => {   /* 첫 그림부터 메뉴 상태를 맞춤 (sbSync 는 데이터를 읽기 시작할 때 다시 맞춤) */
