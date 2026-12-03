@@ -899,9 +899,7 @@ html.panel-lock { overflow: hidden; }
 .watch-ui { display:none !important; }
 .pr-sum { display:flex; flex-wrap:wrap; gap:8px; } .pr-sum button { font-size:12.5px; color:#787774; padding:6px 13px; border:1px solid var(--line); border-radius:999px; background:#f8fafc; cursor:pointer; transition:all .15s; } .pr-sum button:hover { color:#45433d; border-color:rgba(120,119,116,.45); } .pr-sum b { color:#45433d; font-weight:700; margin-left:5px; }
 .pr-sum button.on { color:#45433d; border-color:#6366f1; background:rgba(99,102,241,.16); } .pr-sum button.on b { color:#5b4fe0; }
-.pr-jump { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:12px; color:#8b9297; } .pr-jump > span { margin-right:2px; }
-.pr-jump button { padding:3px 10px; border-radius:7px; background:#f8fafc; border:1px solid var(--line); color:#55534e; transition:all .15s; } .pr-jump button:hover { color:#37352f; border-color:#6366f1; } .pr-jump button b { margin-left:4px; color:#5b4fe0; font-weight:700; }
-.pr-mon { scroll-margin-top:76px; } .pr-mon { overflow:hidden; } .pr-mon > h3 { display:flex; align-items:baseline; gap:8px; padding:13px 18px; font-size:15px; font-weight:700; color:#45433d; border-bottom:1px solid var(--line); } .pr-mon > h3 b { font-size:12px; color:#8b9297; font-weight:500; }
+.pr-mon { overflow:hidden; } .pr-mon > h3 { display:flex; align-items:baseline; gap:8px; padding:13px 18px; font-size:15px; font-weight:700; color:#45433d; border-bottom:1px solid var(--line); } .pr-mon > h3 b { font-size:12px; color:#8b9297; font-weight:500; }
 .pr-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; padding:16px; }
 @media (max-width:1400px){ .pr-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:760px){ .pr-grid { grid-template-columns:minmax(0,1fr); padding:12px; } }
@@ -1997,7 +1995,6 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
     <label class="srch flt-q" style="width:320px;max-width:100%"><i class="fa-solid fa-magnifying-glass srch-ic"></i><input id="prQ" class="srch-in" placeholder="게임 · 배급사 검색" oninput="prRender()" aria-label="사전예약 검색"></label>
   </div>
   <div id="prSum" class="pr-sum" role="group" aria-label="구분"></div>
-  <div id="prJump" class="pr-jump" aria-label="달 바로가기"></div>
   <div id="prList" class="space-y-3"></div>
 </div>
 
@@ -3651,13 +3648,12 @@ const STM = (() => {
   }
   return { open, close };
 })();
-/* 사전예약 달력 (12/03): gchart data/prereg.json (쌀먹닷컴 · 인벤 Pick, 같은 게임은 한 줄) → 월마다 카드 3열 · 위에 달 바로가기 칩 (12/03)
+/* 사전예약 달력 (12/03): gchart data/prereg.json (쌀먹닷컴 · 인벤 Pick, 같은 게임은 한 줄) → 월마다 카드 3열
    출시 · 오픈일 순 · 날짜 미정은 맨 아래 · 사전예약 기간 = 시작일 ~ 출시(오픈)일 · 아이콘은 인벤 → 쌀먹 (없으면 첫 글자) */
 const PR = { data: null, f: '' };   /* f: '' 전체 · new 사전예약 · su 업데이트 & 신서버 · tbd 출시일 미정 */
 const PR0 = 0;   /* f: '' 전체 · new 사전예약 · su 업데이트 & 신서버 · tbd 출시일 미정 */
 const PR_F = [['', '전체'], ['new', '사전예약'], ['su', '업데이트 & 신서버'], ['tbd', '출시일 미정']];
 function prF(f){ PR.f = f; prRender(); }
-function prGo(id){ document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 const PR_PF = { mobile: '모바일', pc: 'PC', console: '콘솔' };
 const PR_K = { new: ['신작', '#8b80f9', '출시'], server: ['신서버', '#0d9488', '오픈'], update: ['업데이트', '#f2a54a', '업데이트'] };
 async function prOpen(){
@@ -3693,22 +3689,17 @@ function prRender(){
   const base = J.items.filter(x => (st === 'all' || (st === 'past' ? past(x) : !past(x) && !x.gone)) && (!pf || (x.plat || []).includes(pf))
     && (!q || [x.n, x.en, x.pub].some(v => (v || '').toLowerCase().includes(q))));
   const fOk = (x, f) => !f || (f === 'new' ? (x.k || 'new') === 'new' : f === 'su' ? x.k === 'server' || x.k === 'update' : !x.rd || x.ra);
-  const isD = x => x.rd && !x.ra, yr = today.slice(0, 4);
+  const isD = x => x.rd && !x.ra;
   const L = base.filter(x => fOk(x, PR.f));
   document.getElementById('prUpd').textContent = J.updated ? `갱신 ${J.updated.slice(5).replace('-', '/')}` : '';
   document.getElementById('prSum').innerHTML = PR_F.map(([f, t]) => `<button type="button" class="${PR.f === f ? 'on' : ''}" aria-pressed="${PR.f === f}" onclick="prF('${f}')">${t}<b>${base.filter(x => fOk(x, f)).length}</b></button>`).join('');
-  const jump = document.getElementById('prJump');
-  if(!L.length){ jump.innerHTML = ''; document.getElementById('prList').innerHTML = `<div class="card rounded-xl">${mkEmpty('조건에 맞는 사전예약이 없습니다.')}</div>`; return; }
+  if(!L.length){ document.getElementById('prList').innerHTML = `<div class="card rounded-xl">${mkEmpty('조건에 맞는 사전예약이 없습니다.')}</div>`; return; }
   const dated = L.filter(isD).sort((a, b) => (st === 'past' ? b.rd.localeCompare(a.rd) : a.rd.localeCompare(b.rd)) || a.n.localeCompare(b.n)), tbd = L.filter(x => !isD(x));
   const months = [];
   dated.forEach(x => { const m = x.rd.slice(0, 7); let M = months.at(-1); if(!M || M.m !== m){ M = { m, xs: [] }; months.push(M); } M.xs.push(x); });
-  /* 달 바로가기 (12/03): 일정 있는 달만 칩 → 누르면 그 구역으로 스크롤 · 올해가 아니면 연도 붙임 */
-  const mName = m => `${m.startsWith(yr) ? '' : m.slice(0, 4) + '년 '}${+m.slice(5)}월`;
-  const J2 = [...months.map(M => [`pr-m-${M.m}`, mName(M.m), M.xs.length]), ...(tbd.length ? [['pr-m-tbd', '미정', tbd.length]] : [])];
-  jump.innerHTML = J2.length > 1 ? `<span>바로가기</span>` + J2.map(([id, t, n]) => `<button type="button" onclick="prGo('${id}')">${t}<b>${n}</b></button>`).join('') : '';
-  const sec = (id, t, xs) => `<section id="${id}" class="card rounded-xl pr-mon"><h3>${t}<b>${xs.length}개</b></h3><div class="pr-grid">${xs.map(x => prCard(x, today)).join('')}</div></section>`;
-  let h = months.map(M => sec(`pr-m-${M.m}`, `${M.m.slice(0, 4)}년 ${+M.m.slice(5)}월`, M.xs)).join('');
-  if(tbd.length) h += sec('pr-m-tbd', '출시일 미정', tbd.sort((a, b) => (b.ps || '').localeCompare(a.ps || '')));
+  const sec = (t, xs) => `<section class="card rounded-xl pr-mon"><h3>${t}<b>${xs.length}개</b></h3><div class="pr-grid">${xs.map(x => prCard(x, today)).join('')}</div></section>`;
+  let h = months.map(M => sec(`${M.m.slice(0, 4)}년 ${+M.m.slice(5)}월`, M.xs)).join('');
+  if(tbd.length) h += sec('출시일 미정', tbd.sort((a, b) => (b.ps || '').localeCompare(a.ps || '')));
   document.getElementById('prList').innerHTML = h;
 }
 /* 행사 달력 (11/09): gchart data/events.json (6시간마다 공개 구글 캘린더에서 받음) → 직접 그림 */
