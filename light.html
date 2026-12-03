@@ -108,9 +108,11 @@ function setScope(c, st, view){
   location.href = u.toString();   /* 화면 곳곳의 캐시가 섞이지 않게 새로 불러온다 */
 }
 function setCountry(c, view){ setScope(c, STORE, view); }
-/* 앱스토어 전용 나라(중국)에서는 Google Play 버튼을 잠금 */
-function scGpLock(b){ if(b.dataset.s !== 'gp') return; const lock = !!COUNTRIES[COUNTRY].ios; b.disabled = lock; b.title = lock ? `${COUNTRIES[COUNTRY].name}은 App Store만` : 'Google Play'; }
-function setStore(st){ if(st === 'gp' && COUNTRIES[COUNTRY].ios) return; setScope(COUNTRY, st); }
+/* 앱스토어 전용 나라(중국)에서는 Google Play 버튼을 잠금.
+   단 국가 버튼이 숨은 화면(글로벌 순위 · 관심 게임)에서는 잠그지 않고, 누르면 한국 · Google Play 로 */
+function scStoreOnly(){ return document.getElementById('scopeBox')?.dataset.mode === 'store'; }
+function scGpLock(b){ if(b.dataset.s !== 'gp') return; const lock = !!COUNTRIES[COUNTRY].ios && !scStoreOnly(); b.disabled = lock; b.title = lock ? `${COUNTRIES[COUNTRY].name}은 App Store만` : 'Google Play'; }
+function setStore(st){ if(st === 'gp' && COUNTRIES[COUNTRY].ios) return scStoreOnly() ? setScope('kr', 'gp') : undefined; setScope(COUNTRY, st); }
 const SHEETS = { sales: rkSheet('DB_매출순위'), popular: rkSheet('DB_인기순위'), newReleases:'월간신작DB' };
 const DETAIL_LOOKBACK_DAYS = 15;
 function pad2(n){ return String(n).padStart(2,'0'); }
@@ -3822,6 +3824,7 @@ function scopePlace(){
   const slot = mode && document.querySelector(`.scope-slot[data-for="${scopeSlotKey(v)}"]`);
   if(slot){ if(box.parentNode !== slot) slot.appendChild(box); box.dataset.mode = mode; box.hidden = false; }
   else box.hidden = true;
+  box.querySelectorAll('.sc-store button').forEach(scGpLock);   /* 화면마다 잠금 여부가 다름 */
 }
 
 /* 이미지로 저장: 버튼이 속한 [data-snap] 영역을 PNG로 (라이브러리는 처음 누를 때만 불러옴) */
