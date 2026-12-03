@@ -901,13 +901,13 @@ html.panel-lock { overflow: hidden; }
 .pr-dt { display:flex; flex-direction:column; gap:3px; padding-top:2px; } .pr-dt .d { font-size:20px; font-weight:800; color:#e8eaed; line-height:1.1; font-variant-numeric:tabular-nums; } .pr-dt .w { font-size:12px; color:#8b9297; } .pr-dt .w.sat { color:#60a5fa; } .pr-dt .w.sun { color:#f87171; }
 .pr-dd { align-self:flex-start; margin-top:4px; font-size:11px; font-weight:700; padding:1px 7px; border-radius:5px; color:#a59aff; background:rgba(98,87,232,.14); white-space:nowrap; } .pr-dd.now { color:rgb(255,255,255); background:#6257e8; } .pr-dd.past { color:#8b9297; background:rgba(139,146,151,.14); }
 .pr-cards { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
-.pr-c { display:grid; grid-template-columns:minmax(0,1.3fr) 200px minmax(0,1fr); gap:10px 22px; align-items:start; padding:13px 16px; border:1px solid var(--line); border-radius:10px; background:#1b1f22; min-width:0; }
-.pr-a { display:flex; flex-direction:column; gap:7px; min-width:0; }
-@media (max-width:1100px){ .pr-c { grid-template-columns:minmax(0,1fr); } }
+.pr-c { display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:10px 22px; align-items:start; padding:13px 16px; border:1px solid var(--line); border-radius:10px; background:#1b1f22; min-width:0; }
+.pr-a { display:grid; grid-template-columns:48px minmax(0,1fr); gap:4px 14px; min-width:0; } .pr-a > :not(.pr-ic) { grid-column:2; } .pr-a .pr-meta { margin-top:3px; } .pr-a .pr-lk { margin-top:4px; }
+.pr-ic { grid-row:1 / span 3; width:48px; height:48px; border-radius:11px; overflow:hidden; background:#292f33; display:flex; align-items:center; justify-content:center; font-size:19px; font-weight:800; color:#8b9297; } .pr-ic img { width:100%; height:100%; object-fit:cover; display:block; }
+@media (max-width:900px){ .pr-c { grid-template-columns:minmax(0,1fr); } .pr-c .pr-facts { padding-left:62px; } }
 .pr-c .nm { font-size:15.5px; font-weight:700; color:#f0f1f2; line-height:1.38; word-break:keep-all; overflow-wrap:anywhere; } .pr-c .en { display:block; font-size:12px; font-weight:500; color:#8b9297; margin-top:2px; }
 .pr-meta { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; font-size:12px; color:#a0a7ad; } .pr-meta .sep { color:#454c51; }
 .pr-facts { display:grid; grid-template-columns:auto minmax(0,1fr); gap:3px 12px; font-size:12.5px; } .pr-facts dt { color:#8b9297; white-space:nowrap; } .pr-facts dd { color:#dfe1e3; margin:0; }
-.pr-rw { font-size:12.5px; line-height:1.5; color:#dfe1e3; padding:8px 10px; border-radius:7px; background:rgba(242,165,74,.08); border-left:2px solid #f2a54a; } .pr-rw .pt { display:block; color:#a0a7ad; font-size:11.5px; margin-top:2px; }
 .pr-lk { display:flex; flex-wrap:wrap; gap:6px 12px; font-size:12px; } .pr-lk a { color:#a59aff; } .pr-lk a:hover { text-decoration:underline; text-underline-offset:3px; }
 @media (max-width:640px){ .pr-day { grid-template-columns:1fr; gap:8px; } .pr-dt { flex-direction:row; align-items:baseline; gap:8px; } .pr-dd { margin-top:0; } }
 @media (max-width:1199px){ .ev-body { grid-template-columns:1fr; } }
@@ -1918,14 +1918,13 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
 </div>
 
 <!-- 사전예약 달력 (12/03): gchart data/prereg.json (쌀먹닷컴 · 인벤 Pick 사전예약을 한 줄로 합침, 신작 09:30 실행이 부름).
-     월 달력 칸 대신 날짜별 일정표: 게임명 · 날짜 · 보상을 자르지 않고 줄바꿈으로 다 보여 줌 -->
+     월 달력 칸 대신 날짜별 일정표: 게임명 · 날짜를 자르지 않고 줄바꿈으로 다 보여 줌 · 아이콘은 스토어 앱 아이콘 (12/03 수정: 보상 뺌) -->
 <div id="view-prereg" class="hidden space-y-3">
   <div class="cal-bar">
     <div class="flex items-center gap-2 flex-wrap flt-set">
       <label class="flt"><span>상태:</span><select id="prSt" class="flt-v" onchange="prRender()" aria-label="상태"><option value="">진행 중</option><option value="past">출시된 게임</option><option value="all">전체</option></select><i class="fa-solid fa-chevron-down"></i></label>
       <label class="flt"><span>플랫폼:</span><select id="prPf" class="flt-v" onchange="prRender()" aria-label="플랫폼"><option value="">전체</option><option value="mobile">모바일</option><option value="pc">PC</option><option value="console">콘솔</option></select><i class="fa-solid fa-chevron-down"></i></label>
-      <label class="flt"><span>보상:</span><select id="prRw" class="flt-v" onchange="prRender()" aria-label="보상"><option value="">전체</option><option value="1">보상 있음</option></select><i class="fa-solid fa-chevron-down"></i></label>
-      <button type="button" class="flt-rs" onclick="['prSt','prPf','prRw'].forEach(i => document.getElementById(i).value = ''); prRender()">초기화 <i class="fa-solid fa-rotate-left"></i></button>
+      <button type="button" class="flt-rs" onclick="['prSt','prPf'].forEach(i => document.getElementById(i).value = ''); prRender()">초기화 <i class="fa-solid fa-rotate-left"></i></button>
       <span id="prUpd" class="text-[11px]" style="color:#6f767b"></span>
     </div>
     <label class="srch flt-q" style="width:320px;max-width:100%"><i class="fa-solid fa-magnifying-glass srch-ic"></i><input id="prQ" class="srch-in" placeholder="게임 · 배급사 검색" oninput="prRender()" aria-label="사전예약 검색"></label>
@@ -3585,7 +3584,7 @@ const STM = (() => {
   return { open, close };
 })();
 /* 사전예약 달력 (12/03): gchart data/prereg.json (쌀먹닷컴 · 인벤 Pick, 같은 게임은 한 줄) → 날짜별 일정표
-   출시일 기준으로 묶음 · 출시일 미정은 맨 아래 · 보상은 인벤 Pick 에 올라온 게임만 있음 */
+   출시일 기준으로 묶음 · 출시일 미정은 맨 아래 · 아이콘은 스토어에서 찾은 게임만 (없으면 첫 글자) */
 const PR = { data: null };
 const PR_PF = { mobile: ['모바일', '#8b80f9'], pc: ['PC', '#2dd4bf'], console: ['콘솔', '#f2a54a'] };
 async function prOpen(){
@@ -3603,23 +3602,25 @@ function prCard(x){
   const facts = [];
   if(x.ps) facts.push(['사전예약', `${prMD(x.ps)} 시작`]);
   facts.push(['출시', x.rd && !x.ra ? prMD(x.rd) : (x.rdt && x.rdt !== '출시 미정' ? escapeHtml(x.rdt) : '미정')]);
-  const rw = x.rw || x.ptx ? `<div class="pr-rw">${x.rw ? escapeHtml(x.rw) : '보상 내용 미정'}${x.ptx ? `<span class="pt">${escapeHtml(x.ptx)}</span>` : ''}</div>` : '';
+  const app = x.app || '', store = app.startsWith('gp:') ? [`https://play.google.com/store/apps/details?id=${app.slice(3)}`, 'Google Play'] : app.startsWith('as:') ? [`https://apps.apple.com/kr/app/id${app.slice(3)}`, 'App Store'] : null;
+  const ic = `<div class="pr-ic">${x.ic ? `<img src="${escapeAttr(x.ic)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${escapeAttr((x.n || '?').replace(/^[^0-9A-Za-z가-힣]+/, '').charAt(0))}'))">` : escapeHtml((x.n || '?').replace(/^[^0-9A-Za-z가-힣]+/, '').charAt(0))}</div>`;
   const lk = [x.url && `<a href="${escapeAttr(x.url)}" target="_blank" rel="noopener">사전예약 페이지 ↗</a>`,
+    store && !(x.url || '').includes(app.slice(3)) && `<a href="${escapeAttr(store[0])}" target="_blank" rel="noopener">${store[1]} ↗</a>`,
     x.iv && !(x.url || '').includes('pick.inven') && `<a href="https://pick.inven.co.kr${escapeAttr(x.iv)}" target="_blank" rel="noopener">인벤 Pick ↗</a>`,
     x.ss && `<a href="https://ssalmuk.com/game-event/game/${escapeAttr(x.ss)}" target="_blank" rel="noopener">쌀먹닷컴 ↗</a>`].filter(Boolean).join('');
-  return `<article class="pr-c"><div class="pr-a"><div class="nm">${escapeHtml(x.n)}${x.en && x.en !== x.n ? `<span class="en">${escapeHtml(x.en)}</span>` : ''}</div>
-    ${meta ? `<div class="pr-meta">${meta}</div>` : ''}<div class="pr-lk">${lk}</div></div><dl class="pr-facts">${facts.map(f => `<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl><div>${rw}</div></article>`;
+  return `<article class="pr-c"><div class="pr-a">${ic}<div class="nm">${escapeHtml(x.n)}${x.en && x.en !== x.n ? `<span class="en">${escapeHtml(x.en)}</span>` : ''}</div>
+    ${meta ? `<div class="pr-meta">${meta}</div>` : ''}<div class="pr-lk">${lk}</div></div><dl class="pr-facts">${facts.map(f => `<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl></article>`;
 }
 function prRender(){
   const J = PR.data; if(!J) return;
-  const st = document.getElementById('prSt').value, pf = document.getElementById('prPf').value, rwOnly = document.getElementById('prRw').value;
+  const st = document.getElementById('prSt').value, pf = document.getElementById('prPf').value;
   const q = document.getElementById('prQ').value.trim().toLowerCase(), today = kstTodayStr();
   const past = x => x.rd && !x.ra && x.rd < today;
   const L = J.items.filter(x => (st === 'all' || (st === 'past' ? past(x) : !past(x) && !x.gone)) && (!pf || (x.plat || []).includes(pf))
-    && (!rwOnly || x.rw || x.ptx) && (!q || [x.n, x.en, x.pub].some(v => (v || '').toLowerCase().includes(q))));
+    && (!q || [x.n, x.en, x.pub].some(v => (v || '').toLowerCase().includes(q))));
   document.getElementById('prUpd').textContent = J.updated ? `갱신 ${J.updated.slice(5).replace('-', '/')}` : '';
   const live = J.items.filter(x => !past(x) && !x.gone), wk = kstTodayStr(), wkEnd = evAdd(wk, 7);
-  document.getElementById('prSum').innerHTML = `<span>진행 중<b>${live.length}개</b></span><span>7일 안에 출시<b>${live.filter(x => x.rd && !x.ra && x.rd >= wk && x.rd <= wkEnd).length}개</b></span><span>출시일 미정<b>${live.filter(x => !x.rd || x.ra).length}개</b></span><span>인벤 보상<b>${live.filter(x => x.rw || x.ptx).length}개</b></span>`;
+  document.getElementById('prSum').innerHTML = `<span>진행 중<b>${live.length}개</b></span><span>7일 안에 출시<b>${live.filter(x => x.rd && !x.ra && x.rd >= wk && x.rd <= wkEnd).length}개</b></span><span>출시일 미정<b>${live.filter(x => !x.rd || x.ra).length}개</b></span>`;
   if(!L.length){ document.getElementById('prList').innerHTML = `<div class="card rounded-xl">${mkEmpty('조건에 맞는 사전예약이 없습니다.')}</div>`; return; }
   const dated = L.filter(x => x.rd && !x.ra).sort((a, b) => st === 'past' ? b.rd.localeCompare(a.rd) : a.rd.localeCompare(b.rd)), tbd = L.filter(x => !x.rd || x.ra);
   const months = [];
