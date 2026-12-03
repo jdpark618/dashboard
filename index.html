@@ -10,11 +10,11 @@
 <link rel="preconnect" href="https://cdn.tailwindcss.com">
 <title>ChartDeck</title>
 <!-- 링크 미리보기 (카카오톡·슬랙·트위터 등): 이미지는 절대 주소, 바꿀 때는 ?v= 숫자를 올려 캐시 갱신 -->
-<meta name="description" content="구글 플레이·애플 앱스토어 글로벌 게임 순위를 매일 한눈에. 한국·미국·일본·대만 매출·인기 차트와 신작 달력, 시장 분석까지.">
+<meta name="description" content="구글 플레이·애플 앱스토어 글로벌 게임 순위를 매일 한눈에. 한국·미국·일본·대만·중국 매출·인기 차트와 신작 달력, 시장 분석까지.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ChartDeck">
 <meta property="og:title" content="ChartDeck">
-<meta property="og:description" content="구글 플레이·애플 앱스토어 글로벌 게임 순위를 매일 한눈에. 한국·미국·일본·대만 매출·인기 차트와 신작 달력, 시장 분석까지.">
+<meta property="og:description" content="구글 플레이·애플 앱스토어 글로벌 게임 순위를 매일 한눈에. 한국·미국·일본·대만·중국 매출·인기 차트와 신작 달력, 시장 분석까지.">
 <meta property="og:url" content="https://jdpark618.github.io/dashboard/">
 <meta property="og:image" content="https://jdpark618.github.io/dashboard/og-image.png?v=2">
 <meta property="og:image:width" content="1200">
@@ -60,8 +60,8 @@ function themeSlide(t){
 /* 첫 진입 속도: 시트 3개 요청을 Tailwind 등 외부 스크립트보다 먼저 보내 응답 대기를 스크립트 로딩과 겹치게 함.
    결과는 fetchAllData가 첫 로딩에만 씀 (새로고침·자동 갱신은 매번 새로 요청). 실패하면 그때 다시 요청 */
 const SPREADSHEET_ID = '1CW7Xr3eWBUKBPC0DXRDsqqrx2itUlzZfXPVF2hUoMAw';
-/* 국가: 주소 ?c=us|jp|tw → 없으면 마지막 선택 → 기본 한국. 순위·앱정보 시트만 나라별(접미사), 신작(WAME)은 한국 전용 */
-const COUNTRIES = { kr:{ code:'KR', name:'한국', sfx:'' }, us:{ code:'US', name:'미국', sfx:'_US' }, jp:{ code:'JP', name:'일본', sfx:'_JP' }, tw:{ code:'TW', name:'대만', sfx:'_TW' } };
+/* 국가: 주소 ?c=us|jp|tw|cn → 없으면 마지막 선택 → 기본 한국. 순위·앱정보 시트만 나라별(접미사), 신작(WAME)은 한국 전용 */
+const COUNTRIES = { kr:{ code:'KR', name:'한국', sfx:'' }, us:{ code:'US', name:'미국', sfx:'_US' }, jp:{ code:'JP', name:'일본', sfx:'_JP' }, tw:{ code:'TW', name:'대만', sfx:'_TW' }, cn:{ code:'CN', name:'중국', sfx:'_CN', ios:1 } };   /* 중국(본토)은 구글 플레이가 없어 앱스토어만 (12/03) */
 let COUNTRY = (() => {
   const q = new URLSearchParams(location.search).get('c'); let c = q;
   if(!c){ try{ c = localStorage.getItem('gmi.country'); }catch(e){} }
@@ -77,6 +77,7 @@ let STORE = (() => {
   const q = new URLSearchParams(location.search).get('s'); let v = q;
   if(!v){ try{ v = localStorage.getItem('gmi.store'); }catch(e){} }
   v = String(v || '').toLowerCase(); if(!STORES[v]) v = 'gp';
+  if(COUNTRIES[COUNTRY].ios) v = 'ios';   /* 중국을 고르면 어느 스토어였든 앱스토어로 */
   if(!q && v !== 'gp'){ const u = new URL(location.href); u.searchParams.set('s', v); history.replaceState(null, '', u); }
   document.documentElement.dataset.store = v;
   return v;
@@ -89,6 +90,7 @@ function rkSheet(base, c = COUNTRY, st = STORE){ return base + STORES[st].sfx + 
 /* 한국 구글 전용 화면: 다른 나라·스토어에서 누르면 한국 구글로 전환해서 연다 */
 const KR_ONLY_VIEWS = ['report'];   /* 구글 순위 시트로 만드는 리포트만 (신작 달력·신작 DB 는 원래 한국 데이터라 그대로 열림) */
 function setScope(c, st, view){
+  if(COUNTRIES[c]?.ios) st = 'ios';   /* 앱스토어 전용 나라 */
   if(!COUNTRIES[c] || !STORES[st] || (c === COUNTRY && st === STORE && !view)) return;
   try{ localStorage.setItem('gmi.country', c); localStorage.setItem('gmi.store', st); }catch(e){}
   if(typeof scopeSwitch === 'function') return scopeSwitch(c, st, view);   /* 보통은 새로고침 없이 이 자리에서 (아래는 화면 스크립트가 아직 없을 때만) */
@@ -105,7 +107,9 @@ function setScope(c, st, view){
   location.href = u.toString();   /* 화면 곳곳의 캐시가 섞이지 않게 새로 불러온다 */
 }
 function setCountry(c, view){ setScope(c, STORE, view); }
-function setStore(st){ setScope(COUNTRY, st); }
+/* 앱스토어 전용 나라(중국)에서는 Google Play 버튼을 잠금 */
+function scGpLock(b){ if(b.dataset.s !== 'gp') return; const lock = !!COUNTRIES[COUNTRY].ios; b.disabled = lock; b.title = lock ? `${COUNTRIES[COUNTRY].name}은 App Store만` : 'Google Play'; }
+function setStore(st){ if(st === 'gp' && COUNTRIES[COUNTRY].ios) return; setScope(COUNTRY, st); }
 const SHEETS = { sales: rkSheet('DB_매출순위'), popular: rkSheet('DB_인기순위'), newReleases:'월간신작DB' };
 const DETAIL_LOOKBACK_DAYS = 15;
 function pad2(n){ return String(n).padStart(2,'0'); }
@@ -183,7 +187,10 @@ const bootFetch = (() => {
 /* 글로벌 순위: 나라·스토어별 최신일 차트. 스냅샷에 있으면 그걸, 없는 칸만 시트에서 최신일 100행 (날짜 내림차순 100행) */
 /* 국기: 윈도우는 국기 이모지가 글자(KR)로 보여서 그림으로 (flag-icons) */
 function glFlag(c, size){ return `<img src="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/flags/4x3/${c}.svg" class="gl-flag${size ? ' ' + size : ''}" alt="" aria-hidden="true">`; }
-const GL_ORDER = ['kr', 'us', 'jp', 'tw'], GL_CHARTS = [['sales', 'DB_매출순위'], ['popular', 'DB_인기순위']];
+const GL_ALL = ['kr', 'us', 'jp', 'tw', 'cn'];
+/* 그 스토어에 차트가 있는 나라 (중국은 앱스토어만) */
+function GLC(st = STORE){ return st === 'ios' ? GL_ALL : GL_ALL.filter(c => !COUNTRIES[c].ios); }
+const GL_CHARTS = [['sales', 'DB_매출순위'], ['popular', 'DB_인기순위']];
 function glQueryUrl(base, c, st = STORE){ const since = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10); return gvizUrl(rkSheet(base, c, st), 1, `A >= date '${since}' order by A desc limit 100`); }
 function glFetchText(base, c, st = STORE){ return fetch(glQueryUrl(base, c, st), { cache:'no-store' }).then(r => r.ok ? r.text() : Promise.reject(new Error(`HTTP ${r.status}`))); }
 if(location.hash.startsWith('#global')) snapLoad();   /* 그 화면 주소로 들어오면 첫 요청과 함께 미리 받음 */
@@ -1098,8 +1105,9 @@ html.panel-lock { overflow: hidden; }
 .card-hd { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:41px; padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid rgba(41,47,51,.8); }
 /* 관심 게임 카드 변동 배지 (전일 대비) */
 /* 관심 게임 페이지: 한 줄에 한 게임 */
-.wl-head, .wl-row { display:grid; grid-template-columns:22px 40px minmax(0,1.3fr) repeat(4, minmax(0,1fr)) minmax(0,.85fr); align-items:center; column-gap:14px; }
+.wl-head, .wl-row { display:grid; grid-template-columns:22px 40px minmax(0,1.3fr) repeat(var(--wl-n, 4), minmax(0,1fr)) minmax(0,.85fr); align-items:center; column-gap:14px; }
 .wl-cs { display:contents; }
+@media (min-width:1536px){ #glGrid.n5 { grid-template-columns:repeat(5, minmax(0, 1fr)); } }
 .wl-c { display:flex; flex-direction:column; gap:3px; min-width:0; }
 .wl-c:empty { min-height:1px; }
 .wl-cc { display:none; }
@@ -1501,9 +1509,9 @@ html[data-theme="light"] .theme-seg:not(.to-dark) button[data-t="light"], html[d
   <div class="sc-cty mk-seg" role="group" aria-label="국가">
   </div>
 </div>
-<script>document.querySelector('#scopeBox .sc-cty').innerHTML = GL_ORDER.map(c => `<button type="button" data-c="${c}" onclick="setCountry('${c}')" title="${COUNTRIES[c].name}">${glFlag(c, 'sm')}<span>${COUNTRIES[c].name}</span></button>`).join('');
+<script>document.querySelector('#scopeBox .sc-cty').innerHTML = GL_ALL.map(c => `<button type="button" data-c="${c}" onclick="setCountry('${c}')" title="${COUNTRIES[c].name}">${glFlag(c, 'sm')}<span>${COUNTRIES[c].name}</span></button>`).join('');
 document.querySelectorAll('.sc-cty button').forEach(b => { const on = b.dataset.c === COUNTRY; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-document.querySelectorAll('.sc-store button').forEach(b => { const on = b.dataset.s === STORE; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });</script>
+document.querySelectorAll('.sc-store button').forEach(b => { const on = b.dataset.s === STORE; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); scGpLock(b); });</script>
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <script>try{ lucide.createIcons(); }catch(e){ console.warn('lucide 아이콘을 불러오지 못했습니다', e); }</script>
 <div class="max-w-[1800px] mx-auto px-4 md:px-6 2xl:px-8 py-5">
@@ -3719,7 +3727,7 @@ async function scopeSwitch(c, st, view){
   GL_CACHE_KEY = 'gmi.global.v1' + SSFX;
   document.documentElement.dataset.country = c; document.documentElement.dataset.store = st;
   document.querySelectorAll('.sc-cty button').forEach(b => { const on = b.dataset.c === c; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  document.querySelectorAll('.sc-store button').forEach(b => { const on = b.dataset.s === st; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  document.querySelectorAll('.sc-store button').forEach(b => { const on = b.dataset.s === st; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); scGpLock(b); });
   let target = view || (currentView === 'business' && mkSection === 'monthly' ? 'monthly' : currentView);
   if((c !== 'kr' || st !== 'gp') && KR_ONLY_VIEWS.includes(target)) target = 'dashboard';
   const u = new URL(location.href);
@@ -6497,7 +6505,7 @@ function gdPkgLoad(pkg, st = detailStore){
   const key = `${st}:${pkg}`;
   if(!gdPkgCache.has(key)) gdPkgCache.set(key, (async () => {
     const out = {};
-    await Promise.all(GL_ORDER.flatMap(c => GL_CHARTS.map(async ([k, base]) => {
+    await Promise.all(GLC(st).flatMap(c => GL_CHARTS.map(async ([k, base]) => {
       try{
         const { cols, rows } = parseGviz(await gvizText(gvizUrl(rkSheet(base, c, st), 1, `E = '${pkg}'`)));
         /* 조건 조회는 머리글 없이 올 수 있어 첫 줄도 함께 보고, 이 패키지 줄만 */
@@ -6541,8 +6549,8 @@ const gdRecentCache = {};
 function gdRecentApps(st){
   gdRecentCache[st] ||= (async () => {
     const out = {}, since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), S = (await snapLoad())?.apps?.[st];
-    GL_ORDER.forEach(c => { if(S?.[c]) out[c] = new Map(Object.entries(S[c]).map(([id, [name, pub]]) => [id, { key: getGameKey(name), pub: pubKey(pub) }])); });
-    await Promise.all(GL_ORDER.filter(c => !out[c]).flatMap(c => GL_CHARTS.map(async ([, base]) => {
+    GLC(st).forEach(c => { if(S?.[c]) out[c] = new Map(Object.entries(S[c]).map(([id, [name, pub]]) => [id, { key: getGameKey(name), pub: pubKey(pub) }])); });
+    await Promise.all(GLC(st).filter(c => !out[c]).flatMap(c => GL_CHARTS.map(async ([, base]) => {
       const m = (out[c] ||= new Map());
       try{
         const params = new URLSearchParams({ tqx: 'out:json;headers:1', sheet: rkSheet(base, c, st), t: String(Date.now()), tq: `select E, max(D), max(G) where A >= date '${since}' group by E` });
@@ -6558,17 +6566,17 @@ function gdLink(st, id){
   const other = st === 'gp' ? 'ios' : 'gp', key = `${st}:${id}`;
   if(!gdLinkCache.has(key)) gdLinkCache.set(key, (async () => {
     const cands = await gdRecentApps(other);   /* 반대 스토어 최근 30일 목록 (세션에 한 번만 받음) */
-    if(GL_ORDER.some(c => cands[c]?.has(id))) return id;
+    if(GL_ALL.some(c => cands[c]?.has(id))) return id;
     const P = await gdPkgLoad(id, st);
     /* 이 게임의 나라별 (가장 최근) 이름·퍼블리셔 */
-    const mine = GL_ORDER.map(c => { const r = [...(P?.[c]?.sales || []), ...(P?.[c]?.popular || [])].sort((a, b) => rowDate(a).localeCompare(rowDate(b))).at(-1); return r ? { c, key: getGameKey(r), pub: pubKey(rankRowMeta(r).publisher) } : null; }).filter(x => x && x.key !== '-');
+    const mine = GL_ALL.map(c => { const r = [...(P?.[c]?.sales || []), ...(P?.[c]?.popular || [])].sort((a, b) => rowDate(a).localeCompare(rowDate(b))).at(-1); return r ? { c, key: getGameKey(r), pub: pubKey(rankRowMeta(r).publisher) } : null; }).filter(x => x && x.key !== '-');
     const votes = new Map();
     mine.forEach(m => (cands[m.c] || new Map()).forEach((v, oid) => { if(v.key === m.key && pubSame(v.pub, m.pub)) votes.set(oid, (votes.get(oid) || 0) + 1); }));
     const best = [...votes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
     if(best) return best;
     /* 최근 30일엔 없지만 예전에 같은 ID 로 차트에 있었던 경우 */
     const PO = await gdPkgLoad(id, other);
-    return PO && GL_ORDER.some(c => (PO[c]?.sales?.length || 0) + (PO[c]?.popular?.length || 0)) ? id : '';
+    return PO && GL_ALL.some(c => (PO[c]?.sales?.length || 0) + (PO[c]?.popular?.length || 0)) ? id : '';
   })());
   return gdLinkCache.get(key);
 }
@@ -6626,7 +6634,7 @@ function gdCountryTableHtml(){
   if(!Gm) return '';   /* 최신 차트(스냅샷)만 있으면 오늘 순위부터 먼저 그리고, 게임별 기록이 오면 다시 그림 */
   /* 머리 버튼: 스토어 · 나라 */
   document.getElementById('gdCty').innerHTML = `<span class="mk-seg">${['gp', 'ios'].map(st => `<button type="button" class="${st === detailStore ? 'on' : ''}" ${detailIds[st] ? `onclick="gdSetScope('${detailCountry}', '${st}')"` : 'disabled'} title="${STORES[st].name}">${GD_STORE_ICON[st].replace('"></i>', ' text-[13px]"></i>')}</button>`).join('')}</span>`
-    + `<span class="mk-seg">${GL_ORDER.map(c => `<button type="button" class="${c === detailCountry ? 'on' : ''}" ${gdHas(detailStore, c) ? `onclick="gdSetScope('${c}')"` : 'disabled'} title="${COUNTRIES[c].name}${gdHas(detailStore, c) ? '' : ' · 차트에 오른 기록 없음'}">${glFlag(c, 'sm')}<span class="ml-1">${COUNTRIES[c].name}</span></button>`).join('')}</span>`;
+    + `<span class="mk-seg">${GLC(detailStore).map(c => `<button type="button" class="${c === detailCountry ? 'on' : ''}" ${gdHas(detailStore, c) ? `onclick="gdSetScope('${c}')"` : 'disabled'} title="${COUNTRIES[c].name}${gdHas(detailStore, c) ? '' : ' · 차트에 오른 기록 없음'}">${glFlag(c, 'sm')}<span class="ml-1">${COUNTRIES[c].name}</span></button>`).join('')}</span>`;
   const cell = (st, c, k) => {
     const cls = 'rk-v', on = c === detailCountry && st === detailStore ? ' on' : '';
     const P = gdPkgOf(st), G = gdGlobalSync(st);
@@ -6649,7 +6657,7 @@ function gdCountryTableHtml(){
   setTimeout(() => { if(detailIds.ios && sts.includes('ios')) iosStoreUrl(detailIds.ios, detailCountry).then(u => { const a = document.getElementById('gdLink-ios'); if(u && a) a.href = u; }); }, 0);
   return `<table class="gd-ctab gd-ctab2${sts.length < 2 ? ' one' : ''}"><thead><tr><th rowspan="2">국가</th>${sts.map(head).join('')}</tr>
       <tr>${sts.map(() => '<th><i class="fa-solid fa-coins t-sales mr-1"></i>매출</th><th><i class="fa-solid fa-fire t-pop mr-1"></i>인기</th>').join('')}</tr></thead>
-    <tbody>${GL_ORDER.map(c => `<tr><td><span class="inline-flex items-center gap-1.5">${glFlag(c, 'sm')}<b>${COUNTRIES[c].name}</b></span></td>${sts.map(st => cell(st, c, 'sales') + cell(st, c, 'popular')).join('')}</tr>`).join('')}
+    <tbody>${GLC(sts.includes('ios') ? 'ios' : 'gp').map(c => `<tr><td><span class="inline-flex items-center gap-1.5">${glFlag(c, 'sm')}<b>${COUNTRIES[c].name}</b></span></td>${sts.map(st => cell(st, c, 'sales') + cell(st, c, 'popular')).join('')}</tr>`).join('')}
 </tbody></table>`;
 }
 async function gdRenderCountryTable(){
@@ -6672,7 +6680,7 @@ function gdStoreMeta(st){
   let genre = '', pub = '';
   if(st === detailStore && gdMarketCur) ({ genre, pub } = gdMarketCur);
   else{
-    const P = gdPkgOf(st), rows = [...(P?.[c]?.sales || []), ...(P?.[c]?.popular || [])], any = GL_ORDER.flatMap(x => [...(P?.[x]?.sales || []), ...(P?.[x]?.popular || [])]);
+    const P = gdPkgOf(st), rows = [...(P?.[c]?.sales || []), ...(P?.[c]?.popular || [])], any = GL_ALL.flatMap(x => [...(P?.[x]?.sales || []), ...(P?.[x]?.popular || [])]);
     const last = (rows.length ? rows : any).reduce((b, r) => !b || rowDate(r) > rowDate(b) ? r : b, null), meta = last ? rankRowMeta(last) : {};
     genre = meta.genre || ''; pub = meta.publisher || '';
   }
@@ -8162,7 +8170,7 @@ function glSetChart(k){ glState.chart = k; document.querySelectorAll('#glChart b
 /* 한 스토어의 4개국 최신 차트 (글로벌 순위 · 상세의 다른 스토어 공용). 행은 시트 조회와 같은 모양(글자 10칸) */
 async function glChartsLoad(st){
   const S = (await snapLoad())?.charts?.[st], out = {};
-  await Promise.all(GL_ORDER.flatMap(c => GL_CHARTS.map(async ([k, base]) => {
+  await Promise.all(GLC(st).flatMap(c => GL_CHARTS.map(async ([k, base]) => {
     const snap = S?.[c]?.[k];
     if(snap?.rows?.length){ (out[c] ||= {})[k] = { date: snap.date, rows: snap.rows.map(r => r.map(String)) }; return; }
     try{
@@ -8177,7 +8185,7 @@ async function glLoad(){
   const seq = scopeSeq, out = await glChartsLoad(STORE);
   if(seq !== scopeSeq) return;
   glState.data = out; glState.fresh = true;
-  if(GL_ORDER.every(c => GL_CHARTS.every(([k]) => !out[c][k].err))){ try{ localStorage.setItem(GL_CACHE_KEY, JSON.stringify(out)); }catch(e){} }
+  if(GLC().every(c => GL_CHARTS.every(([k]) => !out[c][k].err))){ try{ localStorage.setItem(GL_CACHE_KEY, JSON.stringify(out)); }catch(e){} }
 }
 /* 저장해 둔 지난 결과가 있으면 먼저 그리고, 새 데이터가 오면 다시 그림 */
 async function openGlobalView(){
@@ -8194,9 +8202,10 @@ function glOpenGame(c, name, pkg){
 function glIcon(r){ let u = String(r[9] || '').trim(); if(u.startsWith("'")) u = u.slice(1); return /^https?:/.test(u) ? u : ''; }
 function renderGlobalView(){
   const D = glState.data; if(!D) return;
-  const k = glState.chart, dates = GL_ORDER.map(c => D[c]?.[k]?.date).filter(Boolean);
+  const k = glState.chart, dates = GLC().map(c => D[c]?.[k]?.date).filter(Boolean);
   setText('glSub', `기준일 ${dates.length ? dates.sort().at(-1) : '-'}`);
-  document.getElementById('glGrid').innerHTML = GL_ORDER.map(c => {
+  const grid = document.getElementById('glGrid'); grid.classList.toggle('n5', GLC().length === 5);   /* 앱스토어 = 5개국 한 줄 */
+  grid.innerHTML = GLC().map(c => {
     const d = D[c]?.[k] || { rows: [] }, C = COUNTRIES[c];
     const list = d.rows.slice(0, 10).map((r, i) => {
       const icon = glIcon(r), meta = [r[5], r[6]].map(x => String(x || '').trim()).filter(x => x && x !== '-').map(escapeHtml).join('<span class="mx-1 text-slate-600">·</span>');
@@ -8218,7 +8227,7 @@ function renderGlobalView(){
 
   /* 공통 상위권: 같은 패키지가 2개 나라 이상 TOP 100 에 있는 게임 (나라 수 많은 순 → 평균 순위) */
   const by = new Map();
-  GL_ORDER.forEach(c => (D[c]?.[k]?.rows || []).forEach(r => {
+  GLC().forEach(c => (D[c]?.[k]?.rows || []).forEach(r => {
     const id = String(r[4] || '').replace(/^'/, '').trim(); if(!id || id === '-') return;
     const g = by.get(id) || { id, ranks: {}, names: {}, icon: '', genre: '' };
     g.ranks[c] = Number(r[1]); g.names[c] = String(r[3] || ''); g.icon ||= glIcon(r); g.genre ||= String(r[5] || '');
@@ -8230,10 +8239,10 @@ function renderGlobalView(){
   setText('glCommonSub', `${k === 'sales' ? '매출' : '인기'} TOP 100 기준 · 2개국 이상 ${[...by.values()].filter(g => Object.keys(g.ranks).length >= 2).length}개 중 상위 ${common.length}개`);
   const cell = n => n ? `<td class="py-2 px-3 text-center tabular ${n <= 10 ? 'text-slate-100 font-bold' : 'text-slate-400'}">${n}</td>` : '<td class="py-2 px-3 text-center text-slate-700">-</td>';
   document.getElementById('glCommon').innerHTML = common.length ? `<table class="w-full text-[13px] min-w-[560px]">
-    <thead><tr class="text-[11px] muted border-b border-slate-800"><th class="py-2 px-2 text-left font-semibold">게임</th><th class="py-2 px-2 text-left font-semibold">장르</th>${GL_ORDER.map(c => `<th class="py-2 px-3 text-center font-semibold"><span class="inline-flex items-center gap-1.5">${glFlag(c, 'sm')}${COUNTRIES[c].name}</span></th>`).join('')}</tr></thead>
-    <tbody>${common.map(g => { const oc = g.ranks[COUNTRY] ? COUNTRY : GL_ORDER.filter(c => g.ranks[c]).sort((a, b) => g.ranks[a] - g.ranks[b])[0]; return `<tr class="border-b border-slate-900/70 hover:bg-slate-800/40 cursor-pointer transition-colors" role="button" tabindex="0" title="${COUNTRIES[oc].name} 기준으로 상세 보기" onclick="glOpenGame('${oc}', '${escapeAttr(g.names[oc] || '').replace(/&#039;/g, "\'")}', '${escapeAttr(g.id)}')">
+    <thead><tr class="text-[11px] muted border-b border-slate-800"><th class="py-2 px-2 text-left font-semibold">게임</th><th class="py-2 px-2 text-left font-semibold">장르</th>${GLC().map(c => `<th class="py-2 px-3 text-center font-semibold"><span class="inline-flex items-center gap-1.5">${glFlag(c, 'sm')}${COUNTRIES[c].name}</span></th>`).join('')}</tr></thead>
+    <tbody>${common.map(g => { const oc = g.ranks[COUNTRY] ? COUNTRY : GLC().filter(c => g.ranks[c]).sort((a, b) => g.ranks[a] - g.ranks[b])[0]; return `<tr class="border-b border-slate-900/70 hover:bg-slate-800/40 cursor-pointer transition-colors" role="button" tabindex="0" title="${COUNTRIES[oc].name} 기준으로 상세 보기" onclick="glOpenGame('${oc}', '${escapeAttr(g.names[oc] || '').replace(/&#039;/g, "\'")}', '${escapeAttr(g.id)}')">
       <td class="py-2 px-2"><div class="flex items-center gap-2.5 min-w-0">${g.icon ? `<img src="${escapeAttr(g.icon)}" class="w-7 h-7 rounded-lg object-cover bg-slate-800 shrink-0" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<span class="w-7 h-7 rounded-lg bg-slate-800 shrink-0"></span>'}<span class="truncate">${escapeHtml(g.names.kr || g.names.us || Object.values(g.names)[0])}</span></div></td>
-      <td class="py-2 px-2 text-[12px] muted whitespace-nowrap">${escapeHtml(g.genre || '-')}</td>${GL_ORDER.map(c => cell(g.ranks[c])).join('')}</tr>`; }).join('')}</tbody></table>`
+      <td class="py-2 px-2 text-[12px] muted whitespace-nowrap">${escapeHtml(g.genre || '-')}</td>${GLC().map(c => cell(g.ranks[c])).join('')}</tr>`; }).join('')}</tbody></table>`
     : '<div class="text-xs muted py-6 text-center">여러 나라에 함께 오른 게임이 없습니다.</div>';
 }
 
@@ -8244,7 +8253,7 @@ function watchSeenLoad(ids){
   if(!ids.length) return Promise.resolve({});
   if(!watchSeenCache.has(key)) watchSeenCache.set(key, (async () => {
     const out = {}, cond = ids.map(id => `E = '${id}'`).join(' or ');
-    await Promise.all(GL_ORDER.flatMap(c => GL_CHARTS.map(async ([k, base]) => {
+    await Promise.all(GLC().flatMap(c => GL_CHARTS.map(async ([k, base]) => {
       const m = new Map(); (out[c] ||= {})[k] = m;
       try{
         const params = new URLSearchParams({ tqx: 'out:json;headers:1', sheet: rkSheet(base, c), t: String(Date.now()), tq: `select E, max(A), max(D), max(F), max(G) where ${cond} group by E` });
@@ -8263,7 +8272,7 @@ function watchResolveMissing(){
   if(!miss.length) return Promise.resolve(false);
   watchIdTry ||= (async () => {
     const found = new Map(), cond = miss.map(n => `D = "${n}"`).join(' or ');
-    await Promise.all(GL_ORDER.flatMap(c => GL_CHARTS.map(async ([, base]) => {
+    await Promise.all(GLC().flatMap(c => GL_CHARTS.map(async ([, base]) => {
       try{
         const params = new URLSearchParams({ tqx: 'out:json;headers:1', sheet: rkSheet(base, c), t: String(Date.now()), tq: `select D, max(E) where ${cond} group by D` });
         const { cols, rows } = parseGviz(await (await fetch(`https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?${params}`, { cache: 'no-store' })).text());
@@ -8302,13 +8311,14 @@ async function openMarketView(){
   document.querySelectorAll('#mvChart button').forEach(b => b.classList.toggle('on', b.dataset.k === chart));
   const box = document.getElementById('mvTable');
   box.innerHTML = '<section class="card rounded-xl p-10 text-center text-[13px] muted mv-wide"><i class="fa-solid fa-circle-notch fa-spin mr-2 text-indigo-400"></i>데이터 읽는 중…</section>';
-  await Promise.all([mvDatesLoad('gp', c), mvDatesLoad('ios', c)]);
+  const noGp = !!COUNTRIES[c].ios;   /* 중국: 구글 플레이 차트 없음 */
+  await Promise.all([noGp ? null : mvDatesLoad('gp', c), mvDatesLoad('ios', c)]);
   const all = mvAllDates();
   if(!mvState.date || !all.includes(mvState.date)) mvState.date = all.at(-1) || '';
   const date = mvState.date;
   document.getElementById('mvDate').innerHTML = `<i class="fa-regular fa-calendar mr-1.5 text-slate-400"></i>일간, ${date || '-'}`;
   document.querySelectorAll('.mv-date .cal-navbtn').forEach((b, i) => b.disabled = i === 0 ? all.indexOf(date) <= 0 : all.indexOf(date) >= all.length - 1);
-  const [g, a] = await Promise.all([mvRowsLoad('gp', c, chart, date), mvRowsLoad('ios', c, chart, date)]);
+  const [g, a] = await Promise.all([noGp ? null : mvRowsLoad('gp', c, chart, date), mvRowsLoad('ios', c, chart, date)]);
   if(mvState.c !== c || mvState.chart !== chart || mvState.date !== date || currentView !== 'market') return;
   const item = (r, st) => {
     let ic = String(r[9] || '').trim(); if(ic.startsWith("'")) ic = ic.slice(1);
@@ -8322,7 +8332,7 @@ async function openMarketView(){
   /* 스토어마다 카드 하나 (그날 수집하지 않았으면 안내) */
   const card = (st, rows) => `<section class="card rounded-xl overflow-hidden">
     <div class="mv-hd">${STORES[st].icon}<span>${STORES[st].name}</span><span class="text-[11px] font-normal muted ml-auto">${COUNTRIES[c].name} · ${chart === 'sales' ? '매출' : '인기'}${rows ? ` · ${rows.length}개` : ''}</span></div>
-    ${rows && rows.length ? `<ul>${rows.map(r => item(r, st)).join('')}</ul>` : `<div class="p-10 text-center text-[13px] muted">${rows ? '데이터 없음' : '이 날짜는 수집 전입니다'}</div>`}
+    ${rows && rows.length ? `<ul>${rows.map(r => item(r, st)).join('')}</ul>` : `<div class="p-10 text-center text-[13px] muted">${st === 'gp' && noGp ? `${COUNTRIES[c].name}은 Google Play 차트가 없습니다` : rows ? '데이터 없음' : '이 날짜는 수집 전입니다'}</div>`}
   </section>`;
   box.innerHTML = card('gp', g) + card('ios', a);
 }
@@ -8350,10 +8360,10 @@ function renderWatchPage(){
   }
   /* 나라·차트별 오늘 줄 (패키지명 → 줄) */
   const today = {};
-  GL_ORDER.forEach(c => GL_CHARTS.forEach(([k]) => { const m = new Map(); (G[c]?.[k]?.rows || []).forEach(r => { const id = String(r[4] || '').replace(/^'/, '').trim(); if(id) m.set(id, r); }); (today[c] ||= {})[k] = m; }));
+  GLC().forEach(c => GL_CHARTS.forEach(([k]) => { const m = new Map(); (G[c]?.[k]?.rows || []).forEach(r => { const id = String(r[4] || '').replace(/^'/, '').trim(); if(id) m.set(id, r); }); (today[c] ||= {})[k] = m; }));
   const rows = list.map((e, order) => {
     const per = {}; let ev = null, bestS = 999, bestP = 999, name = e.local, meta = null, icon = e.icon;
-    GL_ORDER.forEach(c => {
+    GLC().forEach(c => {
       const t = { sales: today[c].sales.get(e.id), popular: today[c].popular.get(e.id) }, ls = { sales: seen[c]?.sales?.get(e.id), popular: seen[c]?.popular?.get(e.id) };
       if(!e.id || (!t.sales && !t.popular && !ls.sales && !ls.popular)) return;   /* 그 나라 기록 없음 → 빈칸 */
       per[c] = { t, ls };
@@ -8369,17 +8379,18 @@ function renderWatchPage(){
   });
   const by = { event: (a, b) => (b.ev?.p || 0) - (a.ev?.p || 0) || a.sr - b.sr || a.pr - b.pr, sales: (a, b) => a.sr - b.sr || a.pr - b.pr, popular: (a, b) => a.pr - b.pr || a.sr - b.sr, added: (a, b) => a.order - b.order };
   rows.sort(by[watchState.sort] || by.event);
-  const evN = rows.filter(r => r.ev).length, dates = GL_ORDER.map(c => G[c]?.sales?.date).filter(Boolean).sort();
+  const evN = rows.filter(r => r.ev).length, dates = GLC().map(c => G[c]?.sales?.date).filter(Boolean).sort();
   setText('wlSub', dates.length ? `기준일 ${dates.at(-1)}` : '');
   const line = (x, k) => {
     const lab = k === 'sales' ? '매출' : '인기', cls = k === 'sales' ? 't-sales' : 't-pop';
     if(x.t[k]) return `<div class="wl-rk"><span class="wl-lb ${cls}">${lab}</span><b class="rk-v">${rankOf(x.t[k])}위</b>${rankChangeBadge(String(x.t[k][2] || '-'))}</div>`;
     return `<div class="wl-rk"><span class="wl-lb ${cls}">${lab}</span><span class="wl-sub">${x.ls[k]?.d ? `밖 · ${mkShort(x.ls[k].d)}` : '-'}</span></div>`;
   };
-  box.innerHTML = `<div class="wl-head"><span></span><span></span><span>게임</span>${GL_ORDER.map(c => `<span class="wl-chd">${glFlag(c, 'sm')}${COUNTRIES[c].name}</span>`).join('')}<span class="wl-chd">최근 업데이트</span></div>`
+  box.style.setProperty('--wl-n', GLC().length);   /* 나라 열 수 (앱스토어는 중국까지 5) */
+  box.innerHTML = `<div class="wl-head"><span></span><span></span><span>게임</span>${GLC().map(c => `<span class="wl-chd">${glFlag(c, 'sm')}${COUNTRIES[c].name}</span>`).join('')}<span class="wl-chd">최근 업데이트</span></div>`
     + rows.map(r => {
       /* 상세는 지금 나라에 기록이 있으면 그 나라로, 없으면 기록이 있는 첫 나라로 */
-      const oc = r.per[COUNTRY] ? COUNTRY : GL_ORDER.find(c => r.per[c]) || COUNTRY;
+      const oc = r.per[COUNTRY] ? COUNTRY : GLC().find(c => r.per[c]) || COUNTRY;
       const on = r.per[oc] ? (r.per[oc].t.sales || r.per[oc].t.popular) : null;
       const onName = on ? gameName(on) : (r.per[oc]?.ls.sales || r.per[oc]?.ls.popular)?.n || r.e.local;
       const q = v => escapeAttr(v).replace(/&#039;/g, "\\'");
@@ -8388,7 +8399,7 @@ function renderWatchPage(){
         ${r.icon ? `<img class="wl-ic" src="${escapeAttr(r.icon)}" alt="" loading="lazy">` : '<span class="wl-ic"></span>'}
         <div class="min-w-0"><div class="wl-nm">${escapeHtml(r.name)}</div>
           <div class="wl-meta"><span>${escapeHtml(r.meta.publisher || '-')} · ${escapeHtml(r.meta.genre || '-')}</span>${r.ev ? `<span class="wl-ev ${r.ev.cls}">${r.ev.text}</span>` : ''}</div></div>
-        <div class="wl-cs">${GL_ORDER.map(c => r.per[c] ? `<div class="wl-c"><span class="wl-cc">${glFlag(c, 'sm')}${COUNTRIES[c].name}</span>${line(r.per[c], 'sales')}${line(r.per[c], 'popular')}</div>` : '<div class="wl-c"></div>').join('')}</div>
+        <div class="wl-cs">${GLC().map(c => r.per[c] ? `<div class="wl-c"><span class="wl-cc">${glFlag(c, 'sm')}${COUNTRIES[c].name}</span>${line(r.per[c], 'sales')}${line(r.per[c], 'popular')}</div>` : '<div class="wl-c"></div>').join('')}</div>
         <div class="wl-upd" data-pkg="${escapeAttr(r.e.id || '')}" data-c="${oc}"></div>
       </div>`;
     }).join('');
