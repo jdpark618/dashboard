@@ -1107,6 +1107,7 @@ html.panel-lock { overflow: hidden; }
 /* 관심 게임 페이지: 한 줄에 한 게임 */
 .wl-head, .wl-row { display:grid; grid-template-columns:22px 40px minmax(0,1.3fr) repeat(var(--wl-n, 4), minmax(0,1fr)) minmax(0,.85fr); align-items:center; column-gap:14px; }
 .wl-cs { display:contents; }
+.gl-st { display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:500; color:#a0a7ad; }
 @media (min-width:1536px){ #glGrid.n5 { grid-template-columns:repeat(5, minmax(0, 1fr)); } }
 .wl-c { display:flex; flex-direction:column; gap:3px; min-width:0; }
 .wl-c:empty { min-height:1px; }
@@ -3741,7 +3742,7 @@ async function scopeSwitch(c, st, view){
   Object.keys(monthFetchInFlight).forEach(k => delete monthFetchInFlight[k]);
   Object.keys(mkFirstSeenInFlight).forEach(k => delete mkFirstSeenInFlight[k]);
   mkIndexCache.sales = mkIndexCache.popular = null; mkRankWideLast = null;
-  glState.data = null; glState.fresh = false; glState.loading = null;
+  glState.data = null; glState.xcn = null; glState.fresh = false; glState.loading = null;
   gdOtherGlobal.data = null; gdOtherGlobal.loading = null;
   watchSeenCache.clear();
   /* 순위 비교: 고른 게임은 나라마다 이름이 달라 그대로 두면 빈 표 → 새 나라의 전일 매출 1위 · 10위로 다시 */
@@ -8164,13 +8165,13 @@ function watchSpark(sv, pv){
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="block" role="img" aria-label="최근 30일 매출·인기 순위 추이"><line x1="0" x2="${w}" y1="${y(10).toFixed(1)}" y2="${y(10).toFixed(1)}" stroke="rgba(160,167,173,.18)" stroke-dasharray="2 3"/>${line(pv, '#2dd4bf')}${line(sv, '#fbbf24')}</svg>`;
 }
 /* ── 글로벌 순위: 나라별 최신일 차트 (나라마다 시트를 따로 읽음, 처음 열 때 한 번) ── */
-const glState = { chart: 'sales', data: null, loading: null, fresh: false };
+const glState = { chart: 'sales', data: null, loading: null, fresh: false, xcn: null };   /* xcn = 구글 화면에 함께 보이는 중국(앱스토어) 차트 */
 let GL_CACHE_KEY = 'gmi.global.v1' + SSFX;
 function glSetChart(k){ glState.chart = k; document.querySelectorAll('#glChart button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); renderGlobalView(); }
 /* 한 스토어의 4개국 최신 차트 (글로벌 순위 · 상세의 다른 스토어 공용). 행은 시트 조회와 같은 모양(글자 10칸) */
-async function glChartsLoad(st){
+async function glChartsLoad(st, cs = GLC(st)){
   const S = (await snapLoad())?.charts?.[st], out = {};
-  await Promise.all(GLC(st).flatMap(c => GL_CHARTS.map(async ([k, base]) => {
+  await Promise.all(cs.flatMap(c => GL_CHARTS.map(async ([k, base]) => {
     const snap = S?.[c]?.[k];
     if(snap?.rows?.length){ (out[c] ||= {})[k] = { date: snap.date, rows: snap.rows.map(r => r.map(String)) }; return; }
     try{
@@ -8182,20 +8183,22 @@ async function glChartsLoad(st){
   return out;
 }
 async function glLoad(){
-  const seq = scopeSeq, out = await glChartsLoad(STORE);
+  const seq = scopeSeq, [out, x] = await Promise.all([glChartsLoad(STORE), STORE === 'gp' ? glChartsLoad('ios', ['cn']) : null]);
   if(seq !== scopeSeq) return;
-  glState.data = out; glState.fresh = true;
+  glState.data = out; glState.xcn = x?.cn || null; glState.fresh = true;
   if(GLC().every(c => GL_CHARTS.every(([k]) => !out[c][k].err))){ try{ localStorage.setItem(GL_CACHE_KEY, JSON.stringify(out)); }catch(e){} }
+  if(glState.xcn && GL_CHARTS.every(([k]) => !glState.xcn[k].err)){ try{ localStorage.setItem(GL_CACHE_KEY + '.cn', JSON.stringify(glState.xcn)); }catch(e){} }
 }
 /* 저장해 둔 지난 결과가 있으면 먼저 그리고, 새 데이터가 오면 다시 그림 */
 async function openGlobalView(){
-  if(!glState.data){ try{ glState.data = JSON.parse(localStorage.getItem(GL_CACHE_KEY) || 'null'); }catch(e){} if(glState.data) renderGlobalView(); }
+  if(!glState.data){ try{ glState.data = JSON.parse(localStorage.getItem(GL_CACHE_KEY) || 'null'); if(STORE === 'gp') glState.xcn = JSON.parse(localStorage.getItem(GL_CACHE_KEY + '.cn') || 'null'); }catch(e){} if(glState.data) renderGlobalView(); }
   if(!glState.fresh){ glState.loading ||= glLoad(); await glState.loading; }
   renderGlobalView();
 }
 /* 게임 줄: 지금 나라면 바로 상세, 다른 나라면 그 나라로 바꾼 뒤(새로 불러옴) 글로벌 순위 위에 상세를 띄움 */
-function glOpenGame(c, name, pkg){
+function glOpenGame(c, name, pkg, st = STORE){
   if(!name) return;
+  if(st !== STORE && pkg) return openGameDetail(name, { pkg, country: c, store: st });   /* 구글 화면의 중국 칸 = 앱스토어 기준 상세 */
   if(c === COUNTRY || !pkg){ if(c === COUNTRY) openGameDetail(name, { pkg }); else { try{ sessionStorage.setItem('gmi.openDetail', name); }catch(e){} setCountry(c, 'global'); } return; }
   openGameDetail(name, { pkg, country: c });   /* 사이트 나라는 그대로, 상세만 그 나라 기준 */
 }
@@ -8204,12 +8207,15 @@ function renderGlobalView(){
   const D = glState.data; if(!D) return;
   const k = glState.chart, dates = GLC().map(c => D[c]?.[k]?.date).filter(Boolean);
   setText('glSub', `기준일 ${dates.length ? dates.sort().at(-1) : '-'}`);
-  const grid = document.getElementById('glGrid'); grid.classList.toggle('n5', GLC().length === 5);   /* 앱스토어 = 5개국 한 줄 */
-  grid.innerHTML = GLC().map(c => {
-    const d = D[c]?.[k] || { rows: [] }, C = COUNTRIES[c];
+  /* 카드: 그 스토어 나라들 + 구글일 때는 중국(앱스토어 순위, 머리에 App Store 표시). 아래 종합 상위권은 그 스토어 나라만 */
+  const cards = STORE === 'gp' ? [...GLC(), ...GL_ALL.filter(c => COUNTRIES[c].ios)] : GLC();
+  const grid = document.getElementById('glGrid'); grid.classList.toggle('n5', cards.length === 5);   /* 5개국 한 줄 */
+  grid.innerHTML = cards.map(c => {
+    const cst = COUNTRIES[c].ios ? 'ios' : STORE, x = cst !== STORE;
+    const d = (x ? glState.xcn?.[k] : D[c]?.[k]) || { rows: [] }, C = COUNTRIES[c];
     const list = d.rows.slice(0, 10).map((r, i) => {
       const icon = glIcon(r), meta = [r[5], r[6]].map(x => String(x || '').trim()).filter(x => x && x !== '-').map(escapeHtml).join('<span class="mx-1 text-slate-600">·</span>');
-      return `<li class="flex items-center gap-2.5 py-2 border-b border-slate-900/70 last:border-0 px-1 hover:bg-slate-800/40 cursor-pointer rounded-lg transition-colors" role="button" tabindex="0" onclick="glOpenGame('${c}', '${escapeAttr(String(r[3] || '')).replace(/&#039;/g, "\\'")}', '${escapeAttr(String(r[4] || '').replace(/^'/, '').trim())}')">
+      return `<li class="flex items-center gap-2.5 py-2 border-b border-slate-900/70 last:border-0 px-1 hover:bg-slate-800/40 cursor-pointer rounded-lg transition-colors" role="button" tabindex="0" onclick="glOpenGame('${c}', '${escapeAttr(String(r[3] || '')).replace(/&#039;/g, "\\'")}', '${escapeAttr(String(r[4] || '').replace(/^'/, '').trim())}', '${cst}')">
         <span class="w-5 text-right shrink-0 font-bold ${i < 3 ? 'text-slate-100 text-sm' : 'text-slate-400 text-xs'}">${i + 1}</span>
         ${icon ? `<img src="${escapeAttr(icon)}" class="w-8 h-8 rounded-lg object-cover bg-slate-800 shrink-0" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<span class="w-8 h-8 rounded-lg bg-slate-800 shrink-0"></span>'}
         <div class="min-w-0 flex-1"><div class="text-[13px] font-medium truncate text-slate-100" title="${escapeAttr(String(r[3] || ''))}">${escapeHtml(String(r[3] || '-'))}</div><div class="text-[11px] muted truncate mt-0.5">${meta}</div></div>
@@ -8218,7 +8224,7 @@ function renderGlobalView(){
     }).join('');
     return `<section class="card rounded-xl p-4">
       <div class="flex items-center justify-between gap-2 pb-3 mb-1 border-b border-slate-800">
-        <h3 class="text-sm font-bold flex items-center gap-2">${glFlag(c)}${C.name}</h3>
+        <h3 class="text-sm font-bold flex items-center gap-2">${glFlag(c)}${C.name}${x ? `<span class="gl-st" title="Google Play 없음 · App Store 순위"><i class="fa-brands fa-apple"></i>App Store</span>` : ''}</h3>
         <button type="button" class="more-btn" onclick="setCountry('${c}', 'ranking')">전체 순위<i class="fa-solid fa-chevron-right ml-1 text-[11px]"></i></button>
       </div>
       <ul>${list || `<li class="text-xs muted py-6 text-center">${d.err ? '불러오지 못했습니다' : '데이터 없음'}</li>`}</ul>
