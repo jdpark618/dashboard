@@ -1477,7 +1477,7 @@ html[data-theme="light"] .theme-seg:not(.to-dark) button[data-t="light"], html[d
     <div class="sb-group">모니터링</div>
     <button class="sb-item" data-view="dashboard" onclick="switchView('dashboard')" data-tip="일간 요약"><i data-lucide="gauge"></i><span class="sb-tx">일간 요약</span></button>
     <button id="reportBtn" class="sb-item sb-rep kr-only" data-view="report" onclick="openReport()" data-tip="주간 리포트"><i data-lucide="file-chart-column"></i><span class="sb-tx">주간 리포트</span><span id="reportNew" class="hd-new hidden">NEW</span></button>
-    <button class="sb-item" data-view="ads" onclick="switchView('ads')" data-tip="마케팅 추적"><i data-lucide="megaphone"></i><span class="sb-tx">마케팅 추적</span></button>
+    <button class="sb-item sb-hot" data-view="ads" onclick="switchView('ads')" data-tip="마케팅 추적"><i data-lucide="megaphone"></i><span class="sb-tx">마케팅 추적</span><span class="hd-new">HOT</span></button>
     <button class="sb-item sb-hot" data-view="steam" onclick="switchView('steam')" data-tip="스팀 차트"><i class="fa-brands fa-steam"></i><span class="sb-tx">스팀 차트</span><span class="hd-new">HOT</span></button>
     <button class="sb-item watch-ui" data-view="watch" onclick="switchView('watch')" data-tip="관심 게임"><i data-lucide="star"></i><span class="sb-tx">관심 게임</span><span id="sbWatchN" class="sb-tx sb-cnt"></span></button>
     <div class="sb-group raw">분석</div>
@@ -1494,7 +1494,7 @@ html[data-theme="light"] .theme-seg:not(.to-dark) button[data-t="light"], html[d
     <div class="sb-group raw">소식</div>   <!-- 11/20: 일정 → 소식 (게임 뉴스 · 신작 달력 · 사전 예약(12/03) · 행사 달력) · 11/23 위 경계선 -->
     <button class="sb-item" data-view="news" onclick="switchView('news')" data-tip="게임 뉴스"><i data-lucide="newspaper"></i><span class="sb-tx">게임 뉴스</span></button>
     <button class="sb-item sb-upd" data-view="calendar" onclick="switchView('calendar')" data-tip="신작 달력"><i data-lucide="calendar-days"></i><span class="sb-tx">신작 달력</span><span id="updNew" class="hd-new hd-upd hidden">UPDATE</span></button>
-    <button class="sb-item" data-view="prereg" onclick="switchView('prereg')" data-tip="사전 예약"><i data-lucide="calendar-clock"></i><span class="sb-tx">사전 예약</span></button>
+    <button class="sb-item sb-upd" data-view="prereg" onclick="switchView('prereg')" data-tip="사전 예약"><i data-lucide="calendar-clock"></i><span class="sb-tx">사전 예약</span><span id="updPrereg" class="hd-new hd-upd hidden">NEW</span></button>
     <button class="sb-item sb-upd" data-view="events" onclick="switchView('events')" data-tip="행사 달력"><i data-lucide="calendar-range"></i><span class="sb-tx">행사 달력</span><span id="updEvents" class="hd-new hd-upd hidden">UPDATE</span></button>
     <!-- DB 메뉴: 원본 데이터가 필요할 때만 쓰는 메뉴라 맨 아래 묶음으로 -->
     <div class="sb-group raw rawdb-ui">RAW DATA</div>
@@ -9519,17 +9519,17 @@ function syncSet(s, label, detail){
 /* UPDATE 띠 (11/12): 신작 달력 · 행사 달력 데이터가 바뀌면 메뉴에 표시. gchart 가 바뀐 시각을 data/changed/<new|events>.json 에 남김.
    바뀐 지 24시간 안이고 그 뒤로 그 달력을 열어 보지 않았을 때만 · 열면 꺼짐 (주간 리포트 NEW 와 같은 방식) */
 const UPD_SEEN_KEY = 'gmi.upd.seen.v1';
-const UPD_MENU = { new: ['calendar', 'updNew', '신작 달력'], events: ['events', 'updEvents', '행사 달력'] };
+const UPD_MENU = { new: ['calendar', 'updNew', '신작 달력'], events: ['events', 'updEvents', '행사 달력'], prereg: ['prereg', 'updPrereg', '사전 예약', '새 게임'] };   /* 12/04: 사전 예약 = 새 게임이 들어왔을 때만 초록 NEW */
 const updAt = {};
 function updSeen(){ try{ return JSON.parse(localStorage.getItem(UPD_SEEN_KEY) || '{}'); }catch(e){ return {}; } }
 function updPaint(){
   const seen = updSeen();
-  Object.entries(UPD_MENU).forEach(([k, [view, id, label]]) => {
+  Object.entries(UPD_MENU).forEach(([k, [view, id, label, what = '업데이트']]) => {
     const at = updAt[k], t = at ? Date.parse(at) : NaN;
     const on = !isNaN(t) && Date.now() - t < 86400000 && (seen[k] || '') < at;
     document.getElementById(id)?.classList.toggle('hidden', !on);
     const btn = document.querySelector(`.sb-item[data-view="${view}"]`);
-    if(btn) btn.dataset.tip = on ? `${label} · ${Number(at.slice(5, 7))}/${Number(at.slice(8, 10))} ${at.slice(11, 16)} 업데이트` : label;
+    if(btn) btn.dataset.tip = on ? `${label} · ${Number(at.slice(5, 7))}/${Number(at.slice(8, 10))} ${at.slice(11, 16)} ${what}` : label;
   });
 }
 function updMarkSeen(view){
