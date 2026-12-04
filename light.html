@@ -1985,7 +1985,7 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
 </div>
 
 <!-- 사전예약 달력 (12/03): gchart data/prereg.json (쌀먹닷컴 · 인벤 Pick 사전예약을 한 줄로 합침, 신작 09:30 실행이 부름).
-     월 달력 칸 대신 날짜별 일정표: 게임명 · 날짜를 자르지 않고 줄바꿈으로 다 보여 줌 · 아이콘은 인벤 → 쌀먹 이미지 (gchart 가 96px 로 저장) · 구분: 신작 사전예약 / 신서버 / 업데이트 (12/03 수정: 보상 뺌) -->
+     월 달력 칸 대신 날짜별 일정표: 게임명 · 날짜를 자르지 않고 줄바꿈으로 다 보여 줌 · 아이콘은 인벤 → 쌀먹 이미지 (gchart 가 96px 로 저장) · 구분: 신작 사전예약 / 신서버 (12/03 보상 뺌 · 12/04 업데이트 뺌) -->
 <div id="view-prereg" class="hidden space-y-3">
   <div class="cal-bar">
     <div class="flex items-center gap-2 flex-wrap flt-set">
@@ -3652,12 +3652,11 @@ const STM = (() => {
 })();
 /* 사전예약 달력 (12/03): gchart data/prereg.json (쌀먹닷컴 · 인벤 Pick, 같은 게임은 한 줄) → 월마다 카드 3열
    출시 · 오픈일 순 · 날짜 미정은 맨 아래 · 사전예약 기간 = 시작일 ~ 출시(오픈)일 · 아이콘은 인벤 → 쌀먹 (없으면 첫 글자) */
-const PR = { data: null, f: '' };   /* f: '' 전체 · new 사전예약 · su 업데이트 & 신서버 · tbd 출시일 미정 */
-const PR0 = 0;   /* f: '' 전체 · new 사전예약 · su 업데이트 & 신서버 · tbd 출시일 미정 */
-const PR_F = [['', '전체'], ['new', '사전예약'], ['su', '업데이트 & 신서버'], ['tbd', '출시일 미정']];
+const PR = { data: null, f: '' };   /* f: '' 전체 · new 사전예약 · server 신서버 · tbd 출시일 미정 (12/04: 업데이트 사전예약은 뺌) */
+const PR_F = [['', '전체'], ['new', '사전예약'], ['server', '신서버'], ['tbd', '출시일 미정']];
 function prF(f){ PR.f = f; prRender(); }
 const PR_PF = { mobile: '모바일', pc: 'PC', console: '콘솔' };
-const PR_K = { new: ['신작', '#8b80f9', '출시'], server: ['신서버', '#0d9488', '오픈'], update: ['업데이트', '#f2a54a', '업데이트'] };
+const PR_K = { new: ['신작', '#8b80f9', '출시'], server: ['신서버', '#0d9488', '오픈'] };
 async function prOpen(){
   if(!PR.data){
     document.getElementById('prList').innerHTML = `<div class="card rounded-xl p-10 text-center text-xs muted"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i>사전예약 일정을 불러오는 중...</div>`;
@@ -3688,9 +3687,9 @@ function prRender(){
   const st = document.getElementById('prSt').value, pf = document.getElementById('prPf').value;
   const q = document.getElementById('prQ').value.trim().toLowerCase(), today = kstTodayStr();
   const past = x => x.rd && !x.ra && x.rd < today;
-  const base = J.items.filter(x => (st === 'all' || (st === 'past' ? past(x) : !past(x) && !x.gone)) && (!pf || (x.plat || []).includes(pf))
+  const base = J.items.filter(x => x.k !== 'update' && (st === 'all' || (st === 'past' ? past(x) : !past(x) && !x.gone)) && (!pf || (x.plat || []).includes(pf))
     && (!q || [x.n, x.en, x.pub].some(v => (v || '').toLowerCase().includes(q))));
-  const fOk = (x, f) => !f || (f === 'new' ? (x.k || 'new') === 'new' : f === 'su' ? x.k === 'server' || x.k === 'update' : !x.rd || x.ra);
+  const fOk = (x, f) => !f || (f === 'new' ? (x.k || 'new') === 'new' : f === 'server' ? x.k === 'server' : !x.rd || x.ra);
   const isD = x => x.rd && !x.ra;
   const L = base.filter(x => fOk(x, PR.f));
   document.getElementById('prUpd').textContent = J.updated ? `갱신 ${J.updated.slice(5).replace('-', '/')}` : '';
