@@ -9211,8 +9211,10 @@ function rpBuild(mon){
   for(const s of ['sales', 'popular']){
     const idx = mkGetIndex(s), wa = mkWeekAgg(idx, mon), wb = mkWeekAgg(idx, pmon);
     const cur = wa.dates, prev = wb.dates, ca = mkPosAgg(idx, cur), pa = mkPosAgg(idx, prev);
-    const ord = m => [...m].sort((a, b) => mkAvgOrder(a[1], b[1]));
-    const curList = ord(ca), prevPos = new Map(ord(pa).map(([k], i) => [k, i + 1]));
+    /* 12/07: 평균이 같으면 주 후반 3일 순위(빠진 날 101)가 좋은 쪽 먼저 — 전엔 이름순으로 갈렸음 */
+    const late = (ds, k) => ds.slice(-3).reduce((t, d) => t + (idx.byDate.get(d)?.get(k)?.rank ?? 101), 0);
+    const ord = (m, ds) => [...m].sort((a, b) => a[1].rank - b[1].rank || late(ds, a[0]) - late(ds, b[0]) || mkAvgOrder(a[1], b[1]));
+    const curList = ord(ca, cur), prevPos = new Map(ord(pa, prev).map(([k], i) => [k, i + 1]));
     /* 급상승·급하락: 두 주 모두 7일 내내 TOP100인 게임만 (부분 집계 왜곡 방지) */
     const pairs = [], partial = [];
     wa.games.forEach((g, k) => { const p = wb.games.get(k); if(!p) return;
@@ -9297,7 +9299,7 @@ function rpPubClean(p){
 
 /* ---- 리포트 그리기 ---- */
 function rpRender(D){
-  const S = D.S, R = v => Math.round(v), esc = escapeHtml, cut = (t, n) => t.length > n ? t.slice(0, n) + '…' : t;
+  const S = D.S, R = v => Math.round(v), F = v => v.toFixed(1), esc = escapeHtml, cut = (t, n) => t.length > n ? t.slice(0, n) + '…' : t;
   const relPages = rpRelPaginate(D), isFirst = f => f && f >= D.pmon, hasU = D.upd ? 1 : 0, hasM = D.mk ? 1 : 0, PAGES = 3 + hasU + hasM + relPages.length, period = rpWeekRange(D.mon);
   const run = n => `<div class="rp-run"><span><b>ChartDeck</b> · 주간 리포트</span><span>${period} · ${n}/${PAGES}</span></div>`;
   const foot = `<div class="rp-foot"><span>Google Play 국내 매출·인기 순위(일별 TOP100) 기준</span><span>발행 ${D.issue}</span></div>`;
@@ -9401,7 +9403,7 @@ function rpRender(D){
       : partial ? '<span class="rp-mini part">비교 제외</span>'
       : x.prevPos > x.pos ? `<span class="t-up">▲${x.prevPos - x.pos}</span>` : x.prevPos < x.pos ? `<span class="t-down">▼${x.pos - x.prevPos}</span>` : '<span style="color:var(--mute)">-</span>';
     const icon = getIconUrlForGame(x.n);
-    return `<tr><td class="p">${x.pos}</td><td class="g"><span class="ic">${icon ? `<img src="${escapeAttr(icon)}" alt="" onerror="this.remove()">` : ''}</span>${esc(x.n)}</td><td class="v">${R(x.avg)}위</td><td class="tr">${tr}</td></tr>`;
+    return `<tr><td class="p">${x.pos}</td><td class="g"><span class="ic">${icon ? `<img src="${escapeAttr(icon)}" alt="" onerror="this.remove()">` : ''}</span>${esc(x.n)}</td><td class="v">${F(x.avg)}위</td><td class="tr">${tr}</td></tr>`;
   }).join('')}</table>`;
   const p3 = `<section class="rp-page">${run(3 + hasU + hasM)}
     <h2 class="first">주간 순위표 TOP ${RP_TOP_N} <small>7일 평균 순위 · 증감은 전주 순위표 대비</small></h2>
@@ -9433,8 +9435,8 @@ function rpRender(D){
     const rd = rt ? Math.round((rt.b - rt.a) * 10) / 10 : 0;
     return `<div class="rp-cv rp-cv-row"><div class="rp-cv-hd"><div class="rp-cv-ic">${icon ? `<img class="ic" src="${escapeAttr(playIconSize(icon, 128))}" alt="" onerror="this.style.visibility='hidden'">` : ''}<img class="md" src="img/medal-${i + 1}.png?v=2" alt="${i + 1}위"></div>
         <div><div class="nm">${esc(t.n)}</div><div class="sb">${esc(rpPubClean(t.p) || '-')} · ${esc(t.g || '-')}</div></div></div>
-      <div class="st2">매출 <b>${R(t.avg)}위</b> <i>(전주 ${t.prevPos ? `${t.prevPos}위` : '순위권 밖'})</i><br>
-        인기 <b>${pc ? `${R(pc.rank)}위` : 'TOP100 밖'}</b>${pc ? ` <i>(전주 ${pp ? `${R(pp.rank)}위` : '순위권 밖'})</i>` : ''}<br>
+      <div class="st2">매출 평균 <b>${F(t.avg)}위</b> <i>(전주 ${t.prevPos && t.pavg != null ? `${F(t.pavg)}위` : '순위권 밖'})</i><br>
+        인기 ${pc ? '평균 ' : ''}<b>${pc ? `${F(pc.rank)}위` : 'TOP100 밖'}</b>${pc ? ` <i>(전주 ${pp ? `${F(pp.rank)}위` : '순위권 밖'})</i>` : ''}<br>
         평점 <b>${rt ? rt.b.toFixed(1) : '-'}</b>${rt ? ` ${rd ? `<span class="${rd > 0 ? 't-up' : 't-down'}" style="font-weight:800">${rd > 0 ? '▲' : '▼'}${Math.abs(rd).toFixed(1)}</span>` : '<i>변동 없음</i>'}` : ''}</div>
       <div>${rpCoverChart(sr(SI, t.key), sr(PI, t.key), cds, wk0, `rpcv${i}`, true)}</div></div>`; };
   const covers = S.sales.top.slice(0, 3).map((t, i) => {
@@ -9443,8 +9445,8 @@ function rpRender(D){
     return `<div class="rp-cv"><div>
         <div class="rp-cv-hd"><div class="rp-cv-ic">${icon ? `<img class="ic" src="${escapeAttr(playIconSize(icon, 256))}" alt="" onerror="this.style.visibility='hidden'">` : ''}<img class="md" src="img/medal-${i + 1}.png?v=2" alt="${i + 1}위"></div>
           <div><div class="nm">${esc(t.n)}</div><div class="sb">${esc(rpPubClean(t.p) || '-')} · ${esc(t.g || '-')}</div></div></div>
-        <div class="st">매출 <b>${R(t.avg)}위</b> <i>(전주 ${t.prevPos ? `${t.prevPos}위` : '순위권 밖'})</i><br>
-          인기 <b>${pc ? `${R(pc.rank)}위` : 'TOP100 밖'}</b>${pc ? ` <i>(전주 ${pp ? `${R(pp.rank)}위` : '순위권 밖'})</i>` : ''}<br>
+        <div class="st">매출 평균 <b>${F(t.avg)}위</b> <i>(전주 ${t.prevPos && t.pavg != null ? `${F(t.pavg)}위` : '순위권 밖'})</i><br>
+          인기 ${pc ? '평균 ' : ''}<b>${pc ? `${F(pc.rank)}위` : 'TOP100 밖'}</b>${pc ? ` <i>(전주 ${pp ? `${F(pp.rank)}위` : '순위권 밖'})</i>` : ''}<br>
           평점 <b>${rt ? rt.b.toFixed(1) : '-'}</b>${rt ? ` <i>(4주 전 ${rt.a.toFixed(1)})</i> ${rd ? `<span class="${rd > 0 ? 't-up' : 't-down'}" style="font-weight:800">${rd > 0 ? '▲' : '▼'}${Math.abs(rd).toFixed(1)}</span>` : '<i>변동 없음</i>'}` : ''}</div>
       </div><div><div class="rp-cv-pl"><span class="s">매출 순위</span><span class="p">인기 순위</span></div>${rpCoverChart(sr(SI, t.key), sr(PI, t.key), cds, wk0, `rpcv${i}`)}</div></div>`; }).join('')
     + S.sales.top.slice(3, 5).map((t, i) => coverRow(t, i + 3)).join('');
