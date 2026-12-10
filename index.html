@@ -88,7 +88,7 @@ document.documentElement.classList.add('no-anim');   /* 첫 그림 동안 메뉴
 /* 나라·스토어별 순위 시트 이름 */
 function rkSheet(base, c = COUNTRY, st = STORE){ return base + STORES[st].sfx + COUNTRIES[c].sfx; }
 /* 한국 구글 전용 화면: 다른 나라·스토어에서 누르면 한국 구글로 전환해서 연다 */
-const KR_ONLY_VIEWS = ['report'];   /* 구글 순위 시트로 만드는 리포트만 (신작 달력·신작 DB 는 원래 한국 데이터라 그대로 열림) */
+const KR_ONLY_VIEWS = ['report', 'ads'];   /* 구글 순위 시트로 만드는 리포트 · 한국 구글 TOP5 를 추적하는 마케팅 추적 (12/10: 다른 나라에서 열면 아이콘·순위선이 그 나라 데이터로 찾아져 비었음). 신작 달력·신작 DB 는 원래 한국 데이터라 그대로 열림 */
 function setScope(c, st, view){
   if(COUNTRIES[c]?.ios) st = 'ios';   /* 앱스토어 전용 나라 */
   if(!COUNTRIES[c] || !STORES[st] || (c === COUNTRY && st === STORE && !view)) return;
@@ -1477,7 +1477,7 @@ html[data-theme="light"] .theme-seg:not(.to-dark) button[data-t="light"], html[d
     <div class="sb-group">모니터링</div>
     <button class="sb-item" data-view="dashboard" onclick="switchView('dashboard')" data-tip="일간 요약"><i data-lucide="gauge"></i><span class="sb-tx">일간 요약</span></button>
     <button id="reportBtn" class="sb-item sb-rep kr-only" data-view="report" onclick="openReport()" data-tip="주간 리포트"><i data-lucide="file-chart-column"></i><span class="sb-tx">주간 리포트</span><span id="reportNew" class="hd-new hidden">NEW</span></button>
-    <button class="sb-item sb-hot" data-view="ads" onclick="switchView('ads')" data-tip="마케팅 추적"><i data-lucide="megaphone"></i><span class="sb-tx">마케팅 추적</span><span class="hd-new">HOT</span></button>
+    <button class="sb-item sb-hot kr-only" data-view="ads" onclick="switchView('ads')" data-tip="마케팅 추적"><i data-lucide="megaphone"></i><span class="sb-tx">마케팅 추적</span><span class="hd-new">HOT</span></button>
     <button class="sb-item sb-hot" data-view="steam" onclick="switchView('steam')" data-tip="스팀 차트"><i class="fa-brands fa-steam"></i><span class="sb-tx">스팀 차트</span><span class="hd-new">HOT</span></button>
     <button class="sb-item watch-ui" data-view="watch" onclick="switchView('watch')" data-tip="관심 게임"><i data-lucide="star"></i><span class="sb-tx">관심 게임</span><span id="sbWatchN" class="sb-tx sb-cnt"></span></button>
     <div class="sb-group raw">분석</div>
@@ -3910,7 +3910,8 @@ document.addEventListener('click', e => {
   const b = (COUNTRY !== 'kr' || STORE !== 'gp') && e.target.closest('.kr-only[data-view]');
   if(!b) return;
   e.preventDefault(); e.stopImmediatePropagation();
-  showToast('주간 리포트는 한국 · Google Play 기준이라 전환했습니다');
+  const nm = b.dataset.tip || '이 화면', jo = (nm.charCodeAt(nm.length - 1) - 0xAC00) % 28 ? '은' : '는';
+  showToast(`${nm}${jo} 한국 · Google Play 기준이라 전환했습니다`);
   setScope('kr', 'gp', b.dataset.view);
 }, true);
 
@@ -6533,7 +6534,7 @@ async function gdAdsRender(){
     <div class="grid gap-3 xl:grid-cols-2 mt-3">${card('meta')}${card('google')}</div>`;   /* 11/17: 미니 차트가 들어가 좁은 창에서는 위아래로 */
   adsOvFill(pkg, B, () => gdAdsPkg === pkg && gdPage === 'gdAds');
 }
-function gdAdsOpen(pkg, media = 'overview'){ try{ closeGameDetail(); }catch(e){} adsSel = pkg; adsMedia = media; try{ sessionStorage.setItem('gmi.ads', JSON.stringify({ pkg, media })); }catch(e){} switchView('ads'); window.scrollTo({ top: 0 }); }
+function gdAdsOpen(pkg, media = 'overview'){ try{ closeGameDetail(); }catch(e){} adsSel = pkg; adsMedia = media; try{ sessionStorage.setItem('gmi.ads', JSON.stringify({ pkg, media })); }catch(e){} if(COUNTRY !== 'kr' || STORE !== 'gp'){ setScope('kr', 'gp', 'ads'); return; } switchView('ads'); window.scrollTo({ top: 0 }); }   /* 마케팅 추적은 한국 구글 기준 (12/10) */
 function gdGo(id, anchor){
   gdPage = id;
   if(id === 'gdAds') gdAdsRender();
