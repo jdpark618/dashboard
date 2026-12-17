@@ -9476,6 +9476,8 @@ function applyRankData(sales, popular, ty, tm){
   if(currentView==='business')openBusinessAnalysis();
   if(currentView==='watch')renderWatchPage();
   if(currentView==='dashboard') document.getElementById('view-dashboard').classList.remove('hidden');
+  /* 12/17: 저장 데이터로 연 상세 창은 새 데이터가 와도 옛 아이콘·순위로 남았음 (제우스 크리스마스 아이콘) → 열려 있으면 다시 그림 */
+  if(detailCurrentName && detailCountry === COUNTRY && detailStore === STORE && !document.getElementById('detailPanel').classList.contains('translate-x-full')) renderGameDetail();
 }
 /* 신작DB가 늦게 도착했을 때, 그걸 쓰는 화면이면 다시 그림 */
 const NEWS_VIEWS = ['calendar', 'newReleases', 'report'];
