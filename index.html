@@ -279,14 +279,17 @@ html.sb-mini .sb-tx, html.sb-mini .sb-brand b { opacity:0; pointer-events:none; 
 html.sb-mini .sb-wrap .sb-sub { display:none; }
 html.sb-mini .sb-group { color:transparent; }
 /* 게임 검색 (12/17 시안): 메뉴 맨 위 · 접힌 메뉴에서는 숨김 · 자동완성은 메뉴 밖으로 넓게 */
-.sbs-box { flex:none; position:relative; display:flex; align-items:center; gap:8px; height:34px; margin:10px 10px 0; padding:0 8px 0 11px; border-radius:8px; background:var(--filter-bg); border:1px solid var(--filter-border); color:var(--filter-label); }
+.sbs-box { flex:none; position:relative; display:flex; align-items:center; gap:8px; height:34px; margin:10px 10px 0; padding:0 8px 0 11px; border-radius:8px; background:#202428; border:1px solid var(--filter-border); color:var(--filter-label); }
 .sbs-box:hover { border-color:var(--filter-border-hover); }
 .sbs-box:focus-within { border-color:var(--filter-focus-border); box-shadow:0 0 0 3px var(--filter-focus-ring); }
 .sbs-box i { font-size:12px; flex:none; }
 .sbs-box input { flex:1; min-width:0; height:100%; background:transparent; border:0; outline:none; font-size:12.5px; color:var(--filter-text); }
 .sbs-box input::placeholder { color:var(--filter-label); }
-.sbs-box kbd { flex:none; font:600 10px/16px inherit; min-width:18px; text-align:center; padding:0 4px; border-radius:4px; border:1px solid #343a3e; color:#6f767b; }
-.sbs-box:focus-within kbd { display:none; }
+.sbs-box kbd { flex:none; font:600 11px/15px inherit; min-width:19px; text-align:center; padding:0 5px; border-radius:5px; background:#292f33; border:1px solid #343a3e; border-bottom:2px solid #50575c; color:#a0a7ad; box-shadow:0 1px 0 rgba(0,0,0,.35); }   /* 키보드 키 모양 */
+.sbs-box:focus-within kbd, .sbs-box.has kbd { display:none; }
+.sbs-x { flex:none; width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; border-radius:5px; color:#6f767b; }
+.sbs-x:hover { color:#e8eaed; background:#292f33; }
+.sbs-x i { font-size:12px; }
 html.sb-mini .sbs-box { display:none; }
 .sbs-pop { position:fixed; z-index:70; width:420px; max-height:min(560px, calc(100vh - 120px)); overflow-y:auto; background:#22272b; border:1px solid #343a3e; border-radius:10px; padding:6px; box-shadow:0 14px 36px rgba(0,0,0,.55); }
 .sbs-sec { display:flex; align-items:center; justify-content:space-between; padding:8px 8px 4px; font-size:11px; font-weight:700; color:#6f767b; }
@@ -306,6 +309,9 @@ html.sb-mini .sbs-box { display:none; }
 .sbs-go { flex:none; width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; border-radius:7px; border:1px solid #343a3e; color:#6f767b; font-size:12px; }
 .sbs-it.on .sbs-go { color:#fff; border-color:#6257e8; background:#6257e8; }
 .sbs-empty { padding:16px 8px; font-size:12px; color:#a0a7ad; text-align:center; }
+.sbs-none { padding:22px 8px 18px; text-align:center; font-size:12.5px; color:#c3c7ca; } .sbs-none i { display:block; font-size:18px; color:#6f767b; margin-bottom:8px; } .sbs-none small { display:block; margin-top:4px; font-size:11px; color:#6f767b; }
+.sbs-cnt { padding:8px 8px 2px; font-size:12px; font-weight:700; color:#e8eaed; } .sbs-cnt b { color:#a59aff; }
+.sbs-sec button { font-size:11px; font-weight:600; color:#6f767b; } .sbs-sec button:hover { color:#e8eaed; }
 .sbs-foot { display:flex; gap:12px; padding:8px 8px 4px; margin-top:4px; border-top:1px solid #343a3e; font-size:10.5px; color:#6f767b; }
 .sbs-foot b { font-weight:600; color:#a0a7ad; }
 html.sb-mini .sb-group:not(:first-child)::after { content:''; position:absolute; left:8px; right:8px; top:50%; border-top:1px solid #292f33; }
@@ -1503,7 +1509,7 @@ html[data-theme="light"] .theme-seg:not(.to-dark) button[data-t="light"], html[d
   <div class="sb-head">
     <div class="sb-brand"><span class="sb-logo"><i data-lucide="chart-no-axes-column"></i></span><b>ChartDeck</b></div>
   </div>
-  <div class="sbs-box"><i class="fa-solid fa-magnifying-glass"></i><input id="sbsQ" type="text" placeholder="게임 검색" autocomplete="off" spellcheck="false" aria-label="게임 검색" aria-controls="sbsList" aria-expanded="false"><kbd>/</kbd></div>
+  <div class="sbs-box"><i class="fa-solid fa-magnifying-glass"></i><input id="sbsQ" type="text" placeholder="게임 검색" autocomplete="off" spellcheck="false" aria-label="게임 검색" aria-controls="sbsList" aria-expanded="false"><button type="button" class="sbs-x" hidden aria-label="검색어 지우기" title="검색어 지우기"><i class="fa-solid fa-xmark"></i></button><kbd>/</kbd></div>
   <nav class="sb-scroll thin-scroll">
     <div class="sb-group">모니터링</div>
     <button class="sb-item" data-view="dashboard" onclick="switchView('dashboard')" data-tip="일간 요약"><i data-lucide="gauge"></i><span class="sb-tx">일간 요약</span></button>
@@ -9523,6 +9529,10 @@ const SBS = (() => {
   const ORDER = ['kr', 'us', 'jp', 'tw', 'cn'], SCOPES = [];
   ['gp', 'ios'].forEach(st => ORDER.forEach(c => { if(st === 'ios' || !COUNTRIES[c].ios) SCOPES.push([st, c]); }));
   const nz = v => String(v || '').toLowerCase().replace(/[\s:：·・\-–—_'’"“”!！?？.,，、()（）\[\]【】「」『』~〜®™©]/g, '');
+  const RK = 'gmi.sbsRecent', RMAX = 5;
+  const recent = () => { try{ return JSON.parse(localStorage.getItem(RK)) || []; }catch(e){ return []; } };
+  const idOf = it => it.t === 's' ? 's:' + it.g.a : 'm:' + nz(it.r.name) + ':' + it.r.land.c + ':' + it.r.land.st;
+  function remember(it){ try{ const L = recent().filter(x => idOf(x) !== idOf(it)); L.unshift(it); localStorage.setItem(RK, JSON.stringify(L.slice(0, RMAX))); }catch(e){} }
   let E = new Map(), snap = null, Sp = null, Ap = null, allDone = false, ST = null, STp = null, items = [], on = 0, q = '';
   /* 스토어+패키지 단위: 나라별 { name(최근 이름), al(예전 이름 포함), last, days, rank } */
   const ent = (st, pkg) => { const k = st + ':' + pkg; let e = E.get(k); if(!e){ e = { st, pkg, icon: '', pub: '', C: {} }; E.set(k, e); } return e; };
@@ -9600,14 +9610,16 @@ const SBS = (() => {
       /* 빈 칸: 지금 나라·스토어 오늘 매출 TOP5 바로가기 */
       const top = [...E.values()].filter(e => e.st === STORE && e.C[COUNTRY]?.rank?.sales <= 5).sort((a, b) => a.C[COUNTRY].rank.sales - b.C[COUNTRY].rank.sales)
         .map(e => { const x = e.C[COUNTRY], hit = { c: COUNTRY, st: STORE, pkg: e.pkg, rank: x.rank, last: x.last, pub: x.pub || e.pub }; return { name: x.name, icon: e.icon, hits: [hit], land: hit, last: x.last }; });
+      const RC = recent();   /* 최근 검색 (이 브라우저에만 저장 · 최대 5개) */
+      if(RC.length){ h += '<div class="sbs-sec"><span>최근 검색</span><button type="button" data-clear>전체 삭제</button></div>'; RC.forEach(it => { h += it.t === 's' ? steamHtml(it.g, items.length) : mobileHtml(it.r, items.length); items.push(it); }); }
       h += `<div class="sbs-sec"><span>${COUNTRIES[COUNTRY].name} · ${STORES[STORE].name} 오늘 매출 TOP5</span></div>`;
       top.forEach(r => { h += mobileHtml(r, items.length); items.push({ t: 'm', r }); });
       if(!top.length) h += '<div class="sbs-empty">불러오는 중…</div>';
     }else{
-      const A = searchMobile(raw), B = searchSteam(raw);
-      h += `<div class="sbs-sec"><span>모바일 게임 ${A.length}${A.length >= 8 ? '+' : ''}</span>${allDone ? '' : '<span><i class="fa-solid fa-spinner fa-spin mr-1"></i>전체 기간 불러오는 중</span>'}</div>`;
-      A.forEach(r => { h += mobileHtml(r, items.length); items.push({ t: 'm', r }); });
-      if(!A.length) h += `<div class="sbs-empty">${allDone ? `'${escapeHtml(raw)}' 게임이 100위권 기록에 없습니다` : '찾는 중…'}</div>`;
+      const A = searchMobile(raw), B = searchSteam(raw), n = A.length + B.length, more = A.length >= 8 || B.length >= 4;
+      if(!n) h += allDone ? `<div class="sbs-none"><i class="fa-solid fa-magnifying-glass"></i>'${escapeHtml(raw)}'와(과) 일치하는 게임이 없습니다<small>모바일 100위권 기록 · 스팀 차트에서 찾습니다</small></div>` : '<div class="sbs-empty"><i class="fa-solid fa-spinner fa-spin mr-1"></i>찾는 중…</div>';
+      else h += `<div class="sbs-cnt">검색 결과 <b>${n}${more ? '+' : ''}</b>개${allDone ? '' : ' <span class="muted text-[11px] font-normal"><i class="fa-solid fa-spinner fa-spin ml-1 mr-1"></i>전체 기간 불러오는 중</span>'}</div>`;
+      if(A.length){ h += `<div class="sbs-sec"><span>모바일 게임 ${A.length}</span></div>`; A.forEach(r => { h += mobileHtml(r, items.length); items.push({ t: 'm', r }); }); }
       if(B.length){ h += `<div class="sbs-sec"><span>스팀 ${B.length}</span></div>`; B.forEach(g => { h += steamHtml(g, items.length); items.push({ t: 's', g }); }); }
     }
     h += '<div class="sbs-foot"><span><b>↑↓</b> 이동</span><span><b>Enter</b> 상세 열기</span><span><b>Esc</b> 닫기</span><span style="margin-left:auto">현지 이름으로 찾으면 그 나라 기준</span></div>';
@@ -9618,23 +9630,29 @@ const SBS = (() => {
   function show(){ place(); $l().hidden = false; $q().setAttribute('aria-expanded', 'true'); render(); }
   function hide(){ $l().hidden = true; $q().setAttribute('aria-expanded', 'false'); }
   function pick(i){
-    const it = items[i]; if(!it) return; hide(); $q().value = ''; q = ''; $q().blur();
+    const it = items[i]; if(!it) return; remember(it); hide(); $q().value = ''; q = ''; syncX(); $q().blur();
     if(it.t === 's'){ switchView('steam'); STM.openGame(it.g.a); return; }
     const L = it.r.land;
     openGameDetail(it.r.name, { store: L.st, country: L.c, pkg: L.pkg });
   }
+  function syncX(){ const has = !!$q().value; document.querySelector('.sbs-x').hidden = !has; document.querySelector('.sbs-box').classList.toggle('has', has); }
   function init(){
     const inp = $q(); if(!inp) return;
+    const X = document.querySelector('.sbs-x');
+    X.addEventListener('mousedown', e => e.preventDefault());   /* 포커스 유지 */
+    X.addEventListener('click', () => { inp.value = ''; q = ''; on = 0; syncX(); inp.focus(); show(); });
     const again = () => { if(!$l().hidden) render(); };
     inp.addEventListener('focus', () => { loadSnap().then(again); (Ap ||= loadSnap().then(loadAll)).then(again); loadSteam().then(again); show(); });
-    inp.addEventListener('input', () => { q = inp.value; on = 0; show(); });
+    inp.addEventListener('input', () => { q = inp.value; on = 0; syncX(); show(); });
     inp.addEventListener('keydown', e => {
       if(e.key === 'ArrowDown'){ e.preventDefault(); on = Math.min(items.length - 1, on + 1); mark(); }
       else if(e.key === 'ArrowUp'){ e.preventDefault(); on = Math.max(0, on - 1); mark(); }
       else if(e.key === 'Enter'){ e.preventDefault(); pick(on); }
       else if(e.key === 'Escape'){ hide(); inp.blur(); }
     });
-    $l().addEventListener('mousedown', e => { const it = e.target.closest('.sbs-it'); if(it){ e.preventDefault(); pick(+it.dataset.i); } });
+    $l().addEventListener('mousedown', e => { if(!e.target.closest('.sbs-it, [data-clear]')) return; e.preventDefault();   /* 항목·전체 삭제를 눌러도 검색칸 포커스 유지 (스크롤바는 그대로) */
+      if(e.target.closest('[data-clear]')){ try{ localStorage.removeItem(RK); }catch(x){} on = 0; render(); return; }
+      const it = e.target.closest('.sbs-it'); if(it) pick(+it.dataset.i); });
     $l().addEventListener('mousemove', e => { const it = e.target.closest('.sbs-it'); if(it && +it.dataset.i !== on){ on = +it.dataset.i; mark(); } });
     inp.addEventListener('blur', () => setTimeout(hide, 120));
     addEventListener('resize', () => { if(!$l().hidden) place(); });
