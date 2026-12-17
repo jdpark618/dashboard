@@ -279,6 +279,36 @@ html.sb-mini .sb-fold:hover { background:#f1f5f9; color:#37352f; }
 html.sb-mini .sb-tx, html.sb-mini .sb-brand b { opacity:0; pointer-events:none; }
 html.sb-mini .sb-wrap .sb-sub { display:none; }
 html.sb-mini .sb-group { color:transparent; }
+/* 게임 검색 (12/17 시안): 메뉴 맨 위 · 접힌 메뉴에서는 숨김 · 자동완성은 메뉴 밖으로 넓게 */
+.sbs-box { flex:none; position:relative; display:flex; align-items:center; gap:8px; height:34px; margin:10px 10px 0; padding:0 8px 0 11px; border-radius:8px; background:var(--filter-bg); border:1px solid var(--filter-border); color:var(--filter-label); }
+.sbs-box:hover { border-color:var(--filter-border-hover); }
+.sbs-box:focus-within { border-color:var(--filter-focus-border); box-shadow:0 0 0 3px var(--filter-focus-ring); }
+.sbs-box i { font-size:12px; flex:none; }
+.sbs-box input { flex:1; min-width:0; height:100%; background:transparent; border:0; outline:none; font-size:12.5px; color:var(--filter-text); }
+.sbs-box input::placeholder { color:var(--filter-label); }
+.sbs-box kbd { flex:none; font:600 10px/16px inherit; min-width:18px; text-align:center; padding:0 4px; border-radius:4px; border:1px solid #e2e8f0; color:#a5a4a0; }
+.sbs-box:focus-within kbd { display:none; }
+html.sb-mini .sbs-box { display:none; }
+.sbs-pop { position:fixed; z-index:70; width:420px; max-height:min(560px, calc(100vh - 120px)); overflow-y:auto; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:6px; box-shadow:0 14px 36px rgba(15,23,42,0.11); }
+.sbs-sec { display:flex; align-items:center; justify-content:space-between; padding:8px 8px 4px; font-size:11px; font-weight:700; color:#a5a4a0; }
+.sbs-it { display:flex; align-items:center; gap:10px; width:100%; padding:7px 8px; border-radius:8px; text-align:left; cursor:pointer; }
+.sbs-it.on { background:#ece9ff; }
+.sbs-ic { width:32px; height:32px; flex:none; border-radius:8px; object-fit:cover; background:#f1f5f9; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#787774; }
+.sbs-th { width:56px; height:21px; flex:none; border-radius:4px; object-fit:cover; background:#f1f5f9; }
+.sbs-tx { flex:1; min-width:0; }
+.sbs-nm { display:block; font-size:13px; font-weight:600; color:#37352f; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sbs-nm mark { background:transparent; color:#5b4fe0; }
+.sbs-sub { display:flex; align-items:center; gap:9px; margin-top:3px; font-size:11px; color:#787774; white-space:nowrap; overflow:hidden; }
+.sbs-sub .gl-flag { width:14px; height:10.5px; border-radius:2px; display:block; }
+.sbs-sub .pf, .sbs-sub .cs { flex:none; display:inline-flex; align-items:center; gap:0; }   /* 같은 묶음 안은 붙이고, 묶음 사이만 띄움 */
+.sbs-sub .pb { flex:1; min-width:0; margin-left:12px; text-align:right; overflow:hidden; text-overflow:ellipsis; color:#787774; }   /* 퍼블리셔: 오른쪽 정렬 */
+.sbs-sub .pf b { width:14px; height:14px; display:inline-flex; align-items:center; justify-content:center; color:#55534e; }   /* 플랫폼 아이콘: 같은 14px 칸 */
+.sbs-sub .pf .gp i { font-size:10.9px; } .sbs-sub .pf .ios i { font-size:12.4px; } .sbs-sub .pf .stm i { font-size:11.3px; }   /* 글리프 실제 높이를 11px 로 맞춘 값 (100px 기준 높이 구글 101 · 애플 89 · 스팀 97, 세로 중심은 셋 다 같음) */
+.sbs-go { flex:none; width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; border-radius:7px; border:1px solid #e2e8f0; color:#a5a4a0; font-size:12px; }
+.sbs-it.on .sbs-go { color:#37352f; border-color:#6257e8; background:#6257e8; }
+.sbs-empty { padding:16px 8px; font-size:12px; color:#787774; text-align:center; }
+.sbs-foot { display:flex; gap:12px; padding:8px 8px 4px; margin-top:4px; border-top:1px solid #e2e8f0; font-size:10.5px; color:#a5a4a0; }
+.sbs-foot b { font-weight:600; color:#787774; }
 html.sb-mini .sb-group:not(:first-child)::after { content:''; position:absolute; left:8px; right:8px; top:50%; border-top:1px solid #f1f5f9; }
 html.sb-mini .sb-group.raw::before { display:none; }
 html.sb-mini .sb-rep .hd-new, html.sb-mini .sb-hot .hd-new, html.sb-mini .sb-upd .hd-new { min-width:0; position:absolute; top:3px; right:2px; margin:0; padding:0 3px; font-size:9px; line-height:14px; }
@@ -1533,6 +1563,7 @@ body, main { background:#f6f7f9 !important; }
   <div class="sb-head">
     <div class="sb-brand"><span class="sb-logo"><i data-lucide="chart-no-axes-column"></i></span><b>ChartDeck</b></div>
   </div>
+  <div class="sbs-box"><i class="fa-solid fa-magnifying-glass"></i><input id="sbsQ" type="text" placeholder="게임 검색" autocomplete="off" spellcheck="false" aria-label="게임 검색" aria-controls="sbsList" aria-expanded="false"><kbd>/</kbd></div>
   <nav class="sb-scroll thin-scroll">
     <div class="sb-group">모니터링</div>
     <button class="sb-item" data-view="dashboard" onclick="switchView('dashboard')" data-tip="일간 요약"><i data-lucide="gauge"></i><span class="sb-tx">일간 요약</span></button>
@@ -3648,7 +3679,8 @@ const STM = (() => {
     if(!S){ try{ await (loading ||= load()); }catch(e){ console.warn('스팀 차트', e); loading = null; S = null; $('stmEm').classList.remove('hidden'); $('stmEm').textContent = '스팀 차트를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'; return; } }
     anRead(h0); draw();
   }
-  return { open, close };
+  async function openGame(a){ if(!S){ try{ await (loading ||= load()); }catch(e){ return; } } if(S.games[a]) show(String(a)); }   /* 게임 검색 → 스팀 상세 (12/17 시안) */
+  return { open, close, openGame };
 })();
 /* 사전예약 달력 (12/03): gchart data/prereg.json (쌀먹닷컴 · 인벤 Pick, 같은 게임은 한 줄) → 월마다 카드 3열
    출시 · 오픈일 순 · 날짜 미정은 맨 아래 · 사전예약 기간 = 시작일 ~ 출시(오픈)일 · 아이콘은 인벤 → 쌀먹 (없으면 첫 글자) */
@@ -9539,6 +9571,138 @@ function applyRankData(sales, popular, ty, tm){
   /* 12/17: 저장 데이터로 연 상세 창은 새 데이터가 와도 옛 아이콘·순위로 남았음 (제우스 크리스마스 아이콘) → 열려 있으면 다시 그림 */
   if(detailCurrentName && detailCountry === COUNTRY && detailStore === STORE && !document.getElementById('detailPanel').classList.contains('translate-x-full')) renderGameDetail();
 }
+/* ── 게임 검색 (12/17 시안) ─────────────────────────────────────────
+   메뉴 맨 위 검색칸 · 자동완성 · 고르면 상세로 바로 이동
+   모바일: 9개 순위 시트(4개국 × 2스토어 + 중국 App Store) × 매출·인기의 전체 기간 [이름, 패키지, 마지막 100위권 날짜, 일수] (시트에서 묶어서 받음 · 하루 한 번 저장본)
+     + 스냅샷(오늘 순위 · 아이콘) · 같은 이름은 한 줄 · 이름이 바뀐 게임은 예전 이름으로도 찾아짐
+     · 랜딩 = 검색어가 맞은 이름의 나라 (지금 나라 → 한국 → 미국 → 일본 → 대만 → 중국), 스토어는 그 나라에서 기록이 가장 최근인 쪽 (같으면 지금 스토어 → GP)
+     · 마케팅 추적은 게임 상세의 '마케팅 추적' 탭으로 (따로 결과를 만들지 않음)
+   스팀: steam/games.json (현재 스팀 차트에 든 게임) 이름 → 스팀 상세 */
+const SBS = (() => {
+  const $q = () => document.getElementById('sbsQ'), $l = () => document.getElementById('sbsList');
+  const ORDER = ['kr', 'us', 'jp', 'tw', 'cn'], SCOPES = [];
+  ['gp', 'ios'].forEach(st => ORDER.forEach(c => { if(st === 'ios' || !COUNTRIES[c].ios) SCOPES.push([st, c]); }));
+  const nz = v => String(v || '').toLowerCase().replace(/[\s:：·・\-–—_'’"“”!！?？.,，、()（）\[\]【】「」『』~〜®™©]/g, '');
+  let E = new Map(), snap = null, Sp = null, Ap = null, allDone = false, ST = null, STp = null, items = [], on = 0, q = '';
+  /* 스토어+패키지 단위: 나라별 { name(최근 이름), al(예전 이름 포함), last, days, rank } */
+  const ent = (st, pkg) => { const k = st + ':' + pkg; let e = E.get(k); if(!e){ e = { st, pkg, icon: '', pub: '', C: {} }; E.set(k, e); } return e; };
+  const cc = (e, c) => e.C[c] ||= { name: '', al: new Set(), last: '', days: 0, rank: null, pub: '' };
+  function addSnap(j){
+    SCOPES.forEach(([st, c]) => {
+      const ch = j?.charts?.[st]?.[c] || {};
+      ['sales', 'popular'].forEach(k => (ch[k]?.rows || []).forEach(r => { if(!r[4]) return; const e = ent(st, r[4]), x = cc(e, c);
+        (x.rank ||= {})[k] = r[1]; if(!e.icon && /^https?:/.test(r[9] || '')) e.icon = r[9]; if(!e.pub) e.pub = r[6] || '';
+        x.al.add(r[3]); if((r[0] || '') >= x.last){ x.last = r[0]; x.name = r[3]; if(r[6]) x.pub = r[6]; } }));
+      Object.entries(j?.apps?.[st]?.[c] || {}).forEach(([pkg, [name, pub, last]]) => { const e = ent(st, pkg), x = cc(e, c); if(!e.pub) e.pub = pub; x.al.add(name); if(last >= x.last){ x.last = last; x.name = name; if(pub) x.pub = pub; } else if(!x.pub) x.pub = pub || ''; });
+    });
+  }
+  function loadSnap(){ return Sp ||= snapLoad().then(j => { snap = j; addSnap(j); }).catch(() => {}); }
+  /* 전체 기간: 시트마다 이름·패키지별 마지막 날짜와 일수만 (행 전체는 받지 않음) */
+  async function loadAll(){
+    const url = sh => `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?` + new URLSearchParams({ tqx: 'out:json;headers:1', sheet: sh, tq: 'select D, E, G, max(A), count(A) where E is not null group by D, E, G' });
+    await Promise.all(SCOPES.flatMap(([st, c]) => ['DB_매출순위', 'DB_인기순위'].map(async b => {
+      try{
+        const tx = await (await fetch(url(rkSheet(b, c, st)))).text(), j = JSON.parse(tx.slice(tx.indexOf('{'), tx.lastIndexOf('}') + 1));
+        (j.table?.rows || []).forEach(r => { const name = cleanValue(r.c?.[0]), pkg = cleanValue(r.c?.[1]); if(!name || name === '-' || !pkg) return;
+          const e = ent(st, pkg), x = cc(e, c), pub = cleanValue(r.c?.[2]), last = gsCellDate(r.c?.[3]); x.al.add(name); x.days += Number(r.c?.[4]?.v) || 0;
+          if(last >= x.last){ x.last = last; x.name = name; if(pub && pub !== '-') x.pub = pub; } else{ if(!x.name) x.name = name; if(!x.pub && pub !== '-') x.pub = pub; } });
+      }catch(e){ console.warn('게임 검색 목록', rkSheet(b, c, st), e); }
+    })));
+    allDone = true;
+  }
+  function loadSteam(){ return STp ||= fetch(DATA_BASE + 'steam/games.json').then(r => r.ok ? r.json() : null).then(j => (ST = Object.entries(j?.games || {}).filter(([, g]) => !g.ad).map(([a, g]) => ({ a, n: g.n, e: g.e, dev: (g.d || [])[0] || '', pub: (g.p || [])[0] || '', img: g.img })))).catch(() => (ST = [])); }
+  /* 랜딩 나라·스토어 */
+  function land(hits){
+    const cs = [COUNTRY, ...ORDER.filter(c => c !== COUNTRY)], c = cs.find(c => hits.some(h => h.c === c)), H = hits.filter(h => h.c === c);
+    return H.sort((a, b) => (b.last || '').localeCompare(a.last || '') || (b.st === STORE) - (a.st === STORE) || (b.st === 'gp') - (a.st === 'gp'))[0];   /* 그 나라 안에서는 기록이 가장 최근인 스토어 */
+  }
+  /* 검색 → 줄 (같은 정규화 이름 = 한 줄) */
+  function searchMobile(raw){
+    const k = nz(raw); if(!k) return [];
+    const rows = new Map();
+    E.forEach(e => Object.entries(e.C).forEach(([c, x]) => {
+      let pre = 9; x.al.forEach(n => { const i = nz(n).indexOf(k); if(i >= 0) pre = Math.min(pre, i === 0 ? 0 : 1); }); if(pre === 9) return;
+      const id = nz(x.name); let r = rows.get(id);
+      if(!r){ r = { name: x.name, pre, hits: [], icon: '', best: 999, last: '' }; rows.set(id, r); }
+      r.pre = Math.min(r.pre, pre); r.hits.push({ c, st: e.st, pkg: e.pkg, rank: x.rank, last: x.last, pub: x.pub || e.pub });
+      if(!r.icon && e.icon) r.icon = e.icon; if(x.last > r.last) r.last = x.last;
+      const b = Math.min(x.rank?.sales ?? 999, x.rank?.popular ?? 999); if(b < r.best) r.best = b;
+    }));
+    const L = [...rows.values()]; L.forEach(r => { r.land = land(r.hits); });
+    L.sort((a, b) => a.pre - b.pre || a.best - b.best || (b.last > a.last ? 1 : b.last < a.last ? -1 : 0) || a.name.length - b.name.length);
+    return L.slice(0, 8);
+  }
+  function searchSteam(raw){
+    const k = nz(raw); if(!k) return [];
+    return (ST || []).map(g => { const a = nz(g.n), b = nz(g.e), i = Math.min(...[a.indexOf(k), b.indexOf(k)].map(x => x < 0 ? 99 : x)); return i === 99 ? null : { ...g, pre: i === 0 ? 0 : 1 }; })
+      .filter(Boolean).sort((x, y) => x.pre - y.pre || x.n.length - y.n.length).slice(0, 4);
+  }
+  /* 화면 */
+  const PF = { gp: '<b class="gp" title="Google Play"><i class="fa-brands fa-google-play"></i></b>', ios: '<b class="ios" title="App Store"><i class="fa-brands fa-apple"></i></b>', steam: '<b class="stm" title="Steam"><i class="fa-brands fa-steam"></i></b>' };
+  const flag = c => `<span title="${COUNTRIES[c].name}">${glFlag(c, 'sm')}</span>`;
+  const GO = '<i class="fa-solid fa-arrow-turn-down fa-rotate-90"></i>';
+  const hl = (name, raw) => { const i = raw ? name.toLowerCase().indexOf(String(raw).toLowerCase()) : -1; return i < 0 ? escapeHtml(name) : escapeHtml(name.slice(0, i)) + '<mark>' + escapeHtml(name.slice(i, i + raw.length)) + '</mark>' + escapeHtml(name.slice(i + raw.length)); };
+  function mobileHtml(r, i){
+    const L = r.land, ic = r.icon ? `<img class="sbs-ic" src="${escapeAttr(r.icon)}" alt="" onerror="this.style.visibility='hidden'">` : `<span class="sbs-ic">${escapeHtml(r.name.slice(0, 1))}</span>`;
+    const pf = ['gp', 'ios'].filter(st => r.hits.some(h => h.st === st)).map(st => PF[st]).join(''), cs = ORDER.filter(c => r.hits.some(h => h.c === c)).map(flag).join('');
+    return `<div class="sbs-it" role="option" data-i="${i}">${ic}<span class="sbs-tx"><span class="sbs-nm">${hl(r.name, q)}</span><span class="sbs-sub"><span class="pf">${pf}</span><span class="cs">${cs}</span><span class="pb" title="${escapeAttr(L.pub || '')}">${escapeHtml(L.pub || '')}</span></span></span>`
+      + `<span class="sbs-go" title="${escapeAttr(`${COUNTRIES[L.c].name} · ${STORES[L.st].name} 기준 상세`)}">${GO}</span></div>`;
+  }
+  function steamHtml(g, i){
+    const th = g.img ? `<img class="sbs-th" src="https://shared.akamai.steamstatic.com/store_item_assets/${escapeAttr(g.img)}" alt="" onerror="this.style.visibility='hidden'">` : '<span class="sbs-th"></span>';
+    const nm = nz(g.n).includes(nz(q)) || !g.e ? g.n : g.e, pb = !g.pub || g.pub === g.dev ? g.dev : `${g.dev} · ${g.pub}`;   /* 스팀: 개발 · 배급 (같으면 하나) */
+    return `<div class="sbs-it" role="option" data-i="${i}">${th}<span class="sbs-tx"><span class="sbs-nm">${hl(nm, q)}</span><span class="sbs-sub"><span class="pf">${PF.steam}</span><span class="pb" title="${escapeAttr(pb)}">${escapeHtml(pb)}</span></span></span><span class="sbs-go" title="스팀 상세">${GO}</span></div>`;
+  }
+  function render(){
+    const el = $l(), raw = q.trim(); items = []; let h = '';
+    if(!raw){
+      /* 빈 칸: 지금 나라·스토어 오늘 매출 TOP5 바로가기 */
+      const top = [...E.values()].filter(e => e.st === STORE && e.C[COUNTRY]?.rank?.sales <= 5).sort((a, b) => a.C[COUNTRY].rank.sales - b.C[COUNTRY].rank.sales)
+        .map(e => { const x = e.C[COUNTRY], hit = { c: COUNTRY, st: STORE, pkg: e.pkg, rank: x.rank, last: x.last, pub: x.pub || e.pub }; return { name: x.name, icon: e.icon, hits: [hit], land: hit, last: x.last }; });
+      h += `<div class="sbs-sec"><span>${COUNTRIES[COUNTRY].name} · ${STORES[STORE].name} 오늘 매출 TOP5</span></div>`;
+      top.forEach(r => { h += mobileHtml(r, items.length); items.push({ t: 'm', r }); });
+      if(!top.length) h += '<div class="sbs-empty">불러오는 중…</div>';
+    }else{
+      const A = searchMobile(raw), B = searchSteam(raw);
+      h += `<div class="sbs-sec"><span>모바일 게임 ${A.length}${A.length >= 8 ? '+' : ''}</span>${allDone ? '' : '<span><i class="fa-solid fa-spinner fa-spin mr-1"></i>전체 기간 불러오는 중</span>'}</div>`;
+      A.forEach(r => { h += mobileHtml(r, items.length); items.push({ t: 'm', r }); });
+      if(!A.length) h += `<div class="sbs-empty">${allDone ? `'${escapeHtml(raw)}' 게임이 100위권 기록에 없습니다` : '찾는 중…'}</div>`;
+      if(B.length){ h += `<div class="sbs-sec"><span>스팀 ${B.length}</span></div>`; B.forEach(g => { h += steamHtml(g, items.length); items.push({ t: 's', g }); }); }
+    }
+    h += '<div class="sbs-foot"><span><b>↑↓</b> 이동</span><span><b>Enter</b> 상세 열기</span><span><b>Esc</b> 닫기</span><span style="margin-left:auto">현지 이름으로 찾으면 그 나라 기준</span></div>';
+    el.innerHTML = h; on = Math.min(on, Math.max(0, items.length - 1)); mark();
+  }
+  function mark(){ $l().querySelectorAll('.sbs-it').forEach(x => x.classList.toggle('on', +x.dataset.i === on)); $l().querySelector('.sbs-it.on')?.scrollIntoView({ block: 'nearest' }); }
+  function place(){ const r = document.querySelector('.sbs-box').getBoundingClientRect(), el = $l(); el.style.left = r.left + 'px'; el.style.top = (r.bottom + 6) + 'px'; }
+  function show(){ place(); $l().hidden = false; $q().setAttribute('aria-expanded', 'true'); render(); }
+  function hide(){ $l().hidden = true; $q().setAttribute('aria-expanded', 'false'); }
+  function pick(i){
+    const it = items[i]; if(!it) return; hide(); $q().value = ''; q = ''; $q().blur();
+    if(it.t === 's'){ switchView('steam'); STM.openGame(it.g.a); return; }
+    const L = it.r.land;
+    openGameDetail(it.r.name, { store: L.st, country: L.c, pkg: L.pkg });
+  }
+  function init(){
+    const inp = $q(); if(!inp) return;
+    const again = () => { if(!$l().hidden) render(); };
+    inp.addEventListener('focus', () => { loadSnap().then(again); (Ap ||= loadSnap().then(loadAll)).then(again); loadSteam().then(again); show(); });
+    inp.addEventListener('input', () => { q = inp.value; on = 0; show(); });
+    inp.addEventListener('keydown', e => {
+      if(e.key === 'ArrowDown'){ e.preventDefault(); on = Math.min(items.length - 1, on + 1); mark(); }
+      else if(e.key === 'ArrowUp'){ e.preventDefault(); on = Math.max(0, on - 1); mark(); }
+      else if(e.key === 'Enter'){ e.preventDefault(); pick(on); }
+      else if(e.key === 'Escape'){ hide(); inp.blur(); }
+    });
+    $l().addEventListener('mousedown', e => { const it = e.target.closest('.sbs-it'); if(it){ e.preventDefault(); pick(+it.dataset.i); } });
+    $l().addEventListener('mousemove', e => { const it = e.target.closest('.sbs-it'); if(it && +it.dataset.i !== on){ on = +it.dataset.i; mark(); } });
+    inp.addEventListener('blur', () => setTimeout(hide, 120));
+    addEventListener('resize', () => { if(!$l().hidden) place(); });
+    /* '/' 로 바로 검색 (입력 중이거나 메뉴가 접혀 있으면 무시) */
+    document.addEventListener('keydown', e => { if(e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target; if(t.closest?.('input,textarea,select,[contenteditable]')) return; if(document.documentElement.classList.contains('sb-mini') && innerWidth >= 1024) return; e.preventDefault(); inp.focus(); });
+  }
+  return { init };
+})();
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', SBS.init); else SBS.init();
 /* 신작DB가 늦게 도착했을 때, 그걸 쓰는 화면이면 다시 그림 */
 const NEWS_VIEWS = ['calendar', 'newReleases', 'report'];
 function onNewsLoaded(){
@@ -9732,5 +9896,6 @@ document.addEventListener('visibilitychange', () => {
   if(document.visibilityState === 'visible' && !isPrinting() && lastSyncAt && Date.now() - lastSyncAt > AUTO_REFRESH_MS && !fetchBusy) fetchAllData();
 });
 </script>
+<div id="sbsList" class="sbs-pop thin-scroll" role="listbox" hidden></div>
 </body>
 </html>
