@@ -9573,7 +9573,7 @@ function applyRankData(sales, popular, ty, tm){
 }
 /* ── 게임 검색 (12/17 시안) ─────────────────────────────────────────
    메뉴 맨 위 검색칸 · 자동완성 · 고르면 상세로 바로 이동
-   모바일: 9개 순위 시트(4개국 × 2스토어 + 중국 App Store) × 매출·인기의 전체 기간 [이름, 패키지, 마지막 100위권 날짜, 일수] (시트에서 묶어서 받음 · 하루 한 번 저장본)
+   모바일: 9개 순위 시트(4개국 × 2스토어 + 중국 App Store) × 매출·인기의 전체 기간 [이름, 패키지, 퍼블리셔, 아이콘, 마지막 100위권 날짜, 일수] (시트에서 묶어서 받음 · 하루 한 번 저장본)
      + 스냅샷(오늘 순위 · 아이콘) · 같은 이름은 한 줄 · 이름이 바뀐 게임은 예전 이름으로도 찾아짐
      · 랜딩 = 검색어가 맞은 이름의 나라 (지금 나라 → 한국 → 미국 → 일본 → 대만 → 중국), 스토어는 그 나라에서 기록이 가장 최근인 쪽 (같으면 지금 스토어 → GP)
      · 마케팅 추적은 게임 상세의 '마케팅 추적' 탭으로 (따로 결과를 만들지 않음)
@@ -9599,12 +9599,13 @@ const SBS = (() => {
   function loadSnap(){ return Sp ||= snapLoad().then(j => { snap = j; addSnap(j); }).catch(() => {}); }
   /* 전체 기간: 시트마다 이름·패키지별 마지막 날짜와 일수만 (행 전체는 받지 않음) */
   async function loadAll(){
-    const url = sh => `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?` + new URLSearchParams({ tqx: 'out:json;headers:1', sheet: sh, tq: 'select D, E, G, max(A), count(A) where E is not null group by D, E, G' });
+    const url = sh => `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?` + new URLSearchParams({ tqx: 'out:json;headers:1', sheet: sh, tq: 'select D, E, G, max(J), max(A), count(A) where E is not null group by D, E, G' });   /* max(J) = 그 기간 아이콘 중 하나 (오늘 차트에 있으면 스냅샷 아이콘이 먼저) */
     await Promise.all(SCOPES.flatMap(([st, c]) => ['DB_매출순위', 'DB_인기순위'].map(async b => {
       try{
         const tx = await (await fetch(url(rkSheet(b, c, st)))).text(), j = JSON.parse(tx.slice(tx.indexOf('{'), tx.lastIndexOf('}') + 1));
         (j.table?.rows || []).forEach(r => { const name = cleanValue(r.c?.[0]), pkg = cleanValue(r.c?.[1]); if(!name || name === '-' || !pkg) return;
-          const e = ent(st, pkg), x = cc(e, c), pub = cleanValue(r.c?.[2]), last = gsCellDate(r.c?.[3]); x.al.add(name); x.days += Number(r.c?.[4]?.v) || 0;
+          const e = ent(st, pkg), x = cc(e, c), pub = cleanValue(r.c?.[2]), ic = String(r.c?.[3]?.v || '').replace(/^'/, ''), last = gsCellDate(r.c?.[4]); x.al.add(name); x.days += Number(r.c?.[5]?.v) || 0;
+          if(!e.icon && /^https?:/.test(ic)) e.icon = ic;
           if(last >= x.last){ x.last = last; x.name = name; if(pub && pub !== '-') x.pub = pub; } else{ if(!x.name) x.name = name; if(!x.pub && pub !== '-') x.pub = pub; } });
       }catch(e){ console.warn('게임 검색 목록', rkSheet(b, c, st), e); }
     })));
