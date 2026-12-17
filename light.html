@@ -279,8 +279,10 @@ html.sb-mini .sb-fold:hover { background:#f1f5f9; color:#37352f; }
 html.sb-mini .sb-tx, html.sb-mini .sb-brand b { opacity:0; pointer-events:none; }
 html.sb-mini .sb-wrap .sb-sub { display:none; }
 html.sb-mini .sb-group { color:transparent; }
+html.sb-mini .sb-scroll > .sb-group:first-child { display:none; }   /* 접힌 메뉴: 돋보기 바로 아래 첫 메뉴 (빈 그룹 제목 자리 없앰) */
 /* 게임 검색 (12/17 시안): 메뉴 맨 위 · 접힌 메뉴에서는 숨김 · 자동완성은 메뉴 밖으로 넓게 */
-.sbs-box { flex:none; position:relative; display:flex; align-items:center; gap:8px; height:34px; margin:10px 10px 0; padding:0 8px 0 11px; border-radius:8px; background:#ffffff; border:1px solid var(--filter-border); color:var(--filter-label); }
+.sbs-wrap { flex:none; height:44px; }   /* 접힌 메뉴에서 검색칸이 떠도 아래 메뉴가 움직이지 않게 자리 고정 */
+.sbs-box { position:relative; display:flex; align-items:center; gap:8px; height:34px; margin:10px 10px 0; padding:0 8px 0 11px; border-radius:8px; background:#ffffff; border:1px solid var(--filter-border); color:var(--filter-label); }
 .sbs-box:hover { border-color:var(--filter-border-hover); }
 .sbs-box:focus-within { border-color:var(--filter-focus-border); box-shadow:0 0 0 3px var(--filter-focus-ring); }
 .sbs-box i { font-size:12px; flex:none; }
@@ -291,7 +293,11 @@ html.sb-mini .sb-group { color:transparent; }
 .sbs-x { flex:none; width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; border-radius:5px; color:#a5a4a0; }
 .sbs-x:hover { color:#37352f; background:#f1f5f9; }
 .sbs-x i { font-size:12px; }
-html.sb-mini .sbs-box { display:none; }
+/* 접힌 메뉴 (12/17): 돋보기만 (아이콘 중심 x=32px) → 누르면 검색칸이 메뉴 밖으로 떠서 펼친 메뉴와 같은 동작 */
+html.sb-mini .sbs-box:not(.float) { width:44px; padding:0; gap:0; justify-content:center; cursor:pointer; }
+html.sb-mini .sbs-box:not(.float) > :not(.fa-magnifying-glass) { display:none !important; }
+html.sb-mini .sbs-box:not(.float) i { font-size:14px; }
+.sbs-box.float { position:fixed; left:10px; width:420px; margin:0; z-index:71; box-shadow:0 0 0 3px var(--filter-focus-ring), 0 14px 36px rgba(15,23,42,0.11); }
 .sbs-pop { position:fixed; z-index:70; width:420px; max-height:min(560px, calc(100vh - 120px)); overflow-y:auto; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:6px; box-shadow:0 14px 36px rgba(15,23,42,0.11); }
 .sbs-sec { display:flex; align-items:center; justify-content:space-between; padding:8px 8px 4px; font-size:11px; font-weight:700; color:#a5a4a0; }
 .sbs-it { display:flex; align-items:center; gap:10px; width:100%; padding:7px 8px; border-radius:8px; text-align:left; cursor:pointer; }
@@ -1569,7 +1575,7 @@ body, main { background:#f6f7f9 !important; }
   <div class="sb-head">
     <div class="sb-brand"><span class="sb-logo"><i data-lucide="chart-no-axes-column"></i></span><b>ChartDeck</b></div>
   </div>
-  <div class="sbs-box"><i class="fa-solid fa-magnifying-glass"></i><input id="sbsQ" type="text" placeholder="게임 검색" autocomplete="off" spellcheck="false" aria-label="게임 검색" aria-controls="sbsList" aria-expanded="false"><button type="button" class="sbs-x" hidden aria-label="검색어 지우기" title="검색어 지우기"><i class="fa-solid fa-xmark"></i></button><kbd>/</kbd></div>
+  <div class="sbs-wrap"><div class="sbs-box" title="게임 검색"><i class="fa-solid fa-magnifying-glass"></i><input id="sbsQ" type="text" placeholder="게임 검색" autocomplete="off" spellcheck="false" aria-label="게임 검색" aria-controls="sbsList" aria-expanded="false"><button type="button" class="sbs-x" hidden aria-label="검색어 지우기" title="검색어 지우기"><i class="fa-solid fa-xmark"></i></button><kbd>/</kbd></div></div>
   <nav class="sb-scroll thin-scroll">
     <div class="sb-group">모니터링</div>
     <button class="sb-item" data-view="dashboard" onclick="switchView('dashboard')" data-tip="일간 요약"><i data-lucide="gauge"></i><span class="sb-tx">일간 요약</span></button>
@@ -9687,8 +9693,10 @@ const SBS = (() => {
   }
   function mark(){ $l().querySelectorAll('.sbs-it').forEach(x => x.classList.toggle('on', +x.dataset.i === on)); $l().querySelector('.sbs-it.on')?.scrollIntoView({ block: 'nearest' }); }
   function place(){ const r = document.querySelector('.sbs-box').getBoundingClientRect(), el = $l(); el.style.left = r.left + 'px'; el.style.top = (r.bottom + 6) + 'px'; }
+  const mini = () => document.documentElement.classList.contains('sb-mini') && innerWidth >= 1024;
+  function float(on){ const b = document.querySelector('.sbs-box'); if(on){ b.style.top = b.parentNode.getBoundingClientRect().top + 10 + 'px'; b.classList.add('float'); } else { b.classList.remove('float'); b.style.top = ''; } }
   function show(){ place(); $l().hidden = false; $q().setAttribute('aria-expanded', 'true'); render(); }
-  function hide(){ $l().hidden = true; $q().setAttribute('aria-expanded', 'false'); }
+  function hide(){ $l().hidden = true; $q().setAttribute('aria-expanded', 'false'); float(false); }
   function pick(i){
     const it = items[i]; if(!it) return; remember(it); hide(); $q().value = ''; q = ''; syncX(); $q().blur();
     if(it.t === 's'){ switchView('steam'); STM.openGame(it.g.a); return; }
@@ -9702,7 +9710,8 @@ const SBS = (() => {
     X.addEventListener('mousedown', e => e.preventDefault());   /* 포커스 유지 */
     X.addEventListener('click', () => { inp.value = ''; q = ''; on = 0; syncX(); inp.focus(); show(); });
     const again = () => { if(!$l().hidden) render(); };
-    inp.addEventListener('focus', () => { loadSnap().then(again); (Ap ||= loadSnap().then(loadAll)).then(again); loadSteam().then(again); show(); });
+    document.querySelector('.sbs-box').addEventListener('mousedown', e => { if(mini() && !e.currentTarget.classList.contains('float')){ e.preventDefault(); float(true); inp.focus(); } });
+    inp.addEventListener('focus', () => { if(mini()) float(true); loadSnap().then(again); (Ap ||= loadSnap().then(loadAll)).then(again); loadSteam().then(again); show(); });
     inp.addEventListener('input', () => { q = inp.value; on = 0; syncX(); show(); });
     inp.addEventListener('keydown', e => {
       if(e.key === 'ArrowDown'){ e.preventDefault(); on = Math.min(items.length - 1, on + 1); mark(); }
@@ -9716,8 +9725,8 @@ const SBS = (() => {
     $l().addEventListener('mousemove', e => { const it = e.target.closest('.sbs-it'); if(it && +it.dataset.i !== on){ on = +it.dataset.i; mark(); } });
     inp.addEventListener('blur', () => setTimeout(hide, 120));
     addEventListener('resize', () => { if(!$l().hidden) place(); });
-    /* '/' 로 바로 검색 (입력 중이거나 메뉴가 접혀 있으면 무시) */
-    document.addEventListener('keydown', e => { if(e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target; if(t.closest?.('input,textarea,select,[contenteditable]')) return; if(document.documentElement.classList.contains('sb-mini') && innerWidth >= 1024) return; e.preventDefault(); inp.focus(); });
+    /* '/' 로 바로 검색 (입력 중이면 무시 · 접힌 메뉴에서는 검색칸이 떠서 열림) */
+    document.addEventListener('keydown', e => { if(e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target; if(t.closest?.('input,textarea,select,[contenteditable]')) return; e.preventDefault(); if(mini()) float(true); inp.focus(); });
   }
   return { init };
 })();
