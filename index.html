@@ -5039,12 +5039,16 @@ function adsWinEmpty(items, th){
   if(rest.length && old < ADS_WIN_MIN) return `판단 보류 · 가장 오래된 소재가 ${old}일차 (${ADS_WIN_MIN}일부터 판단)${tail}`;
   return `아직 위닝이 없습니다 · 같은 주에 시작한 소재의 절반 이상이 종료된 뒤에도 남은 소재가 없음${tail}`;
 }
+/* 위닝 판단 보류 (12/17): 집행 중 소재가 있으면 위닝 자리에 수집한 집행 중 소재를 보여 줌 (오래 버틴 순 · 같은 소재는 하나로). 집행 중 소재가 없을 때만 문구 한 줄 */
+const adsPend = items => (items || []).some(c => c.live) ? adsGroupSame(items.filter(c => c.live)).sort((a, b) => b.dur - a.dur || b.a0 - a.a0) : null;
+const adsPendTag = (items, th) => `<span class="ml-1.5 text-[11px] muted font-normal" title="${escapeAttr(adsWinEmpty(items, th))}">판단 보류</span>`;   /* 줄을 더하지 않고 제목 옆에 (크기는 위닝과 같게) */
 function adsWinCreative(w, th = ADS_WIN, items = null, k = ''){
-  const nb = w.filter(c => c.both).length;
-  let h = `<div id="adsWinBox" class="mka-sec"><div class="mka-h">위닝 크리에이티브 <span class="muted font-normal">${nb}개</span><i class="fa-regular fa-circle-question mk-info ml-1 muted font-normal" title="${ADS_WIN_TIP}"></i></div>`;
-  if(!w.length) return h + `<div class="inbox rounded-lg border border-slate-800 px-3 py-2.5 text-xs muted">${adsWinEmpty(items, th)}</div></div>`;
+  const nb = w.filter(c => c.both).length, pd = w.length ? null : adsPend(items);
+  let h = `<div id="adsWinBox" class="mka-sec"><div class="mka-h">위닝 크리에이티브 <span class="muted font-normal">${nb}개</span>${pd ? adsPendTag(items, th) : ''}<i class="fa-regular fa-circle-question mk-info ml-1 muted font-normal" title="${ADS_WIN_TIP}"></i></div>`;
+  if(!w.length && !pd) return h + `<div class="inbox rounded-lg border border-slate-800 px-3 py-2.5 text-xs muted">${adsWinEmpty(items, th)}</div></div>`;
+  if(pd) w = pd.slice(0, 3);
   h += `<div class="grid gap-2" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${w.slice(0, 3).map((c, i) => `<a ${k ? adsMA('win-' + k, k, w, c) : `href="${c.url}" target="_blank" rel="noopener"`} class="flex gap-3 inbox rounded-lg border ${c.both ? 'border-indigo-500' : 'border-slate-800'} p-2 min-w-0 hover:border-indigo-500">
-      <div class="relative w-28 h-28 shrink-0 rounded-md bg-slate-950 overflow-hidden" ${c.thumb ? `style="background:url('${c.thumb}') center/cover no-repeat"` : ''}>${c.thumb ? '' : '<div class="absolute inset-0 flex items-center justify-center text-[10px] muted">미리보기 없음</div>'}<span class="mka-win absolute left-1 top-1 text-[10px] font-semibold px-1.5 py-0.5 rounded">${i + 1}</span></div>
+      <div class="relative w-28 h-28 shrink-0 rounded-md bg-slate-950 overflow-hidden" ${c.thumb ? `style="background:url('${c.thumb}') center/cover no-repeat"` : ''}>${c.thumb ? '' : '<div class="absolute inset-0 flex items-center justify-center text-[10px] muted">미리보기 없음</div>'}${pd ? '' : `<span class="mka-win absolute left-1 top-1 text-[10px] font-semibold px-1.5 py-0.5 rounded">${i + 1}</span>`}</div>
       <div class="min-w-0 flex flex-col"><div class="text-xs font-semibold leading-snug line-clamp-2">${escapeHtml(c.copy[0] || '문구 없음 (동영상 등)')}</div>${c.copy[1] ? `<div class="text-[11px] muted leading-snug line-clamp-2 mt-0.5">${escapeHtml(c.copy.slice(1).join(' / '))}</div>` : ''}
         <div class="mt-auto pt-1.5 flex flex-wrap gap-x-2 text-[11px]"><span><span class="muted">소재</span> <b class="rk-v">${c.dur}일</b></span>${c.cg ? `<span><span class="muted">문구</span> <b class="rk-v">${c.cg.dur}일</b><span class="muted"> · 소재 ${c.cg.n}개</span></span>` : ''}<span class="muted">${c.badges.join(' · ')}</span></div></div></a>`).join('')}</div>`;
   return h + `</div>`;
@@ -5267,13 +5271,15 @@ function adsOverview(P, T, raw){
     const note = p.rich ? (p.newCopy.length ? `최근 6주 새 문구: ${p.newCopy.map(escapeHtml).join(' · ')}` : '') : (p.topCopy ? `대표 문구: ${escapeHtml(p.topCopy)}` : '');
     /* 위닝 크리에이티브 상위 2개: 썸네일 · 문구 · 형식 칩 · 최초~최근 확인 날짜 · 관측 일수 (누르면 매체 탭의 그 소재로) */
     const chip = t => `<span class="text-[12px] px-1.5 py-0.5 rounded bg-slate-800/70">${t}</span>`;
-    const wc = w => `<a ${adsMA('ovw-' + k, k, P[k].win, w)} title="크게 보기" class="w-full text-left flex gap-2.5 inbox rounded-lg border border-slate-800 hover:border-indigo-500 p-2 min-w-0">
+    const wc = (w, L = P[k].win) => `<a ${adsMA('ovw-' + k, k, L, w)} title="크게 보기" class="w-full text-left flex gap-2.5 inbox rounded-lg border border-slate-800 hover:border-indigo-500 p-2 min-w-0">
         <div class="relative w-16 h-16 shrink-0 rounded-md bg-slate-950 overflow-hidden" ${w.thumb ? `style="background:url('${w.thumb}') center/cover no-repeat"` : ''}>${w.thumb ? '' : '<div class="absolute inset-0 flex items-center justify-center text-[10px] muted">없음</div>'}</div>
         <div class="min-w-0 flex-1 flex flex-col"><div class="text-xs font-semibold leading-snug line-clamp-2 ${w.copy[0] ? '' : 'muted'}" title="${escapeAttr(w.copy.join(' / '))}">${escapeHtml(w.copy[0] || '문구 없는 소재')}</div>
           <div class="flex flex-wrap gap-1 mt-1">${[w.fmtL, w.storeL, 'KR'].filter(Boolean).map(chip).join('')}</div>
           <div class="mt-auto pt-1 text-[12px] muted">${adsDkY(w.a0, T)} ~ ${adsDkY(w.a1, T)}</div></div>
         <div class="shrink-0 pl-2.5 border-l border-slate-800 flex flex-col justify-center text-right"><div class="text-[20px] font-semibold rk-v leading-none">${w.dur.toLocaleString()}<span class="text-[11px] muted font-normal ml-0.5">일</span></div>${w.cg ? `<div class="text-[10px] muted mt-1">문구 ${w.cg.dur.toLocaleString()}일</div>` : ''}</div></a>`;
-    const win = P[k].win.length ? `<div class="grid gap-2 sm:grid-cols-2">${P[k].win.slice(0, 2).map(wc).join('')}</div>`
+    const pd = P[k].win.length ? null : adsPend(P[k].items)?.slice(0, 2);
+    const win = P[k].win.length ? `<div class="grid gap-2 sm:grid-cols-2">${P[k].win.slice(0, 2).map(w => wc(w)).join('')}</div>`
+      : pd ? `<div class="grid gap-2 sm:grid-cols-2">${pd.map(w => wc(w, pd)).join('')}</div>`
       : `<div class="inbox rounded-lg border border-slate-800 p-3 text-xs muted">${adsWinEmpty(P[k].items, P[k].th)}</div>`;
     /* 카드 구조 (11/09): 운영 현황 → 운영 패턴 → 주목할 소재. 월별 메시지 흐름 · 1회 투입 · 교체 횟수 · 전체 소재는 매체 탭으로 */
     const rgb = k === 'meta' ? '37,137,232' : '32,201,151', mid = Math.max(0, p.live - p.r6 - p.long);
@@ -5295,7 +5301,7 @@ function adsOverview(P, T, raw){
       ${adsOvMini(k, P[k].items, [...(P.meta?.items || []), ...(P.google?.items || [])], T, rgb)}
       <div class="mt-1.5 text-[12px] muted">집행 중 <b class="rk-v">${p.live}</b>개${p.live ? ` · ${parts.map(x => `${x[0]} <b class="rk-v">${x[1]}</b>`).join(' · ')}` : ''}</div>
       ${msg.length ? `<div class="text-[13px] font-semibold rk-v mt-5">핵심 카피</div><div class="mt-1">${msg.map(t => `<div class="flex gap-2 items-start mt-1.5 min-w-0" title="${escapeAttr(t)}"><span class="shrink-0 text-[22px] leading-[18px] font-extrabold" style="color:${k === 'meta' ? '#2589E8' : '#20C997'}">“</span><span class="text-[15px] font-semibold rk-v leading-snug truncate">${escapeHtml(t)}</span></div>`).join('')}</div>` : ''}
-      <div class="text-[13px] font-semibold rk-v mt-5 mb-2">위닝 크리에이티브<i class="fa-regular fa-circle-question mk-info ml-1 muted font-normal" title="${ADS_WIN_TIP}"></i></div>${win}
+      <div class="text-[13px] font-semibold rk-v mt-5 mb-2">위닝 크리에이티브${pd ? adsPendTag(P[k].items, P[k].th) : ''}<i class="fa-regular fa-circle-question mk-info ml-1 muted font-normal" title="${ADS_WIN_TIP}"></i></div>${win}
       ${recentL.length ? `<div class="flex items-baseline justify-between mt-5 mb-2"><span class="text-[13px] font-semibold rk-v">최근 집행 소재 <span class="ml-2 text-[11px] muted font-normal"><span class="inline-block w-2.5 h-2.5 rounded-sm align-middle ring-2 ring-indigo-500 ring-inset mr-1"></span>위닝 크리에이티브</span></span><button type="button" class="text-[11px] mka-new font-semibold hover:underline" onclick="adsSetMedia('${k}');setTimeout(() => document.querySelector('#adsDetail .mka-grid')?.scrollIntoView({ block: 'start' }), 50)">전체 ${recentL.length}개 보기 ›</button></div>
         <div class="grid grid-cols-8 gap-1.5">${recentL.slice(0, 8).map(c => `<a ${adsMA('ovr-' + k, k, recentL, c)} title="${escapeAttr((c.copy[0] || c.fmtL || '') + ' · ' + c.dur + '일')}" class="relative block aspect-square rounded-md bg-slate-950 overflow-hidden ${c.win ? 'ring-2 ring-indigo-500 ring-inset' : ''}" ${c.thumb ? `style="background:url('${c.thumb}') center/cover no-repeat"` : ''}>${c.thumb ? '' : `<span class="absolute inset-0 flex items-center justify-center text-[10px] muted">${c.fmtL || '없음'}</span>`}<span class="absolute left-1 bottom-1 text-[10px] font-semibold px-1 rounded bg-black/65 text-white">${c.dur.toLocaleString()}일</span></a>`).join('')}</div>` : ''}
       <div class="mt-auto pt-5"></div>
@@ -6555,7 +6561,7 @@ async function gdAdsRender(){
     const lead = !p.live ? null : oldPct > newPct ? [oldPct, '90일 이상 소재 비중', '장기 소재 중심'] : [newPct, '최근 6주 신규 비중', '신규 소재 중심'];
     const cv = (c, u) => c[1] === '–' ? '–' : `${Math.round(parseFloat(String(c[1]).replace('약 ', '')))}${u}`;
     const msg = p.rich ? [p.flow.at(-1)?.v, ...p.newCopy].filter((v, i, A) => v && A.indexOf(v) === i).slice(0, 2) : (p.topCopy ? [p.topCopy] : []);
-    const win = P[k].win.slice(0, 3);
+    const pd = P[k].win.length ? null : adsPend(P[k].items)?.slice(0, 3), win = pd || P[k].win.slice(0, 3);
     return `<div class="inbox rounded-xl border border-slate-800 bg-slate-900/40 p-4 min-w-0 flex flex-col">
       <div class="flex items-center justify-between gap-2"><div class="text-[13px] font-semibold">${icon}${LB[k]}</div><span class="mka-badge-${k} text-[11px] font-semibold px-2 py-0.5 rounded">${p.badge}</span></div>
       <div class="flex items-end gap-5 mt-3">
@@ -6567,7 +6573,7 @@ async function gdAdsRender(){
       ${adsOvMini(k, P[k].items, [...P.meta.items, ...P.google.items], T, rgb)}
       <div class="mt-1.5 text-[11.5px] muted">집행 중 <b class="rk-v">${p.live}</b>개${p.live ? ` · ${parts.map(x => `${x[0]} <b class="rk-v">${x[1]}</b>`).join(' · ')}` : ''}</div>
       ${msg.length ? `<div class="text-[12px] font-semibold rk-v mt-4">핵심 카피</div><div class="mt-1">${msg.map(t => `<div class="flex gap-2 items-start mt-1.5 min-w-0" title="${escapeAttr(t)}"><span class="shrink-0 text-[22px] leading-[18px] font-extrabold" style="color:${hex}">“</span><span class="text-[14px] font-semibold rk-v leading-snug truncate">${escapeHtml(t)}</span></div>`).join('')}</div>` : ''}
-      <div class="text-[12px] font-semibold rk-v mt-4 mb-2">위닝 크리에이티브<i class="fa-regular fa-circle-question mk-info ml-1 muted font-normal" title="${ADS_WIN_TIP}"></i></div>
+      <div class="text-[12px] font-semibold rk-v mt-4 mb-2">위닝 크리에이티브${pd ? adsPendTag(P[k].items, P[k].th) : ''}<i class="fa-regular fa-circle-question mk-info ml-1 muted font-normal" title="${ADS_WIN_TIP}"></i></div>
       ${win.length ? `<div class="grid grid-cols-3 gap-1.5">${win.map(c => `<a ${adsMA('pw-' + k, k, win, c)} class="relative block aspect-square rounded-md bg-slate-950 overflow-hidden" ${c.thumb ? `style="background:url('${c.thumb}') center/cover no-repeat"` : ''} title="${escapeAttr((c.copy[0] || '') + ' · ' + adsDkY(c.a0, T) + ' ~ ' + adsDkY(c.a1, T))}">${c.thumb ? '' : `<span class="absolute inset-0 flex items-center justify-center text-[10px] muted">${c.fmtL || '미리보기 없음'}</span>`}<span class="absolute left-1 bottom-1 text-[10px] font-semibold px-1.5 rounded bg-black/65 text-white">${c.dur.toLocaleString()}일</span></a>`).join('')}</div>`
         : `<div class="inbox rounded-lg border border-slate-800 p-3 text-xs muted">${adsWinEmpty(P[k].items, P[k].th)}</div>`}
       <div class="mt-auto pt-4"></div>
