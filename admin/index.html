@@ -147,7 +147,9 @@ function lateTxt(cron, d){
 const NOACC = /^(.+): (Meta|Google) (?:계정 없음|광고주 확인 불가)$/;
 function msgList(M){
   const grp = { Meta: [], Google: [] }, rest = [];
-  M.forEach(x => { const m = x[0] === 'w' && String(x[1]).match(NOACC); if(m) grp[m[2]].push(m[1]); else rest.push(x); });
+  M.forEach(x => { const g = Array.isArray(x[2]) && String(x[1]).match(/^(Meta|Google) 계정 없음/);   /* 12/17: 마케팅 수집은 매체별 한 줄 + 세 번째 칸 게임 목록 */
+    if(g){ grp[g[1]].push(...x[2]); return; }
+    const m = x[0] === 'w' && String(x[1]).match(NOACC); if(m) grp[m[2]].push(m[1]); else rest.push(x); });
   const li = ([t, m]) => `<li class="${t}">${ICON[t] || '·'} ${esc(m)}</li>`;
   const det = k => grp[k].length ? `<li><details><summary>! ${k} 광고주 확인 불가 ${grp[k].length}개<span class="cv">▶</span></summary><div class="ls">${grp[k].map(esc).join('<br>')}</div></details></li>` : '';
   return `<ul class="msgs">${rest.filter(x => x[0] !== 'w').map(li).join('')}${det('Meta')}${det('Google')}${rest.filter(x => x[0] === 'w').map(li).join('')}</ul>`;
