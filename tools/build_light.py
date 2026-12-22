@@ -87,7 +87,6 @@ once('</head>', """<style>/* 라이트 보정 (tools/build_light.py) */
 #detailPanel, #releaseDetailPanel { box-shadow:0 1px 2px rgba(15,23,42,.03); }
 /* Tailwind 그림자(shadow-lg · shadow-black/30 등)도 옅게 — 일간 순위 필터바 등 */
 .shadow-lg { box-shadow:0 1px 2px rgba(15,23,42,.03) !important; }
-#rankTools { border:1px solid #e8ecf2; }
 /* 스팀 차트 (12/01): 흰 바탕용 구간 · 비교선 색 */
 #view-steam, #steamPanel { --stm-h2:#b9b1f7; --stm-h3:#e2deff; --stm-ln:#dfe3e9; --stm-s1:#5b4fe0; --stm-s2:#008f80; --stm-s3:#c2700a; --stm-gb:rgba(16,24,40,.022); --stm-gl:rgba(16,24,40,.08); --stm-hb:transparent; --stm-hl:#e2e8f0; }
 #view-steam .card { border-color:#e2e8f0 !important; box-shadow:0 1px 3px rgba(0,0,0,.03) !important; } .stm-tb th { color:rgb(30,41,59) !important; font-weight:700; border-bottom-width:1.5px; }

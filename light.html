@@ -369,16 +369,16 @@ html.sb-mini .sb-rep .hd-new, html.sb-mini .sb-upd .hd-new { min-width:0; positi
 #scopeBox[data-mode="country"] .sc-store { display:none; }
 .mv-cards { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; align-items:start; }
 .mv-wide { grid-column:1 / -1; }
-.mv-hd { display:flex; align-items:center; gap:8px; padding:14px 18px; font-size:14px; font-weight:700; color:#37352f; border-bottom:1px solid var(--line); }
+.mv-hd { display:flex; align-items:center; gap:8px; padding:14px 20px; font-size:14px; font-weight:700; color:#37352f; border-bottom:1px solid var(--line); }
 .mv-rk { width:28px; text-align:center; font-size:13.5px; font-weight:700; color:#55534e; flex:none; }
-.mv-c { display:flex; align-items:center; gap:12px; min-width:0; padding:8px 16px; border-top:1px solid rgba(226,232,240,.45); cursor:pointer; transition:background .12s; }
+.mv-c { display:flex; align-items:center; gap:12px; min-width:0; padding:8px 20px; border-top:1px solid rgba(226,232,240,.45); cursor:pointer; transition:background .12s; }
 .mv-c:first-child { border-top:0; }
 .mv-c:hover { background:#eef2f6; }
 .mv-ic { width:40px; height:40px; border-radius:10px; object-fit:cover; background:#f1f5f9; flex:none; }
 .mv-nm { font-size:13.5px; font-weight:600; color:#37352f; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .mv-pub { font-size:11.5px; color:#787774; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:1px; }
 @media (max-width:1023px){ .mv-cards { grid-template-columns:1fr; } }
-@media (max-width:639px){ .mv-ic { width:34px; height:34px; } .mv-c { gap:10px; padding:8px 12px; } }
+@media (max-width:639px){ .mv-ic { width:34px; height:34px; } .mv-c { gap:10px; padding:8px 16px; } .mv-hd { padding:14px 16px; } }
 .gd-busy { position:absolute; inset:0; z-index:15; background:rgba(255,255,255,.94); display:flex; justify-content:center; align-items:flex-start; padding-top:140px; font-size:13px; color:#55534e; }
 .gd-ctab { width:100%; border-collapse:separate; border-spacing:0; border-radius:12px; overflow:hidden; background:#f8fafc; font-size:13px; }
 .gd-ctab th { text-align:left; font-size:11.5px; font-weight:600; color:#787774; background:#f8fafc; padding:8px 14px; }
@@ -780,7 +780,7 @@ select option { background-color: #ffffff; color: #37352f; }
 /* 마케팅 동향 · 신작 성과 (11/18). 광고 차단기가 숨기지 않도록 클래스는 mtr- 접두사 */
 #mtrBody, #relPerf { --mtr-in:#f8fafc; --mtr-tx:#37352f; --mtr-tx2:#55534e; --mtr-mu:#787774; --mtr-pu:#6257e8; --mtr-pu2:#5b4fe0; --mtr-put:rgba(98,87,232,.16); --mtr-sa:#d97706; --mtr-po:#0d9488; --mtr-pk:#db2777; --mtr-h:244,114,182; --mtr-dn:#2563eb; }
 #mtrBody { container:mtr / inline-size; }
-.mtr-card { padding:18px; margin-bottom:12px; } .mtr-hd { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; } .mtr-hd h3 { font-size:14px; font-weight:700; margin:0; color:var(--mtr-tx); } .mtr-hd span { font-size:12px; color:var(--mtr-mu); }
+.mtr-card { padding:20px; margin-bottom:16px; } .mtr-hd { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; } .mtr-hd h3 { font-size:14px; font-weight:700; margin:0; color:var(--mtr-tx); } .mtr-hd span { font-size:12px; color:var(--mtr-mu); }
 .mtr-q { font-size:13px; font-weight:700; color:var(--mtr-pu2); margin:0 0 5px; } .mtr-cl { font-size:17px; font-weight:800; line-height:1.4; margin:0 0 10px; color:var(--mtr-tx); }
 .mtr-ev { margin:0; padding:0; list-style:none; } .mtr-ev li { position:relative; padding-left:12px; margin-bottom:4px; font-size:13px; color:var(--mtr-tx2); } .mtr-ev li::before { content:""; position:absolute; left:1px; top:9px; width:4px; height:4px; border-radius:50%; background:var(--mtr-mu); } .mtr-ev b { color:var(--mtr-tx); }
 .mtr-rd { margin:11px 0 0; padding:10px 13px; border-radius:8px; background:var(--mtr-put); font-size:13px; font-weight:600; color:var(--mtr-tx); }
@@ -792,25 +792,25 @@ select option { background-color: #ffffff; color: #37352f; }
 .mtr-more { display:block; width:100%; margin-top:10px; padding:7px; border:1px solid var(--line); border-radius:8px; font-size:12.5px; font-weight:600; color:var(--mtr-tx2); }
 .mtr-hm { overflow-x:auto; overflow-y:hidden; padding-bottom:5px; } .mtr-hg { display:grid; grid-template-columns:140px repeat(28,minmax(16px,1fr)); gap:3px; min-width:680px; align-items:center; } .mtr-hn { font-size:12px; color:var(--mtr-tx); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-right:8px; } .mtr-hd2 { font-size:10.5px; color:var(--mtr-mu); text-align:center; white-space:nowrap; } .mtr-c { position:relative; height:22px; border-radius:4px; background:var(--mtr-in); } .mtr-c.u::after { content:""; position:absolute; left:50%; bottom:-2px; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:var(--mtr-pu2); box-shadow:0 0 0 1.5px #ffffff; }
 .mtr-lg { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin-top:11px; font-size:11.5px; color:var(--mtr-mu); } .mtr-lg span { display:inline-flex; align-items:center; gap:4px; } .mtr-lg i { display:inline-block; width:13px; height:13px; border-radius:3px; }
-.mtr-two { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:12px; } .mtr-st { display:flex; height:12px; border-radius:99px; overflow:hidden; margin-bottom:12px; } .mtr-st i { display:block; } .mtr-fr { display:flex; justify-content:space-between; padding:5px 0; font-size:13px; color:var(--mtr-tx); border-bottom:1px solid var(--line); } .mtr-fr:last-child { border:0; } .mtr-fr span { display:inline-flex; align-items:center; gap:7px; } .mtr-fr i { width:9px; height:9px; border-radius:2px; }
+.mtr-two { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:16px; } .mtr-st { display:flex; height:12px; border-radius:99px; overflow:hidden; margin-bottom:12px; } .mtr-st i { display:block; } .mtr-fr { display:flex; justify-content:space-between; padding:5px 0; font-size:13px; color:var(--mtr-tx); border-bottom:1px solid var(--line); } .mtr-fr:last-child { border:0; } .mtr-fr span { display:inline-flex; align-items:center; gap:7px; } .mtr-fr i { width:9px; height:9px; border-radius:2px; }
 .mtr-kw { display:grid; grid-template-columns:96px minmax(0,1fr) 58px; gap:4px 10px; align-items:center; padding:6px 0; font-size:13px; color:var(--mtr-tx); } .mtr-kw .t { height:7px; border-radius:99px; background:var(--mtr-in); overflow:hidden; } .mtr-kw .t i { display:block; height:100%; background:var(--mtr-pu); } .mtr-kw b { text-align:right; font-weight:700; } .mtr-kw small { grid-column:2 / 4; color:var(--mtr-mu); font-size:11.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .mtr-gal { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; } .mtr-cr { background:var(--mtr-in); border:1px solid var(--line); border-radius:10px; overflow:hidden; min-width:0; cursor:pointer; text-align:left; } .mtr-cr:hover { border-color:var(--mtr-pu); } .mtr-cr .im { position:relative; display:block; aspect-ratio:16/10; background:var(--line); } .mtr-cr img { width:100%; height:100%; object-fit:cover; display:block; } .mtr-cr .dy { position:absolute; right:7px; top:7px; padding:2px 7px; border-radius:6px; background:rgba(0,0,0,.72); color:rgb(255,255,255); font-size:11.5px; font-weight:700; } .mtr-cr .bd { display:block; padding:9px 11px; } .mtr-cr b { display:block; font-size:13px; color:var(--mtr-tx); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .mtr-cr small { display:block; color:var(--mtr-mu); font-size:11.5px; } .mtr-cr em { display:-webkit-box; margin-top:5px; font-style:normal; font-size:12px; color:var(--mtr-tx2); -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:36px; }
 .mtr-nt { font-size:11.5px; color:var(--mtr-mu); margin:2px 2px 0; }
 .mtr-pf { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px; } .mtr-pc { background:var(--mtr-in); border:1px solid var(--line); border-radius:10px; padding:11px 12px; cursor:pointer; min-width:0; } .mtr-pc:hover { border-color:var(--mtr-pu); } .mtr-pc .h { display:flex; align-items:center; gap:8px; min-width:0; } .mtr-pc .h b { flex:1; min-width:0; font-size:13px; color:var(--mtr-tx); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .mtr-pc .ln { display:flex; justify-content:space-between; gap:8px; margin-top:8px; font-size:12px; color:var(--mtr-mu); } .mtr-pc .ln b { color:var(--mtr-tx); font-weight:700; } .mtr-pc svg { display:block; width:100%; height:30px; margin-top:7px; }
 .mtr-pc .st3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:9px; font-size:11px; color:var(--mtr-mu); white-space:nowrap; } .mtr-pc .st3 b { display:block; margin-top:1px; font-size:13px; font-weight:700; color:var(--mtr-tx); }
 .mtr-cnt { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
-@container mtr (max-width:820px){ .mtr-two { grid-template-columns:minmax(0,1fr); gap:0; } .mtr-gal { grid-template-columns:repeat(2,minmax(0,1fr)); } .mtr-cl { font-size:15.5px; } .mtr-card { padding:14px; } }
+@container mtr (max-width:820px){ .mtr-two { grid-template-columns:minmax(0,1fr); gap:0; } .mtr-gal { grid-template-columns:repeat(2,minmax(0,1fr)); } .mtr-cl { font-size:15.5px; } .mtr-card { padding:16px; } }
 /* 상위권 분석 (11/18): 매출 TOP10 목록 + 게임별 순위 · 업데이트 · 마케팅 분석. 색은 build_light.py 가 라이트 값으로 바꿔 줌 */
 #taBody { container:ta / inline-size; --ta-in:#f8fafc; --ta-tx:#37352f; --ta-tx2:#55534e; --ta-mu:#787774; --ta-pu:#6257e8; --ta-pu2:#5b4fe0; --ta-put:rgba(98,87,232,.16); --ta-sa:#d97706; --ta-po:#0d9488; --ta-ua:#db2777; --ta-uat:rgba(244,114,182,.13); --ta-grid:rgba(120,119,116,.14); }
 .ta-scope { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:#55534e; }
-.ta-sumb { display:flex; align-items:center; gap:10px; padding:10px 14px; margin-bottom:12px; font-size:13px; }
+.ta-sumb { display:flex; align-items:center; gap:10px; padding:10px 16px; margin-bottom:16px; font-size:13px; }
 .ta-sumb .q { color:var(--ta-pu2); font-weight:700; white-space:nowrap; } .ta-sumb .tx { flex:1; min-width:0; color:var(--ta-tx2); } .ta-sumb .tx b { color:var(--ta-tx); }
 .ta-sumb button { color:var(--ta-pu2); font-size:12px; font-weight:700; white-space:nowrap; }
-.ta-sum { padding:16px 18px; margin-bottom:12px; }
+.ta-sum { padding:20px; margin-bottom:16px; }
 .ta-q { font-size:13px; font-weight:700; color:var(--ta-pu2); margin:0 0 5px; } .ta-cl { font-size:17px; font-weight:800; line-height:1.4; margin:0 0 10px; color:var(--ta-tx); }
 .ta-ev { margin:0; padding:0; list-style:none; } .ta-ev li { position:relative; padding-left:12px; margin-bottom:4px; font-size:13px; color:var(--ta-tx2); } .ta-ev li::before { content:""; position:absolute; left:1px; top:9px; width:4px; height:4px; border-radius:50%; background:var(--ta-mu); } .ta-ev b { color:var(--ta-tx); }
 .ta-rd { margin:11px 0 0; padding:10px 13px; border-radius:8px; background:var(--ta-put); font-size:13px; font-weight:600; color:var(--ta-tx); }
-.ta-shell { display:grid; grid-template-columns:264px minmax(0,1fr); gap:12px; align-items:start; }
+.ta-shell { display:grid; grid-template-columns:264px minmax(0,1fr); gap:16px; align-items:start; }
 .ta-rail { position:sticky; top:64px; padding:8px; } .ta-rh { display:flex; justify-content:space-between; padding:6px 8px 8px; font-size:12px; color:var(--ta-mu); } .ta-rh b { color:var(--ta-tx); font-size:13px; }
 .ta-ri { display:flex; align-items:center; gap:9px; width:100%; text-align:left; padding:7px 8px; border-radius:8px; border:1px solid transparent; cursor:pointer; }
 .ta-ri:hover { background:var(--ta-in); } .ta-ri.on { background:var(--ta-put); border-color:var(--ta-pu); } .ta-ri:focus-visible { outline:2px solid var(--ta-pu); outline-offset:1px; }
@@ -819,7 +819,7 @@ select option { background-color: #ffffff; color: #37352f; }
 .ta-dot { width:8px; height:8px; border-radius:50%; background:var(--c); flex-shrink:0; }
 .ta-case-up { --c:var(--ta-pu2); } .ta-case-ma { --c:var(--ta-ua); } .ta-case-mx { --c:var(--ta-sa); } .ta-case-no { --c:var(--ta-mu); }
 .ta-tabs { display:flex; gap:4px; margin-bottom:10px; } .ta-tabs button { padding:7px 14px; border-radius:8px; font-size:13px; font-weight:700; color:var(--ta-mu); border:1px solid transparent; } .ta-tabs button.on { color:var(--ta-pu2); background:var(--ta-put); border-color:var(--ta-pu); }
-.ta-pane { padding:18px; } .ta-hd { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; } .ta-hd h4 { font-size:14px; font-weight:700; margin:0; color:var(--ta-tx); } .ta-hd span { font-size:12px; color:var(--ta-mu); }
+.ta-pane { padding:20px; } .ta-hd { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; } .ta-hd h4 { font-size:14px; font-weight:700; margin:0; color:var(--ta-tx); } .ta-hd span { font-size:12px; color:var(--ta-mu); }
 .ta-chip { display:inline-block; padding:2px 8px; border-radius:999px; border:1px solid var(--c, var(--ta-mu)); color:var(--c, var(--ta-mu)); font-size:11.5px; font-weight:700; white-space:nowrap; }
 .ta-dh { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; } .ta-dh .ta-ic { width:44px; height:44px; border-radius:11px; } .ta-dh h3 { font-size:18px; font-weight:800; margin:0; color:var(--ta-tx); } .ta-dh small { font-size:12px; color:var(--ta-mu); } .ta-dh .r { margin-left:auto; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .ta-open { font-size:12px; font-weight:700; color:var(--ta-pu2); }
@@ -828,13 +828,13 @@ select option { background-color: #ffffff; color: #37352f; }
 .ta-tip { position:absolute; top:30px; pointer-events:none; background:#ffffff; border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:12px; color:var(--ta-tx2); box-shadow:0 4px 14px rgba(15,23,42,0.05); max-width:250px; display:none; z-index:3; } .ta-tip b { display:block; margin-bottom:2px; color:var(--ta-tx); }
 .ta-three { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:14px; }
 /* 11/20: 결론 | 해석 박스(오른쪽 · 큰 글씨 + 부연 한 줄) */
-.ta-hx { display:grid; grid-template-columns:minmax(340px,1fr) minmax(0,720px); gap:18px; align-items:stretch; }   /* 11/20: 해석 박스 400 → 720px (1.8배), 좁으면 해석 박스가 줄어듦 */
+.ta-hx { display:grid; grid-template-columns:minmax(340px,1fr) minmax(0,720px); gap:18px; align-items:start; }   /* 11/20: 해석 박스 400 → 720px (1.8배), 좁으면 해석 박스가 줄어듦 */
 .ta-rdx { margin:0; display:flex; flex-direction:column; justify-content:center; padding:16px 20px; border-radius:10px; }
 .ta-rdx b { font-size:16px; font-weight:700; line-height:1.55; color:var(--ta-tx); } .ta-rdx small { font-size:12.5px; font-weight:500; line-height:1.55; color:var(--ta-tx2); margin-top:8px; }
 @media (max-width:1023px){ .ta-hx { grid-template-columns:minmax(0,1fr); } .ta-rdx { margin-top:2px; } }
 /* 11/20: 차트 | 분석 카드 3개 세로 — 차트 아래선은 카드 아래선에 맞춤 (taFitChart) · 좁은 화면은 위아래 */
 .ta-mid { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:16px; align-items:start; margin-top:4px; }
-.ta-mid .ta-three { grid-template-columns:minmax(0,1fr); gap:8px; margin-top:14px; } .ta-mid .ta-an { padding:12px 14px; } .ta-mid .ta-an h5 { margin-bottom:6px; }
+.ta-mid .ta-three { grid-template-columns:minmax(0,1fr); gap:8px; margin-top:14px; } .ta-mid .ta-an { padding:14px 16px; } .ta-mid .ta-an h5 { margin-bottom:6px; }
 .ta-kg { display:grid; grid-template-columns:minmax(0,1fr); }
 @media (max-width:1279px){ .ta-mid { grid-template-columns:minmax(0,1fr); } .ta-mid .ta-three { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (max-width:767px){ .ta-mid .ta-three { grid-template-columns:minmax(0,1fr); } }
@@ -852,7 +852,7 @@ select option { background-color: #ffffff; color: #37352f; }
   .ta-shell { display:block; } .ta-rail { position:sticky; top:52px; z-index:6; display:flex; gap:4px; overflow-x:auto; margin-bottom:10px; } .ta-rh { display:none; } .ta-ri { flex:0 0 150px; }
 }
 @container ta (max-width:640px){
-  .ta-three, .ta-pt { grid-template-columns:minmax(0,1fr); } .ta-pane { padding:14px; } .ta-cl { font-size:15.5px; } .ta-sumb { flex-wrap:wrap; } .ta-sumb .tx { flex-basis:100%; order:3; } .ta-sumb button { margin-left:auto; } .ta-tabs button { flex:1; padding:7px 6px; } .ta-dh .r { margin-left:0; }
+  .ta-three, .ta-pt { grid-template-columns:minmax(0,1fr); } .ta-pane { padding:16px; } .ta-cl { font-size:15.5px; } .ta-sumb { flex-wrap:wrap; } .ta-sumb .tx { flex-basis:100%; order:3; } .ta-sumb button { margin-left:auto; } .ta-tabs button { flex:1; padding:7px 6px; } .ta-dh .r { margin-left:0; }
 }
 /* 포지션 맵 유형 카드 (11/18): 신작 · 매출형 · 균형형 · 인기형 = 이 화면의 주 필터이자 지도 색 범례 */
 .pos-types { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-bottom:12px; }
@@ -901,11 +901,11 @@ html.panel-lock { overflow: hidden; }
 /* 게임 뉴스 (11/20): 루리웹 플랫폼별 뉴스 섹션 → gchart data/news */
 #view-news { max-width:1440px; margin:0 auto; }
 /* 11/20 좌우 반반: 모바일·PC | 콘솔 — 칸마다 화면 높이에 맞춰 따로 스크롤 (양이 달라도 빈 곳 없음) */
-.nw-cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; }
+.nw-cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
 .nw-col { display:flex; flex-direction:column; min-width:0; overflow:hidden; }
-.nw-col > h3 { display:flex; align-items:baseline; gap:8px; padding:13px 18px; font-size:14.5px; font-weight:700; border-bottom:1px solid var(--line); } .nw-col > h3 b { font-size:12px; color:#787774; font-weight:500; }
+.nw-col > h3 { display:flex; align-items:baseline; gap:8px; padding:13px 20px; font-size:14.5px; font-weight:700; border-bottom:1px solid var(--line); } .nw-col > h3 b { font-size:12px; color:#787774; font-weight:500; }
 .nw-col .bd { height:var(--nw-h, 720px); overflow-y:auto; }
-@media (max-width:1023px){ .nw-cols { grid-template-columns:minmax(0,1fr); gap:10px; } .nw-col .bd { height:auto; max-height:none; overflow:visible; } .nw-cols .nw-day { top:52px; } }
+@media (max-width:1023px){ .nw-cols { grid-template-columns:minmax(0,1fr); } .nw-col .bd { height:auto; max-height:none; overflow:visible; } .nw-cols .nw-day { top:52px; } }
 @media (max-width:767px){ .nw-cols .nw-col .nw-it { grid-template-columns:76px minmax(0,1fr); gap:12px; height:100px; } .nw-cols .nw-col .nw-it .th { width:76px; height:52px; } .nw-cols .nw-col .nw-it .t { font-size:13.5px; } }
 .nw-cols .nw-day:first-child { border-radius:0; border-top:0; }
 .nw-cols .nw-day { position:sticky; top:0; z-index:2; background:#eef2f6; border-top:1px solid #e2e8f0; border-bottom:1px solid var(--line); }   /* 날짜 헤더: 한 단계 어둡게 + 스크롤 중 상단 고정 */
@@ -927,11 +927,11 @@ html.panel-lock { overflow: hidden; }
 .nw-cols .nw-it .d { margin-top:4px; } .nw-cols .nw-it .src { margin-top:5px; }
 
 /* 날짜 묶음: 누르면 접기·펼치기 */
-.nw-day { display:flex; align-items:center; gap:8px; width:100%; padding:12px 18px; font-size:13.5px; font-weight:700; color:#45433d; background:#f8fafc; border-top:1px solid var(--line); text-align:left; cursor:pointer; }
+.nw-day { display:flex; align-items:center; gap:8px; width:100%; padding:12px 20px; font-size:13.5px; font-weight:700; color:#45433d; background:#f8fafc; border-top:1px solid var(--line); text-align:left; cursor:pointer; }
 .nw-day:first-child { border-top:0; border-radius:12px 12px 0 0; } .nw-day b { font-size:11.5px; color:#787774; font-weight:500; }
 .nw-day .cv { margin-left:auto; font-size:11px; color:#787774; transition:transform .15s; } .nw-day.off .cv { transform:rotate(-90deg); }
 /* 기사 한 줄: 썸네일 · 제목/요약/플랫폼 — 높이 통일 (11/20: 시각 · 타임라인 선 · 출처 글자 뺌) */
-.nw-it { position:relative; display:grid; grid-template-columns:112px minmax(0,1fr); gap:16px; align-items:center; height:92px; padding:0 18px; }
+.nw-it { position:relative; display:grid; grid-template-columns:112px minmax(0,1fr); gap:16px; align-items:center; height:92px; padding:0 20px; }
 .nw-it + .nw-it::before { content:''; position:absolute; top:0; left:18px; right:18px; height:1px; background:var(--line); }
 .nw-it:hover { background:rgba(241,245,249,.45); }
 .nw-it .th { width:112px; height:68px; border-radius:7px; background:#f1f5f9; overflow:hidden; } .nw-it .th img { width:100%; height:100%; object-fit:cover; display:block; }   /* 루리웹 이미지는 Referer 없이 받아야 열림 */
@@ -951,10 +951,10 @@ html.panel-lock { overflow: hidden; }
 .rawdb-ui { display:none !important; }
 .pr-sum { display:flex; flex-wrap:wrap; gap:8px; } .pr-sum button { font-size:12.5px; color:#787774; padding:6px 13px; border:1px solid var(--line); border-radius:999px; background:#f8fafc; cursor:pointer; transition:all .15s; } .pr-sum button:hover { color:#45433d; border-color:rgba(120,119,116,.45); } .pr-sum b { color:#45433d; font-weight:700; margin-left:5px; }
 .pr-sum button.on { color:#45433d; border-color:#6366f1; background:rgba(99,102,241,.16); } .pr-sum button.on b { color:#5b4fe0; }
-.pr-mon { overflow:hidden; } .pr-mon > h3 { display:flex; align-items:baseline; gap:8px; padding:13px 18px; font-size:15px; font-weight:700; color:#45433d; border-bottom:1px solid var(--line); } .pr-mon > h3 b { font-size:12px; color:#787774; font-weight:500; }
-.pr-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; padding:16px; }
+.pr-mon { overflow:hidden; } .pr-mon > h3 { display:flex; align-items:baseline; gap:8px; padding:13px 20px; font-size:15px; font-weight:700; color:#45433d; border-bottom:1px solid var(--line); } .pr-mon > h3 b { font-size:12px; color:#787774; font-weight:500; }
+.pr-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; padding:16px 20px 20px; }
 @media (max-width:1400px){ .pr-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media (max-width:760px){ .pr-grid { grid-template-columns:minmax(0,1fr); padding:12px; } }
+@media (max-width:760px){ .pr-grid { grid-template-columns:minmax(0,1fr); gap:12px; padding:16px; } .pr-mon > h3 { padding:13px 16px; } }
 .pr-c { display:flex; flex-direction:column; gap:10px; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:#f8fafc; min-width:0; }
 .pr-c.today { box-shadow:inset 0 0 0 1.5px rgba(98,87,232,.7); }
 .pr-top { display:flex; align-items:center; gap:8px; font-size:12.5px; color:#55534e; } .pr-top .wd { color:#787774; } .pr-top .wd.sat { color:#2563eb; } .pr-top .wd.sun { color:#dc2626; } .pr-top .pr-dd { margin-left:auto; }
@@ -1173,12 +1173,12 @@ html.panel-lock { overflow: hidden; }
 .flt:focus-within, .srch-in:focus, .mk-sel:focus { border-color:var(--filter-focus-border); box-shadow:0 0 0 3px var(--filter-focus-ring); }
 .flt-rs { display:none; align-items:center; gap:4px; height:34px; padding:0 6px; font-size:12px; font-weight:600; color:#787774; white-space:nowrap; } .flt-rs:hover { color:#37352f; } .flt-rs i { font-size:10px; }
 .flt-set:has(select.flt-v option:checked:not([value=""])) .flt-rs, .flt-set:has(.cal-chip.on) .flt-rs { display:inline-flex; }
-.flt-q { width:230px; margin-left:auto; } .flt-q.flt-w { width:270px; } .flt-q.flt-fx { flex:1 1 140px; width:auto; max-width:230px; } .srch-in { height:34px; border-radius:6px; background:var(--filter-bg); border-color:var(--filter-border); color:var(--filter-text); } .srch-in::placeholder { color:var(--filter-placeholder); } .srch-in:hover:not(:focus) { border-color:var(--filter-border-hover); } .srch-ic { color:var(--filter-label); }
+.flt-q { flex:1 1 200px; max-width:280px; margin-left:auto; } .srch-in { height:34px; border-radius:6px; background:var(--filter-bg); border-color:var(--filter-border); color:var(--filter-text); } .srch-in::placeholder { color:var(--filter-placeholder); } .srch-in:hover:not(:focus) { border-color:var(--filter-border-hover); } .srch-ic { color:var(--filter-label); }
 .mk-sel { height:34px; border-radius:6px; background:var(--filter-bg); border-color:var(--filter-border); color:var(--filter-text); } .cal-toggle, .cal-today-btn { height:34px; border-radius:6px; } .cal-navbtn { width:34px; height:34px; border-radius:6px; } .filter-row .more-btn { height:34px; border-radius:6px; }
 .cal-toggle:not(:has(input:checked)) { background:var(--filter-bg); border-color:var(--filter-border); color:var(--filter-label); } .cal-toggle { font-size:12px; } #view-calendar .cal-chip, #evChips .cal-chip, #rankFilters .cal-chip { height:34px; border-radius:6px; }
-@media (max-width:767px){ .flt, .flt-rs, .srch-in, .mk-sel, .cal-today-btn, .cal-toggle, #view-calendar .cal-chip, #evChips .cal-chip, #rankFilters .cal-chip { height:36px; } .cal-navbtn { width:36px; height:36px; } .flt-q, .flt-q.flt-w, .flt-q.flt-fx { width:100%; max-width:none; flex-basis:100%; } }
+@media (max-width:767px){ .flt, .flt-rs, .srch-in, .mk-sel, .cal-today-btn, .cal-toggle, #view-calendar .cal-chip, #evChips .cal-chip, #rankFilters .cal-chip { height:36px; } .cal-navbtn { width:36px; height:36px; } .flt-q { width:100%; max-width:none; flex-basis:100%; } }
 /* 대시보드 카드 공통: 머리(제목 + 오른쪽 버튼/설명)는 높이 28px 기준 가운데, 아래 구분선 */
-.card-p { padding:14px 20px 20px; }
+.card-p { padding:16px 20px 20px; }
 .card-hd { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:41px; padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid #eceef1; }
 /* 관심 게임 카드 변동 배지 (전일 대비) */
 /* 관심 게임 페이지: 한 줄에 한 게임 */
@@ -1266,6 +1266,13 @@ html.panel-lock { overflow: hidden; }
 .gd-sh-nav[disabled] { opacity:0; pointer-events:none; }
 .gd-desc-box { max-height:260px; overflow:auto; border:1px solid var(--line); border-radius:12px; padding:14px 16px; background:rgba(255,255,255,.6); font-size:13px; line-height:1.75; color:#55534e; white-space:pre-line; }
 .gd-desc-box.fold { max-height:122px; overflow:hidden; -webkit-mask-image:linear-gradient(#000 60%, transparent); mask-image:linear-gradient(#000 60%, transparent); }
+/* 배치 정리 (12/22): 카드 간격 16 · 안쪽 여백 작은 카드 16 / 큰 카드 20 · 검색창 280 */
+#rankTools { background:var(--bg); margin-top:-12px; margin-bottom:-12px; padding:12px 0; }
+#upcomingSection.none h2 { margin-bottom:0; }
+#view-business > #mkSectionTabs, #mkSectionTabs.hidden ~ [id^="mkSec"] { margin-top:0 !important; }
+@media (max-width:767px){ .cal-bar > .srch.flt-q { flex:1 1 100%; } }
+@media (min-width:640px){ .cal-tools { flex:1 1 350px; } .cal-tools .srch { flex:0 1 280px; margin-left:auto; } }
+@media (min-width:1024px){ #toTopBtn { right:0; bottom:24px; width:21px; height:48px; border-radius:8px 0 0 8px; border-right:0; font-size:11px; } }
 #gdDesc:not(.fold) { max-height:none; }
 .gd-sum-ch { height:200px; } @media (max-width:639px){ .gd-sum-ch { height:170px; } }
 .gd-rate { border:1px solid var(--line); border-radius:12px; padding:16px; background:rgba(255,255,255,.6); }
@@ -1528,7 +1535,6 @@ html[data-theme="light"] .theme-seg:not(.to-dark) button[data-t="light"], html[d
 #detailPanel, #releaseDetailPanel { box-shadow:0 1px 2px rgba(15,23,42,.03); }
 /* Tailwind 그림자(shadow-lg · shadow-black/30 등)도 옅게 — 일간 순위 필터바 등 */
 .shadow-lg { box-shadow:0 1px 2px rgba(15,23,42,.03) !important; }
-#rankTools { border:1px solid #e8ecf2; }
 /* 스팀 차트 (12/01): 흰 바탕용 구간 · 비교선 색 */
 #view-steam, #steamPanel { --stm-h2:#b9b1f7; --stm-h3:#e2deff; --stm-ln:#dfe3e9; --stm-s1:#5b4fe0; --stm-s2:#008f80; --stm-s3:#c2700a; --stm-gb:rgba(16,24,40,.022); --stm-gl:rgba(16,24,40,.08); --stm-hb:transparent; --stm-hl:#e2e8f0; }
 #view-steam .card { border-color:#e2e8f0 !important; box-shadow:0 1px 3px rgba(0,0,0,.03) !important; } .stm-tb th { color:rgb(30,41,59) !important; font-weight:700; border-bottom-width:1.5px; }
@@ -1924,7 +1930,7 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
     </div>
     <section class="card rounded-xl p-5" data-snap>
       <div class="mk-card-head">
-        <div><h3 class="font-semibold text-sm">시장 포지션 맵<i class="fa-regular fa-circle-question mk-info" title="매출·인기 둘 다 TOP100인 게임만 평면에 아이콘으로 놓습니다. 가로는 매출 순위(오른쪽이 1위), 세로는 인기 순위(위쪽이 1위)이고, 상위권이 잘 보이도록 로그 눈금을 씁니다. 아이콘은 기준일 순위에 놓고, 전일·7일·30일 버튼은 그 기간의 이동 궤적을 그립니다. 지도 구역과 아이콘 테두리 색은 게임 유형입니다. 아이콘을 누르면 게임 상세가 열립니다."></i><span id="mkPosDesc" class="ml-2 text-[12px] font-normal text-indigo-300/90">-</span></h3></div>
+        <div><h3 class="font-semibold text-sm">시장 포지션 맵<i class="fa-regular fa-circle-question mk-info" title="매출·인기 둘 다 TOP100인 게임만 평면에 아이콘으로 놓습니다. 가로는 매출 순위(오른쪽이 1위), 세로는 인기 순위(위쪽이 1위)이고, 상위권이 잘 보이도록 로그 눈금을 씁니다. 아이콘은 기준일 순위에 놓고, 전일·7일·30일 버튼은 그 기간의 이동 궤적을 그립니다. 지도 구역과 아이콘 테두리 색은 게임 유형입니다. 아이콘을 누르면 게임 상세가 열립니다."></i><span id="mkPosDesc" class="ml-2 text-[12px] font-normal text-indigo-300/90"></span></h3></div>
         <button type="button" class="snap-btn" data-nosnap onclick="snapEl(this, '포지션맵')" title="이미지로 저장" aria-label="이미지로 저장"><i class="fa-solid fa-camera"></i></button>
       </div>
       <div class="pos-types" id="mkPosView" aria-label="게임 유형">
@@ -1974,13 +1980,13 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
     <div class="filter-row">
       <div class="filter-l">
       <span class="text-[12px] muted"><i class="fa-solid fa-circle-info mr-1.5"></i>한국 신작 기준 (국가·스토어와 무관)</span>
-      <label class="cal-toggle"><input type="checkbox" id="mkRelMobileOnly" onchange="mkRender()"><span class="knob"></span>모바일(멀티 플랫폼)만 보기</label>
+      <label class="cal-toggle" title="모바일이 포함된 멀티 플랫폼 게임까지"><input type="checkbox" id="mkRelMobileOnly" onchange="mkRender()"><span class="knob"></span>모바일만 보기</label>
       </div>
       <div class="mk-asof-slot"></div>
     </div>
-    <section id="mkRelKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></section>
+    <section id="mkRelKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></section>
     <!-- 이번 주 신작: 앞으로 7일 모바일 신작 (넓은 화면 4칸 × 2줄) -->
-    <section id="upcomingSection" class="card rounded-xl px-4 py-3">
+    <section id="upcomingSection" class="card rounded-xl px-5 py-4">
       <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2 mb-2.5"><i class="fa-regular fa-calendar-plus t-new"></i>이번 주 모바일 신작 <span id="upcomingSub" class="text-xs muted font-normal"></span></h2>
       <div id="upcomingList"><div class="text-xs muted py-2">불러오는 중...</div></div>
     </section>
@@ -2006,7 +2012,7 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
 <!-- 행사 달력 (11/09): 직접 관리하는 공개 구글 캘린더를 gchart 가 6시간마다 data/events.json 으로 받아 두고 여기서 직접 그림.
      왼쪽 월 달력(여러 날 행사 = 막대 3줄까지 · 당일 일정 = 점 줄) + 오른쪽 고른 날짜 일정. 나라·스토어와 무관 -->
 <!-- 스팀 차트 (12/01) -->
-<div id="view-steam" class="hidden space-y-3">
+<div id="view-steam" class="hidden space-y-4">
   <nav class="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-slate-800" id="stmTabs"></nav>
   <div class="filter-row" id="stmFlt">
     <div class="filter-l flt-set">
@@ -2021,10 +2027,10 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
   </div>
   <section class="card rounded-xl overflow-hidden" id="stmTbl"><div class="stm-tb thin-scroll"><table><thead id="stmHd"></thead><tbody id="stmBd"></tbody></table></div><div id="stmEm" class="muted text-xs py-10 text-center">스팀 차트를 불러오는 중...</div></section>
   <button type="button" id="stmMore" class="more-btn hidden"></button>
-  <div id="stmAn" class="hidden space-y-3"></div>
+  <div id="stmAn" class="hidden space-y-4"></div>
 </div>
 
-<div id="view-events" class="hidden space-y-3">
+<div id="view-events" class="hidden space-y-4">
   <div class="cal-bar">
     <div class="flex items-center gap-2">
       <button onclick="evMove(-1)" class="cal-navbtn" aria-label="이전 달"><i class="fa-solid fa-chevron-left"></i></button>
@@ -2040,7 +2046,7 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
 
 <!-- 사전예약 달력 (12/03): gchart data/prereg.json (쌀먹닷컴 · 인벤 Pick 사전예약을 한 줄로 합침, 신작 09:30 실행이 부름).
      월 달력 칸 대신 날짜별 일정표: 게임명 · 날짜를 자르지 않고 줄바꿈으로 다 보여 줌 · 아이콘은 인벤 → 쌀먹 이미지 (gchart 가 96px 로 저장) · 구분: 신작 사전예약 / 신서버 (12/03 보상 뺌 · 12/04 업데이트 뺌) -->
-<div id="view-prereg" class="hidden space-y-3">
+<div id="view-prereg" class="hidden space-y-4">
   <div class="cal-bar">
     <div class="flex items-center gap-2 flex-wrap flt-set">
       <label class="flt"><span>상태:</span><select id="prSt" class="flt-v" onchange="prRender()" aria-label="상태"><option value="">진행 중</option><option value="past">출시된 게임</option><option value="all">전체</option></select><i class="fa-solid fa-chevron-down"></i></label>
@@ -2048,35 +2054,35 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
       <button type="button" class="flt-rs" onclick="['prSt','prPf'].forEach(i => document.getElementById(i).value = ''); PR.f = ''; prRender()">초기화 <i class="fa-solid fa-rotate-left"></i></button>
       <span id="prUpd" class="text-[11px]" style="color:#7d7c78"></span>
     </div>
-    <label class="srch flt-q" style="width:320px;max-width:100%"><i class="fa-solid fa-magnifying-glass srch-ic"></i><input id="prQ" class="srch-in" placeholder="게임 · 배급사 검색" oninput="prRender()" aria-label="사전예약 검색"></label>
+    <label class="srch flt-q"><i class="fa-solid fa-magnifying-glass srch-ic"></i><input id="prQ" class="srch-in" placeholder="게임 · 배급사 검색" oninput="prRender()" aria-label="사전예약 검색"></label>
   </div>
   <div id="prSum" class="pr-sum" role="group" aria-label="구분"></div>
-  <div id="prList" class="space-y-3"></div>
+  <div id="prList" class="space-y-4"></div>
 </div>
 
-<div id="view-news" class="hidden space-y-3">
+<div id="view-news" class="hidden space-y-4">
   <nav class="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-slate-800" id="nwSecs" onclick="nwSec(event)"><button type="button" class="mk-sec on" data-s="game">게임 뉴스</button><button type="button" class="mk-sec" data-s="biz">업계 뉴스</button></nav>
-  <div id="nwGameBox" class="space-y-3">
+  <div id="nwGameBox" class="space-y-4">
   <div class="cal-bar">
     <div class="flex items-center gap-2 flex-wrap flt-set">
       <label class="flt"><span>검색 대상:</span><select id="nwQF" class="flt-v" onchange="nwRender()" aria-label="검색 대상"><option value="">전체</option><option value="g">게임명</option><option value="c">회사</option></select><i class="fa-solid fa-chevron-down"></i></label>
       <button type="button" class="flt-rs" onclick="document.getElementById('nwQF').value=''; nwRender()">초기화 <i class="fa-solid fa-rotate-left"></i></button>
       <span id="nwUpd" class="text-[11px]" style="color:#7d7c78"></span>
     </div>
-    <label class="srch flt-q" style="width:380px;max-width:100%"><i class="fa-solid fa-magnifying-glass srch-ic"></i><input id="nwQ" class="srch-in" placeholder="뉴스 검색" oninput="nwRender()"></label>
+    <label class="srch flt-q"><i class="fa-solid fa-magnifying-glass srch-ic"></i><input id="nwQ" class="srch-in" placeholder="뉴스 검색" oninput="nwRender()"></label>
   </div>
   <div class="nw-cols" id="nwList"></div>
   </div>
-  <div id="nwBizBox" class="hidden space-y-3">
+  <div id="nwBizBox" class="hidden space-y-4">
     <div class="cal-bar">
       <div class="flex items-center gap-2 flex-wrap flt-set"><span id="nwBizUpd" class="text-[11px]" style="color:#7d7c78"></span></div>
-      <label class="srch flt-q" style="width:380px;max-width:100%"><i class="fa-solid fa-magnifying-glass srch-ic"></i><input id="nwBizQ" class="srch-in" placeholder="업계 뉴스 검색" oninput="nwBizRender()"></label>
+      <label class="srch flt-q"><i class="fa-solid fa-magnifying-glass srch-ic"></i><input id="nwBizQ" class="srch-in" placeholder="업계 뉴스 검색" oninput="nwBizRender()"></label>
     </div>
     <div class="nw-biz-wrap"><section class="card rounded-xl nw-biz" id="nwBiz"></section><aside class="card rounded-xl nwc" id="nwCal" onclick="nwCalClick(event)"></aside></div>
   </div>
 </div>
 
-<div id="view-calendar" class="hidden space-y-3">
+<div id="view-calendar" class="hidden space-y-4">
   <!-- 툴바 한 줄: 월 이동 · 오늘 · 유형 칩(개수 표시 + 누르면 필터) · 모바일만 | 검색 · 칸당 표시 · 달력/목록 -->
   <div class="cal-bar">
     <div class="flex items-center gap-2">
@@ -2085,9 +2091,9 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
       <button onclick="changeCalMonth(1)" class="cal-navbtn" aria-label="다음 달"><i class="fa-solid fa-chevron-right"></i></button>
       <button onclick="resetCalMonth()" class="cal-today-btn">오늘</button>
       <div id="calSummary" class="flex flex-wrap items-center gap-1.5 ml-1"></div>
-      <label class="cal-toggle"><input type="checkbox" id="calMobileOnly" onchange="renderCalendar()"><span class="knob"></span>모바일(멀티 플랫폼)만 보기</label>
+      <label class="cal-toggle" title="모바일이 포함된 멀티 플랫폼 게임까지"><input type="checkbox" id="calMobileOnly" onchange="renderCalendar()"><span class="knob"></span>모바일만 보기</label>
     </div>
-    <div class="flex items-center gap-2 ml-auto">
+    <div class="cal-tools flex items-center gap-2">
       <div class="mk-seg" id="calCapRow" title="칸당 표시">
         <span id="calCapSel" class="contents">
           <button type="button" data-c="4" onclick="setCalCap(4)" class="on">4개</button>
@@ -2098,7 +2104,7 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
         <button type="button" data-v="grid" onclick="setCalView('grid')" title="달력" aria-label="달력 보기"><i class="fa-regular fa-calendar"></i></button>
         <button type="button" data-v="list" onclick="setCalView('list')" title="목록" aria-label="목록 보기"><i class="fa-solid fa-list"></i></button>
       </div>
-      <div class="srch w-48"><i class="fa-solid fa-magnifying-glass srch-ic" aria-hidden="true"></i><input id="calSearch" class="srch-in" placeholder="게임 검색" autocomplete="off" oninput="calSearchInput(this.value)"><button type="button" class="srch-x" onclick="document.getElementById('calSearch').value=''; calSearchInput('')" aria-label="검색 지우기"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="srch"><i class="fa-solid fa-magnifying-glass srch-ic" aria-hidden="true"></i><input id="calSearch" class="srch-in" placeholder="게임 검색" autocomplete="off" oninput="calSearchInput(this.value)"><button type="button" class="srch-x" onclick="document.getElementById('calSearch').value=''; calSearchInput('')" aria-label="검색 지우기"><i class="fa-solid fa-xmark"></i></button></div>
     </div>
   </div>
 
@@ -2187,7 +2193,7 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
 </div>
 
 <div id="view-ranking" class="hidden space-y-4">
-  <section id="rankTools" class="card rounded-xl px-4 py-3 sticky z-20 shadow-lg shadow-black/30">
+  <section id="rankTools" class="sticky z-20">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
       <div class="scope-slot w-full" data-for="ranking"></div>
       <div class="flex flex-wrap items-center gap-2 flt-set" id="rankFilters"></div>
@@ -3091,9 +3097,9 @@ function renderGenreBars(elId, arr) {
         <div class="flex-1 h-2 bg-slate-800/90 rounded-full overflow-hidden p-0.5">
           <div class="h-full rounded-full transition-all duration-500" style="width:${a.percent}%; background:${barColor};"></div>
         </div>
-        <div class="flex items-center justify-end w-24 shrink-0 text-[11px]">
+        <div class="flex items-center justify-end shrink-0 text-[11px]" style="width:108px">
           <span class="font-bold text-slate-100 mr-1">${a.count}개<span class="text-[9.5px] muted font-normal ml-1">(${a.percent}%)</span></span>
-          ${trendBadge}
+          <span class="shrink-0 text-right" style="width:28px">${trendBadge}</span>
         </div>
       </div>`;
   }).join('');
@@ -3880,8 +3886,8 @@ function evRender(){
   document.getElementById('evTitle').textContent = `${evS.ym.slice(0, 4)}년 ${+evS.ym.slice(5, 7)}월`;
   const len = e => (evD(e.e) - evD(e.s)) / 864e5 + 1, body = EV.filter(e => len(e) <= LONG);
   const cal = document.getElementById('evCal');
-  /* 화면 높이에 맞춤: 주당 높이 (최소 116px) · 오른쪽 패널은 달력과 같은 높이 */
-  const top = cal.getBoundingClientRect().top + scrollY, wh = Math.max(116, Math.floor((innerHeight - top - 24 - 34) / weeks));
+  /* 화면 높이에 맞춤: 주당 높이 (최소 128px: 막대 3줄 + 일정 1줄 + '+N개') · 오른쪽 패널은 달력과 같은 높이 */
+  const top = cal.getBoundingClientRect().top + scrollY, wh = Math.max(128, Math.floor((innerHeight - top - 24 - 34) / weeks));
   const root = document.documentElement.style; root.setProperty('--ev-wh', wh + 'px'); root.setProperty('--ev-ph', (wh * weeks + 36) + 'px');
   let h = `<div class="ev-dow">${['월', '화', '수', '목', '금', '토', '일'].map(d => `<div>${d}</div>`).join('')}</div>`;
   for(let w = 0; w < weeks; w++){
@@ -3892,7 +3898,7 @@ function evRender(){
     multi.forEach(e => { const c0 = (evD(e.s < ws ? ws : e.s) - evD(ws)) / 864e5, c1 = (evD(e.e > we ? we : e.e) - evD(ws)) / 864e5;
       let li = lanes.findIndex(L => L.every(x => x.c1 < c0 || x.c0 > c1)); if(li < 0){ lanes.push([]); li = lanes.length - 1; }
       lanes[li].push({ e, c0, c1, cl: e.s < ws, cr: e.e > we }); if(li >= LANES) for(let c = c0; c <= c1; c++) hidden[c] = (hidden[c] || 0) + 1; });
-    const used = Math.min(LANES, lanes.length), room = Math.max(1, Math.floor((wh - 30 - used * LH - 16) / IH));
+    const used = Math.min(LANES, lanes.length), room = Math.max(1, Math.floor((wh - 32 - used * LH - 16) / IH));
     const bars = lanes.slice(0, LANES).flatMap((L, li) => L.map(b => `<div class="evb ${b.cl ? 'cl' : ''} ${b.cr ? 'cr' : ''}" style="left:calc(${b.c0} * 100% / 7 + 4px);width:calc(${b.c1 - b.c0 + 1} * 100% / 7 - 8px);top:${li * LH}px;--c:${b.e.col}" title="${escapeAttr(b.e.t)}">${escapeHtml(b.e.st)}</div>`)).join('');
     let cells = '', ones = '';
     for(let c = 0; c < 7; c++){ const d = evAdd(ws, c), one = body.filter(e => !e.multi && e.s === d), more = Math.max(0, one.length - room) + (hidden[c] || 0);
@@ -4143,8 +4149,9 @@ function renderUpcoming(){
   const today = kstTodayStr(), end = mkAddDays(today, UPCOMING_DAYS);
   const list = rows.filter(r => { const d = String(r[0] || '').trim(); return d >= today && d <= end && String(r[2] || '').replace(/\s+/g, '').includes('모바일') && !isPopupType(r[4]); })
     .sort((a, b) => String(a[0]).localeCompare(String(b[0])) || String(a[1]).localeCompare(String(b[1]), 'ko'));
-  setText('upcomingSub', list.length ? `앞으로 ${UPCOMING_DAYS}일 · ${list.length > UPCOMING_MAX ? `${list.length}개 중 ${UPCOMING_MAX}개` : `${list.length}개`}` : '');   /* 넘치는 건 신작 달력에서 */
-  if(!list.length){ box.innerHTML = `<div class="text-xs muted py-2">앞으로 ${UPCOMING_DAYS}일 동안 예정된 모바일 신작이 없습니다.</div>`; return; }
+  box.closest('section').classList.toggle('none', !list.length);
+  setText('upcomingSub', list.length ? `앞으로 ${UPCOMING_DAYS}일 · ${list.length > UPCOMING_MAX ? `${list.length}개 중 ${UPCOMING_MAX}개` : `${list.length}개`}` : `앞으로 ${UPCOMING_DAYS}일 동안 예정 없음`);   /* 넘치는 건 신작 달력에서 */
+  if(!list.length){ box.innerHTML = ''; return; }
   const shown = list.slice(0, UPCOMING_MAX);
   box.innerHTML = `<div class="up-row">${shown.map(r => {
     const d = String(r[0]).trim(), diff = daysBetween(today, d), dow = CAL_DOW[mkToDate(d).getDay()];
@@ -8034,7 +8041,7 @@ function mkRenderPosition(){
   document.getElementById('mkPosNames').innerHTML = all.map(it => `<option value="${escapeAttr(it.name)}"></option>`).join('');
   mkPosEnsureFirstSeen();
   document.querySelectorAll('#mkPosView button').forEach(b => { const v = b.dataset.v, on = v === mkPos.view; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); setText('mkPosN-' + v, mkPosShown(D, v).filter(it => MK_POS_VIEWS[v].f(it) && mkPosMatch(it)).length); });
-  setText('mkPosDesc', D.W.label);   /* 제목 옆엔 기준일만 */
+  setText('mkPosDesc', '');   /* 기준일은 필터 줄에 한 번만 */
   mkRenderPosScatter(D);
   mkRenderPosViewTable(D);
   return D;
@@ -8146,7 +8153,7 @@ function mkRenderStructure(){
 }
 function mkRenderStructureSkeleton(){
   setText('mkAsOf', '지난 기간 데이터를 불러오는 중...');
-  setText('mkPosDesc', '-');
+  setText('mkPosDesc', '');
   if(mkPosChartInst){ mkPosChartInst.destroy(); mkPosChartInst = null; }
   ['mkWGenre', 'mkWPub'].forEach(id => { document.getElementById(id).innerHTML = skBlocks(6); });
 }
@@ -8568,7 +8575,7 @@ function renderGlobalView(){
         <div class="w-12 text-right flex justify-end shrink-0">${rankChangeBadge(String(r[2] || '-'), false)}</div>
       </li>`;
     }).join('');
-    return `<section class="card rounded-xl p-4">
+    return `<section class="card rounded-xl p-5">
       <div class="flex items-center justify-between gap-2 pb-3 mb-1 border-b border-slate-800">
         <h3 class="text-sm font-bold flex items-center gap-2">${glFlag(c)}${C.name}${x ? `<span class="gl-st" title="Google Play 없음 · App Store 순위"><i class="fa-brands fa-apple"></i>App Store</span>` : ''}</h3>
         <button type="button" class="more-btn" onclick="setCountry('${c}', 'ranking')">전체 순위<i class="fa-solid fa-chevron-right ml-1 text-[11px]"></i></button>
@@ -8678,7 +8685,7 @@ async function openMarketView(){
     return `<li class="mv-c" role="button" tabindex="0" onclick="mvOpen('${st}', '${c}', '${q(nm)}', '${q(pkg)}')">
       <span class="mv-rk">${rankOf(r)}</span>
       ${/^https?:/.test(ic) ? `<img src="${escapeAttr(ic)}" alt="" loading="lazy" class="mv-ic" onerror="this.style.visibility='hidden'">` : '<span class="mv-ic"></span>'}
-      <div class="min-w-0 flex-1"><div class="mv-nm" title="${escapeAttr(nm)}">${escapeHtml(nm)}</div><div class="mv-pub">${escapeHtml(meta.publisher || '-')}${meta.genre ? ` · ${escapeHtml(meta.genre)}` : ''}</div></div>
+      <div class="min-w-0 flex-1"><div class="mv-nm" title="${escapeAttr(nm)}">${escapeHtml(nm)}</div><div class="mv-pub">${[meta.genre && meta.genre !== '미분류' ? meta.genre : '', meta.publisher && meta.publisher !== '-' ? meta.publisher : ''].filter(Boolean).map(escapeHtml).join(' · ') || '-'}</div></div>
       <span class="shrink-0">${rankChangeBadge(String(r[2] || '-'))}</span></li>`;
   };
   /* 스토어마다 카드 하나 (그날 수집하지 않았으면 안내) */
@@ -8984,6 +8991,7 @@ async function mkRenderRelPerf(){
     <div class="mtr-pf">${P.list.map(x => `<div class="mtr-pc" data-game="${escapeAttr(x.name)}"><div class="h">${mtrIcon(x)}<b title="${escapeAttr(x.name)}">${escapeHtml(x.name)}</b></div><div class="ln"><span class="mtr-chip" style="--c:${MTR_PERF[x.st]}">${x.st}</span><span>출시 ${x.age}일 차 진입</span></div><div class="st3"><span>매출 최고<b>${x.best}위</b></span><span>현재<b>${x.now ? `${x.now}위` : '밖'}</b></span><span>인기 최고<b>${x.pop ? `${x.pop}위` : '밖'}</b></span></div>${mtrSpark(x.ser)}</div>`).join('')}</div>`;
 }
 function mkRender(){
+  document.getElementById('mkSectionTabs').classList.toggle('hidden', mkSection === 'monthly');   /* 월간/주간 순위는 전체 순위 메뉴 */
   mkRenderTabs();
   try{
     if(mkSection === 'change'){
