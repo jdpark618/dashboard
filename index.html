@@ -305,7 +305,7 @@ html.sb-mini .sbs-box:not(.float) i { font-size:14px; }
 .sbs-it { display:flex; align-items:center; gap:10px; width:100%; padding:7px 8px; border-radius:8px; text-align:left; cursor:pointer; }
 .sbs-it.on { background:#302d4d; }
 .sbs-ic { width:32px; height:32px; flex:none; border-radius:8px; object-fit:cover; background:#292f33; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#a0a7ad; }
-.sbs-th { width:56px; height:21px; flex:none; border-radius:4px; object-fit:cover; background:#292f33; }
+span.sbs-th, span.stm-th { display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; color:#a0a7ad; } .sbs-th { width:56px; height:21px; flex:none; border-radius:4px; object-fit:cover; background:#292f33; }
 .sbs-tx { flex:1; min-width:0; }
 .sbs-nm { display:block; font-size:13px; font-weight:600; color:#e8eaed; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .sbs-nm mark { background:transparent; color:#a59aff; }
@@ -409,6 +409,7 @@ html.sb-mini .sb-rep .hd-new, html.sb-mini .sb-upd .hd-new { min-width:0; positi
 .gd-ctab2 thead tr:nth-child(2) th { padding-top:4px; padding-bottom:4px; font-size:11px; }
 .gd-ctab2 thead tr:first-child th.gd-sh { border-bottom:1px solid rgba(80,87,92,.55); }
 .gd-ctab2 tbody td { padding-top:6px; padding-bottom:6px; }
+@media (max-width:639px){ .gd-ctab2 th { white-space:nowrap; } .gd-ctab2 th, .gd-ctab2 td { padding-left:4px; padding-right:4px; } .gd-ctab2 thead tr:first-child th:first-child, .gd-ctab2 td:first-child { width:72px; } .gd-ctab2 td.gd-cc > span { display:block; margin:1px 0 0; line-height:1.2; } }   /* 휴대폰: 변동은 순위 아래 줄 (12/22) */
 #gdCty { display:inline-flex; gap:6px; }
 #gdCty .mk-seg button { min-width:32px; justify-content:center; padding:0 8px; font-size:11.5px; }
 #gdCty .mk-seg button[disabled] { opacity:.35; cursor:not-allowed; }
@@ -552,6 +553,7 @@ select option { background-color: #202428; color: #e8eaed; }
 .cal-item.hit, .cal-row.hit { background:rgba(98,87,232,.2); box-shadow:inset 0 0 0 1px rgba(165,154,255,.7); }
 .searching .cal-item:not(.hit), .searching .cal-row:not(.hit) { opacity:.3; }
 .cal-more { align-self:flex-start; margin-top:2px; font-size:11px; font-weight:600; color:#d2ccff; background:rgba(98,87,232,.12); border:1px solid rgba(98,87,232,.3); border-radius:5px; padding:1px 7px; cursor:pointer; }
+@media (max-width:1199px){ .cal-more span { display:none; } }
 .cal-more:hover { background:rgba(98,87,232,.24); }
 .cal-wkcell { background:#16191c; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:6px 4px; }
 .cal-wkcell span { font-size:11px; color:#a0a7ad; }
@@ -795,7 +797,7 @@ select option { background-color: #202428; color: #e8eaed; }
 .mtr-kw { display:grid; grid-template-columns:96px minmax(0,1fr) 58px; gap:4px 10px; align-items:center; padding:6px 0; font-size:13px; color:var(--mtr-tx); } .mtr-kw .t { height:7px; border-radius:99px; background:var(--mtr-in); overflow:hidden; } .mtr-kw .t i { display:block; height:100%; background:var(--mtr-pu); } .mtr-kw b { text-align:right; font-weight:700; } .mtr-kw small { grid-column:2 / 4; color:var(--mtr-mu); font-size:11.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .mtr-gal { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; } .mtr-cr { background:var(--mtr-in); border:1px solid var(--line); border-radius:10px; overflow:hidden; min-width:0; cursor:pointer; text-align:left; } .mtr-cr:hover { border-color:var(--mtr-pu); } .mtr-cr .im { position:relative; display:block; aspect-ratio:16/10; background:var(--line); } .mtr-cr img { width:100%; height:100%; object-fit:cover; display:block; } .mtr-cr .dy { position:absolute; right:7px; top:7px; padding:2px 7px; border-radius:6px; background:rgba(0,0,0,.72); color:rgb(255,255,255); font-size:11.5px; font-weight:700; } .mtr-cr .bd { display:block; padding:9px 11px; } .mtr-cr b { display:block; font-size:13px; color:var(--mtr-tx); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .mtr-cr small { display:block; color:var(--mtr-mu); font-size:11.5px; } .mtr-cr em { display:-webkit-box; margin-top:5px; font-style:normal; font-size:12px; color:var(--mtr-tx2); -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:36px; }
 .mtr-nt { font-size:11.5px; color:var(--mtr-mu); margin:2px 2px 0; }
-.mtr-pf { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px; } .mtr-pc { background:var(--mtr-in); border:1px solid var(--line); border-radius:10px; padding:11px 12px; cursor:pointer; min-width:0; } .mtr-pc:hover { border-color:var(--mtr-pu); } .mtr-pc .h { display:flex; align-items:center; gap:8px; min-width:0; } .mtr-pc .h b { flex:1; min-width:0; font-size:13px; color:var(--mtr-tx); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .mtr-pc .ln { display:flex; justify-content:space-between; gap:8px; margin-top:8px; font-size:12px; color:var(--mtr-mu); } .mtr-pc .ln b { color:var(--mtr-tx); font-weight:700; } .mtr-pc svg { display:block; width:100%; height:30px; margin-top:7px; }
+.mtr-pf { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px; } .mtr-pc { background:var(--mtr-in); border:1px solid var(--line); border-radius:10px; padding:11px 12px; cursor:pointer; min-width:0; } .mtr-pc:hover { border-color:var(--mtr-pu); } .mtr-pc .h { display:flex; align-items:center; gap:8px; min-width:0; } .mtr-pc .h b { flex:1; min-width:0; font-size:13px; color:var(--mtr-tx); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .mtr-pc .ln { display:flex; justify-content:space-between; gap:8px; margin-top:8px; font-size:12px; color:var(--mtr-mu); } .mtr-pc .ln b { color:var(--mtr-tx); font-weight:700; } .mtr-pc svg { display:block; width:100%; height:46px; margin-top:8px; }
 .mtr-pc .st3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:9px; font-size:11px; color:var(--mtr-mu); white-space:nowrap; } .mtr-pc .st3 b { display:block; margin-top:1px; font-size:13px; font-weight:700; color:var(--mtr-tx); }
 .mtr-cnt { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
 @container mtr (max-width:820px){ .mtr-two { grid-template-columns:minmax(0,1fr); gap:0; } .mtr-gal { grid-template-columns:repeat(2,minmax(0,1fr)); } .mtr-cl { font-size:15.5px; } .mtr-card { padding:16px; } }
@@ -816,6 +818,7 @@ select option { background-color: #202428; color: #e8eaed; }
 .ta-ri .rn { width:16px; text-align:center; font-weight:800; flex-shrink:0; color:var(--ta-tx); } .ta-ri .tt { min-width:0; flex:1; } .ta-ri .tt b { display:block; font-size:13px; color:var(--ta-tx); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .ta-ri .tt small { display:block; font-size:11.5px; color:var(--ta-mu); white-space:nowrap; }
 .ta-ic { width:30px; height:30px; border-radius:8px; object-fit:cover; background:var(--ta-in); flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; font-weight:800; color:var(--ta-mu); }
 .ta-dot { width:8px; height:8px; border-radius:50%; background:var(--c); flex-shrink:0; }
+.ta-rl { display:flex; flex-wrap:wrap; gap:4px 12px; padding:9px 8px 4px; font-size:11.5px; color:var(--ta-mu); } .ta-rl span { display:inline-flex; align-items:center; gap:5px; } #taRlN { display:none; }
 .ta-case-up { --c:var(--ta-pu2); } .ta-case-ma { --c:var(--ta-ua); } .ta-case-mx { --c:var(--ta-sa); } .ta-case-no { --c:var(--ta-mu); }
 .ta-tabs { display:flex; gap:4px; margin-bottom:10px; } .ta-tabs button { padding:7px 14px; border-radius:8px; font-size:13px; font-weight:700; color:var(--ta-mu); border:1px solid transparent; } .ta-tabs button.on { color:var(--ta-pu2); background:var(--ta-put); border-color:var(--ta-pu); }
 .ta-pane { padding:20px; } .ta-hd { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; } .ta-hd h4 { font-size:14px; font-weight:700; margin:0; color:var(--ta-tx); } .ta-hd span { font-size:12px; color:var(--ta-mu); }
@@ -848,7 +851,7 @@ select option { background-color: #202428; color: #e8eaed; }
 .ta-pt { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; } .ta-pc { background:var(--ta-in); border:1px solid var(--line); border-radius:10px; padding:14px; } .ta-pc h5 { font-size:13.5px; font-weight:700; margin:0 0 3px; color:var(--ta-tx); } .ta-pc p { margin:0 0 10px; font-size:12px; color:var(--ta-mu); }
 .ta-pr { display:grid; grid-template-columns:40px 1fr 46px; align-items:center; gap:8px; margin-top:6px; font-size:12px; color:var(--ta-tx2); } .ta-pr div { height:6px; border-radius:99px; background:var(--line); overflow:hidden; } .ta-pr div i { display:block; height:100%; background:var(--ta-pu); } .ta-pr b { text-align:right; font-weight:600; color:var(--ta-mu); }
 @container ta (max-width:880px){
-  .ta-shell { display:block; } .ta-rail { position:sticky; top:52px; z-index:6; display:flex; gap:4px; overflow-x:auto; margin-bottom:10px; } .ta-rh { display:none; } .ta-ri { flex:0 0 150px; }
+  .ta-shell { display:block; } .ta-rail { position:sticky; top:52px; z-index:6; display:flex; gap:4px; overflow-x:auto; margin-bottom:10px; } .ta-rh, .ta-rail .ta-rl { display:none; } .ta-ri { flex:0 0 150px; } #taRlN { display:flex; padding:0 2px 10px; }
 }
 @container ta (max-width:640px){
   .ta-three, .ta-pt { grid-template-columns:minmax(0,1fr); } .ta-pane { padding:16px; } .ta-cl { font-size:15.5px; } .ta-sumb { flex-wrap:wrap; } .ta-sumb .tx { flex-basis:100%; order:3; } .ta-sumb button { margin-left:auto; } .ta-tabs button { flex:1; padding:7px 6px; } .ta-dh .r { margin-left:0; }
@@ -964,7 +967,7 @@ html.panel-lock { overflow: hidden; }
 .pr-c .nm { min-width:0; font-size:15.5px; font-weight:700; color:#f0f1f2; line-height:1.38; word-break:keep-all; overflow-wrap:anywhere; } .pr-c .en { display:block; font-size:12px; font-weight:500; color:#8b9297; margin-top:2px; }
 .pr-k { font-size:11px; font-weight:700; padding:0 6px; line-height:18px; border-radius:5px; color:var(--tc); background:color-mix(in srgb, var(--tc) 16%, transparent); white-space:nowrap; }
 .pr-pf { font-size:11px; font-weight:600; padding:0 6px; line-height:17px; border-radius:4px; color:#a0a7ad; border:1px solid var(--line); }
-.pr-meta { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; font-size:12px; color:#a0a7ad; } .pr-meta .sep { color:#454c51; }
+.pr-meta { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; font-size:12px; color:#a0a7ad; } .pr-tx { flex:1 1 120px; min-width:0; overflow:hidden; } .pr-tx > div { display:flex; flex-wrap:wrap; margin-left:-14px; } .pr-tx span { position:relative; padding-left:14px; } .pr-tx span::before { content:"·"; position:absolute; left:5px; color:#6b7379; }   /* 줄 맨 앞의 점은 가려짐 */
 .pr-per { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; font-size:13px; padding:8px 10px; border-radius:8px; background:rgba(41,47,51,.6); } .pr-per span { color:#8b9297; font-size:12px; } .pr-per b { color:#e8eaed; font-weight:600; font-variant-numeric:tabular-nums; }
 .pr-lk { margin-top:auto; font-size:12px; } .pr-lk a { color:#a59aff; } .pr-lk a:hover { text-decoration:underline; text-underline-offset:3px; }
 @media (max-width:1199px){ .ev-body { grid-template-columns:1fr; } }
@@ -3090,7 +3093,7 @@ function renderToday(){
     }
 
     if(topEl) topEl.textContent = item.name;
-    if(rankEl) rankEl.textContent = item.rank ? `${item.rank}위` : '';
+    if(rankEl) rankEl.textContent = item.rank && prefix === 'Rising' ? `${item.rank}위` : '';   /* 나머지 카드는 제목에 순위가 있음 (12/22) */
     if(metaEl) metaEl.textContent = `${item.genre || '-'} · ${item.publisher || '-'}`;
     if(changeEl) changeEl.innerHTML = customBadge || rankChangeBadge(item.change, false, '전일과 같음');
 
@@ -3418,7 +3421,7 @@ const STM = (() => {
   const at = iso => `${+iso.slice(5, 7)}/${+iso.slice(8, 10)} ${iso.slice(11, 16)}`;
   const cn = c => c === 'GL' ? '글로벌' : S.name[c] || c, flag = c => glFlag(c.toLowerCase(), 'sm'), rt = r => r <= 3 ? 'r1' : r <= 50 ? 'r2' : 'r3';
   const has = (g, c) => g.sv.has(c), ranks = a => S.games[a].ranks, genre = g => g.t.filter(t => !SKIP.has(t));
-  const thumb = g => g.img && !g.ad ? `<img class="stm-th" src="https://shared.akamai.steamstatic.com/store_item_assets/${esc(g.img)}" loading="lazy" alt="" onerror="this.style.visibility='hidden'">` : '<span class="stm-th"></span>';
+  const thumb = g => g.img && !g.ad ? `<img class="stm-th" src="https://shared.akamai.steamstatic.com/store_item_assets/${esc(g.img)}" loading="lazy" alt="" data-t="${thumbCh(g.n)}" onerror="thumbErr(this)">` : `<span class="stm-th">${thumbCh(g.n)}</span>`;
 
   async function load(){
     const [sl, dl, gm, rv, ix] = await Promise.all(['sales', 'daily', 'games', 'reviews', 'index'].map(f => f === 'reviews' ? get(f).catch(() => ({ games: {} })) : get(f)));
@@ -3762,7 +3765,7 @@ async function prOpen(){
 function prMD(s){ return `${+s.slice(5, 7)}월 ${+s.slice(8)}일`; }
 function prCard(x, today){
   const K = PR_K[x.k] || PR_K.new, dated = x.rd && !x.ra, pf = (x.plat || []).map(p => PR_PF[p] ? `<span class="pr-pf">${PR_PF[p]}</span>` : '').join(' ');
-  const meta = [pf, x.pub && escapeHtml(x.pub), x.genre && escapeHtml(x.genre)].filter(Boolean).join('<span class="sep">·</span>');
+  const tx = [x.genre, x.pub].filter(Boolean).map(v => `<span>${escapeHtml(v)}</span>`).join(''), meta = pf + (tx ? `<div class="pr-tx"><div>${tx}</div></div>` : '');
   let top = `<span class="pr-k" style="--tc:${K[1]}">${K[0]}</span>`;
   if(dated){ const w = evD(x.rd).getUTCDay(), n = Math.round((evD(x.rd) - evD(today)) / 864e5);
     top += `<span class="pr-when">${x.rd.slice(5).replace('-', '.')}</span><span class="wd ${w === 6 ? 'sat' : w === 0 ? 'sun' : ''}">(${'일월화수목금토'[w]}) ${K[2]}</span>`
@@ -3856,10 +3859,12 @@ function evRender(){
   const sd = evS.sel, on = EV.filter(e => e.s <= sd && e.e >= sd), day = on.filter(e => !e.multi || e.s === sd), going = on.filter(e => e.multi && e.s !== sd);
   const card = e => `<div class="ev-card inbox border" style="--c:${e.col}"><div class="c">${e.cat}</div><div class="t" ${e.desc ? `title="${escapeAttr(e.desc)}"` : ''}>${e.url ? `<a href="${escapeAttr(e.url)}" target="_blank" rel="noopener" class="hover:underline">${escapeHtml(e.st)} <i class="fa-solid fa-arrow-up-right-from-square text-[9px] muted"></i></a>` : escapeHtml(e.st)}</div>${e.en ? `<div class="en">${escapeHtml(e.en)}</div>` : ''}
     <dl class="kv"><dt>기간</dt><dd>${e.multi ? `${evMD(e.s)} ~ ${evMD(e.e)} <span class="muted">(${(evD(e.e) - evD(e.s)) / 864e5 + 1}일)</span>` : evMD(e.s) + (e.tm ? ` <span class="muted">${e.tm}</span>` : '')}</dd>${e.loc ? `<dt>장소</dt><dd>${escapeHtml(e.loc)}</dd>` : ''}</dl></div>`;   /* 11/09: 설명은 빼고 기간 · 장소를 항목으로 */
+  const next = on.length < 3 ? EV.filter(e => e.s > sd).sort((a, b) => a.s.localeCompare(b.s)).slice(0, 5 - on.length) : [];   /* 그날 일정이 적으면 다음 행사로 채움 (12/22) */
   const dw = ['일', '월', '화', '수', '목', '금', '토'][evD(sd).getUTCDay()];
   document.getElementById('evPanel').innerHTML = `<h3 class="text-[15px] font-semibold">${+sd.slice(5, 7)}월 ${+sd.slice(8)}일 (${dw})</h3><div class="text-[11px] muted mt-1">날짜를 누르면 그날 일정 · 제목을 누르면 홈페이지</div>
     <div class="ev-sec">이날 시작 · 당일<b>${day.length}</b></div>${day.map(card).join('') || '<div class="text-xs muted">없음</div>'}
-    ${going.length ? `<div class="ev-sec">진행 중인 행사<b>${going.length}</b></div>${going.map(card).join('')}` : ''}`;
+    ${going.length ? `<div class="ev-sec">진행 중인 행사<b>${going.length}</b></div>${going.map(card).join('')}` : ''}
+    ${next.length ? `<div class="ev-sec">다가오는 행사</div>${next.map(card).join('')}` : ''}`;
 }
 /* ── 게임 뉴스 (11/20) ─────────────────────────────
    루리웹 편집부가 나눈 플랫폼 섹션(모바일 · PC/온라인 · 비디오게임)을 그대로 씀 — 분류는 하지 않음.
@@ -4295,7 +4300,7 @@ function renderCalGrid(){
       html += `<div class="${cls.join(' ')}" id="calDay-${d}">
         <div class="cal-dh"${list.length ? ` data-calday="${d}" title="${m}월 ${d}일 일정 전체 보기"` : ''}><span class="cal-date">${d}${ds === today ? '<span class="cal-now">오늘</span>' : ''}</span>${list.length ? `<span class="cal-cnt">${list.length}개</span>` : ''}</div>
         <div class="cal-items${calState.q.trim() ? ' searching' : ''}">${shown.map(calItemHtml).join('')}</div>
-        ${hidden > 0 ? `<button type="button" class="cal-more" data-calday="${d}">+${hidden}개 · 전체 보기</button>` : ''}
+        ${hidden > 0 ? `<button type="button" class="cal-more" data-calday="${d}">+${hidden}개<span> · 전체 보기</span></button>` : ''}
       </div>`;
     }
     const t = wk.games.length;
@@ -5386,7 +5391,7 @@ function adsOverview(P, T, raw){
      (11/09: 하단 '두 매체 비교' 띠는 없애고 운영 수치 4칸을 각 카드 안으로 · 위닝 아래 집행 중 소재 썸네일) */
   const recent = p => `최근 6주 신규 ${p.trend} · ${p.p6} → ${p.n6}개`;   /* 짧게: 자세한 근거는 결론에 마우스를 올리면 */
   const col = k => { const p = pr[k], icon = `<i class="fa-brands fa-${k} mr-1.5 ${k === 'meta' ? 'text-sky-400' : 'text-emerald-400'}"></i>`;
-    if(!p) return `<div class="card rounded-xl p-5 min-w-0"><div class="font-semibold text-sm">${icon}${LB[k]}</div><div class="text-[16px] font-semibold mt-3">${LB[k]} 광고 확인 안 됨</div><div class="text-xs muted mt-1">소액 집행이거나 다른 매체(네이버·카카오 등) 위주일 수 있음</div></div>`;
+    if(!p) return `<div class="card rounded-xl px-4 py-3 min-w-0 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span class="text-[13px] font-semibold">${icon}${LB[k]}</span><span class="text-[13px] font-semibold">광고 확인 안 됨</span><span class="text-xs muted">소액 집행이거나 다른 매체(네이버·카카오 등) 위주일 수 있음</span></div>`;
     const note = p.rich ? (p.newCopy.length ? `최근 6주 새 문구: ${p.newCopy.map(escapeHtml).join(' · ')}` : '') : (p.topCopy ? `대표 문구: ${escapeHtml(p.topCopy)}` : '');
     /* 위닝 크리에이티브 상위 2개: 썸네일 · 문구 · 형식 칩 · 최초~최근 확인 날짜 · 관측 일수 (누르면 매체 탭의 그 소재로) */
     const chip = t => `<span class="text-[12px] px-1.5 py-0.5 rounded bg-slate-800/70">${t}</span>`;
@@ -5426,7 +5431,7 @@ function adsOverview(P, T, raw){
       <div class="mt-auto pt-5"></div>
       <button type="button" class="mka-foot -mx-5 -mb-5 px-5 py-3 border-t border-slate-800 rounded-b-xl flex items-center justify-between gap-3 text-left" style="--fc:${k === 'meta' ? '37,137,232' : '32,201,151'}" onclick="adsSetMedia('${k}');window.scrollTo({top:0})">
         <span class="text-[12px] muted truncate">전체 소재 · 교체 이력 · 핵심 카피</span><span class="shrink-0 text-[13px] font-bold" style="color:rgb(var(--fc))">${LB[k]} 상세 보기 <i class="fa-solid fa-arrow-right text-[11px] ml-1"></i></span></button></div>`; };   /* 상세 이동 = 카드 아래 띠 (매체 색, 11/09) */
-  let h = `<div class="grid gap-3 md:grid-cols-2 items-stretch">${col('meta')}${col('google')}</div>`;
+  let h = `<div class="grid gap-3 ${ks.length < 2 ? '' : 'md:grid-cols-2'} items-stretch">${[...ks, ...['meta', 'google'].filter(k => !pr[k])].map(col).join('')}</div>`;
   return `<div class="space-y-4">${h}</div>`;
 }
 
@@ -5513,7 +5518,7 @@ function drawSearchRankChart(canvasId, lines, dates, store = searchCharts, opts 
   const max = hasOut ? (multiOut ? OUT_TOP * Math.pow(OUT_STEP, 1.8 + outLines.length - 1 + 0.8) : SEARCH_OUT_Y * 1.12) : Math.min(125, (SEARCH_TICKS.find(t => t >= worst * 1.15) || 100) * 1.2);
   const datasets = [];
   lines.forEach(l => {
-    datasets.push({ label: l.label, data: l.values, borderColor: l.color, backgroundColor: l.color, borderDash: l.dash || [], borderWidth: 2.2, pointRadius: dates.length > 40 ? 0 : 2.2, pointHoverRadius: 5, tension: .25, spanGaps: false, clip: false, _kind: 'rank', _line: l });
+    datasets.push({ label: l.label, data: l.values, borderColor: l.color, backgroundColor: l.color, borderDash: l.dash || [], borderWidth: 2.2, pointRadius: dates.length > 40 ? 0 : 2.2, pointHoverRadius: 5, tension: 0, spanGaps: false, clip: false, _kind: 'rank', _line: l });
     if(l.values.some(v => v == null)) datasets.push({ label: l.label, data: l.values.map(v => v == null ? outY(l) : null), showLine: false, pointStyle: 'line', pointRadius: 5, pointHoverRadius: 6, borderWidth: 2.5, borderColor: l.color, backgroundColor: l.color, _kind: 'out', _line: l });
   });
   /* 선 끝 이름표: 마지막 날 위치(그날 100위 밖이면 띠 안 표시 위치) 오른쪽에, 겹치면 위아래로 벌림 */
@@ -6688,8 +6693,9 @@ async function gdAdsRender(){
   catch(e){ B.innerHTML = mkEmpty('마케팅 추적 결과를 불러오지 못했습니다.'); return; }
   if(gdAdsPkg !== pkg) return;
   const R = adsCache[pkg], { T, P, ma, ga } = adsBuild(R), LB = { meta: 'Meta', google: 'Google' };
+  const has = ['meta', 'google'].filter(k => adsProfile(P[k], T, k)), solo = has.length < 2, ord = has[0] === 'google' ? ['google', 'meta'] : ['meta', 'google'];   /* 한 매체만 있으면 그 매체를 넓게, 없는 매체는 아래 한 줄 (12/22) */
   const card = k => { const p = adsProfile(P[k], T, k), icon = `<i class="fa-brands fa-${k} mr-1.5 ${k === 'meta' ? 'text-sky-400' : 'text-emerald-400'}"></i>`;
-    if(!p) return `<div class="inbox rounded-xl border border-slate-800 bg-slate-900/40 p-4 min-w-0 flex flex-col"><div class="text-[13px] font-semibold">${icon}${LB[k]}</div><div class="text-[14px] font-semibold mt-3">${LB[k]} 광고 확인 안 됨</div><div class="text-xs muted mt-1">소액 집행이거나 다른 매체(네이버·카카오 등) 위주일 수 있음</div></div>`;
+    if(!p) return `<div class="inbox rounded-xl border border-slate-800 bg-slate-900/40 px-4 py-3 min-w-0 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span class="text-[13px] font-semibold">${icon}${LB[k]}</span><span class="text-[13px] font-semibold">광고 확인 안 됨</span><span class="text-xs muted">소액 집행이거나 다른 매체(네이버·카카오 등) 위주일 수 있음</span></div>`;
     /* 11/09: 개요 카드와 같은 구성(숫자 → 결론 → 집행 기간 → 메시지 → 위닝 → 매체 상세 띠)을 패널 폭으로 */
     const mid = Math.max(0, p.live - p.r6 - p.long), rgb = k === 'meta' ? '37,137,232' : '32,201,151', hex = k === 'meta' ? '#2589E8' : '#20C997';
     const parts = [['6주 이내', p.r6, 1], ['6주~90일', mid, .6], ['90일+', p.long, .32]];
@@ -6697,7 +6703,7 @@ async function gdAdsRender(){
     const lead = !p.live ? null : oldPct > newPct ? [oldPct, '90일 이상 소재 비중', '장기 소재 중심'] : [newPct, '최근 6주 신규 비중', '신규 소재 중심'];
     const cv = (c, u) => c[1] === '–' ? '–' : `${Math.round(parseFloat(String(c[1]).replace('약 ', '')))}${u}`;
     const msg = p.rich ? [p.flow.at(-1)?.v, ...p.newCopy].filter((v, i, A) => v && A.indexOf(v) === i).slice(0, 2) : (p.topCopy ? [p.topCopy] : []);
-    const pd = P[k].win.length ? null : adsPend(P[k].items)?.slice(0, 3), win = pd || P[k].win.slice(0, 3);
+    const pd = P[k].win.length ? null : adsPend(P[k].items)?.slice(0, solo ? 5 : 3), win = pd || P[k].win.slice(0, solo ? 5 : 3);
     return `<div class="inbox rounded-xl border border-slate-800 bg-slate-900/40 p-4 min-w-0 flex flex-col">
       <div class="flex items-center justify-between gap-2"><div class="text-[13px] font-semibold">${icon}${LB[k]}</div><span class="mka-badge-${k} text-[11px] font-semibold px-2 py-0.5 rounded">${p.badge}</span></div>
       <div class="flex items-end gap-5 mt-3">
@@ -6710,14 +6716,14 @@ async function gdAdsRender(){
       <div class="mt-1.5 text-[11.5px] muted">집행 중 <b class="rk-v">${p.live}</b>개${p.live ? ` · ${parts.map(x => `${x[0]} <b class="rk-v">${x[1]}</b>`).join(' · ')}` : ''}</div>
       ${msg.length ? `<div class="text-[12px] font-semibold rk-v mt-4">핵심 카피</div><div class="mt-1">${msg.map(t => `<div class="flex gap-2 items-start mt-1.5 min-w-0" title="${escapeAttr(t)}"><span class="shrink-0 text-[22px] leading-[18px] font-extrabold" style="color:${hex}">“</span><span class="text-[14px] font-semibold rk-v leading-snug truncate">${escapeHtml(t)}</span></div>`).join('')}</div>` : ''}
       <div class="text-[12px] font-semibold rk-v mt-4 mb-2">위닝 크리에이티브${pd ? adsPendTag(P[k].items, P[k].th) : ''}<i class="fa-regular fa-circle-question mk-info ml-1 muted font-normal" title="${ADS_WIN_TIP}"></i></div>
-      ${win.length ? `<div class="grid grid-cols-3 gap-1.5">${win.map(c => `<a ${adsMA('pw-' + k, k, win, c)} class="relative block aspect-square rounded-md bg-slate-950 overflow-hidden" ${c.thumb ? `style="background:url('${c.thumb}') center/cover no-repeat"` : ''} title="${escapeAttr((c.copy[0] || '') + ' · ' + adsDkY(c.a0, T) + ' ~ ' + adsDkY(c.a1, T))}">${c.thumb ? '' : `<span class="absolute inset-0 flex items-center justify-center text-[10px] muted">${c.fmtL || '미리보기 없음'}</span>`}<span class="absolute left-1 bottom-1 text-[10px] font-semibold px-1.5 rounded bg-black/65 text-white">${c.dur.toLocaleString()}일</span></a>`).join('')}</div>`
+      ${win.length ? `<div class="grid ${solo ? 'grid-cols-3 sm:grid-cols-5' : 'grid-cols-3'} gap-1.5">${win.map(c => `<a ${adsMA('pw-' + k, k, win, c)} class="relative block aspect-square rounded-md bg-slate-950 overflow-hidden" ${c.thumb ? `style="background:url('${c.thumb}') center/cover no-repeat"` : ''} title="${escapeAttr((c.copy[0] || '') + ' · ' + adsDkY(c.a0, T) + ' ~ ' + adsDkY(c.a1, T))}">${c.thumb ? '' : `<span class="absolute inset-0 flex items-center justify-center text-[10px] muted">${c.fmtL || '미리보기 없음'}</span>`}<span class="absolute left-1 bottom-1 text-[10px] font-semibold px-1.5 rounded bg-black/65 text-white">${c.dur.toLocaleString()}일</span></a>`).join('')}</div>`
         : `<div class="inbox rounded-lg border border-slate-800 p-3 text-xs muted">${adsWinEmpty(P[k].items, P[k].th)}</div>`}
       <div class="mt-auto pt-4"></div>
       <button type="button" class="mka-foot -mx-4 -mb-4 px-4 py-2.5 border-t border-slate-800 rounded-b-xl flex items-center justify-between gap-3 text-left" style="--fc:${rgb}" onclick="gdAdsOpen('${escapeAttr(pkg)}', '${k}')">
         <span class="text-[11px] muted truncate">전체 소재 · 교체 이력 · 핵심 카피</span><span class="shrink-0 text-[12px] font-bold" style="color:rgb(var(--fc))">${LB[k]} 상세 보기 <i class="fa-solid fa-arrow-right text-[10px] ml-1"></i></span></button></div>`; };
   B.innerHTML = `<div class="flex flex-wrap items-baseline justify-between gap-2"><div><h4 class="text-sm font-semibold">마케팅 추적</h4><div class="text-[11px] muted mt-0.5">한국 · Meta ${ma.length} · Google ${ga.length} · ${R.tracked_at.slice(5, 10).replace('-', '/')} 추적</div></div>
     <button type="button" class="text-[13px] font-bold mka-new hover:underline" onclick="gdAdsOpen('${escapeAttr(pkg)}')">요약 보기 &gt;</button></div>
-    <div class="grid gap-3 xl:grid-cols-2 mt-3">${card('meta')}${card('google')}</div>`;   /* 11/17: 미니 차트가 들어가 좁은 창에서는 위아래로 */
+    <div class="grid gap-3 ${solo ? '' : 'xl:grid-cols-2'} mt-3">${(solo ? ord : ['meta', 'google']).map(card).join('')}</div>`;   /* 11/17: 미니 차트가 들어가 좁은 창에서는 위아래로 */
   adsOvFill(pkg, B, () => gdAdsPkg === pkg && gdPage === 'gdAds');
 }
 function gdAdsOpen(pkg, media = 'overview'){ try{ closeGameDetail(); }catch(e){} adsSel = pkg; adsMedia = media; try{ sessionStorage.setItem('gmi.ads', JSON.stringify({ pkg, media })); }catch(e){} if(COUNTRY !== 'kr' || STORE !== 'gp'){ setScope('kr', 'gp', 'ads'); return; } switchView('ads'); window.scrollTo({ top: 0 }); }   /* 마케팅 추적은 한국 구글 기준 (12/10) */
@@ -8080,9 +8086,9 @@ function mkRenderStructure(){
 
   /* 퍼블리셔 점유 */
   const pub = mkPubScores(I[mkTabs.wPub], mon);
-  const pubTop = pub.arr.slice(0, 5), maxScore = pubTop[0]?.score || 1;
-  mkHeadline('mkHlWPub', pubTop.length && pub.total ? `1위 <b>${escapeHtml(mkCut(pubTop[0].publisher, 18))}</b> ${Math.round(pubTop[0].score / pub.total * 100)}% · 상위 5개사 합계 ${Math.round(pubTop.reduce((t, x) => t + x.score, 0) / pub.total * 100)}%` : '');
-  document.getElementById('mkWPub').innerHTML = pubTop.length ? `<div class="space-y-2">${pubTop.map((x, i) => `
+  const pubTop = pub.arr.slice(0, 10), maxScore = pubTop[0]?.score || 1;
+  mkHeadline('mkHlWPub', pubTop.length && pub.total ? `1위 <b>${escapeHtml(mkCut(pubTop[0].publisher, 18))}</b> ${Math.round(pubTop[0].score / pub.total * 100)}% · 상위 5개사 합계 ${Math.round(pubTop.slice(0, 5).reduce((t, x) => t + x.score, 0) / pub.total * 100)}%` : '');
+  document.getElementById('mkWPub').innerHTML = pubTop.length ? `<div class="space-y-3">${pubTop.map((x, i) => `
     <div class="flex items-center gap-2 text-xs">
       <span class="w-4 text-right text-[11px] muted">${i + 1}</span>
       <span class="w-[120px] shrink-0 truncate text-slate-200" title="${escapeAttr(x.publisher)}">${escapeHtml(x.publisher)}</span>
@@ -8761,6 +8767,8 @@ let taData = null, taLoad = null, taSel = '', taPane = 'dt';
 const taDay = d => d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : '-', taRk = v => v == null ? '밖' : `${v}위`, taShort = g => g.name.split(/[:：]/)[0].trim();
 const taDelta = v => v == null ? '<span class="muted">진입</span>' : v > 0 ? `<span class="rank-up font-semibold">▲${v}</span>` : v < 0 ? `<span class="rank-down font-semibold">▼${-v}</span>` : '<span class="muted">-</span>';
 function taIcon(g){ const u = String(g.icon || '').replace(/^'/, ''), t = escapeAttr(g.name.slice(0, 1)); return /^http/.test(u) ? `<img class="ta-ic" src="${escapeAttr(playIconSize(u, 96))}" alt="" loading="lazy" data-t="${t}" onerror="taIconErr(this)">` : `<span class="ta-ic">${t}</span>`; }
+function thumbErr(el){ const s = document.createElement('span'); s.className = el.className; s.textContent = el.dataset.t || ''; el.replaceWith(s); }   /* 스팀 가로 이미지가 없으면 첫 글자 */
+const thumbCh = n => (String(n || '').match(/[0-9A-Za-z가-힣ㄱ-ㅎぁ-んァ-ヶ一-龥]/) || ['?'])[0].toUpperCase();
 function taIconErr(el){ const s = document.createElement('span'); s.className = 'ta-ic'; s.textContent = el.dataset.t || ''; el.replaceWith(s); }
 function taDir(g){ const t = g.cats.reduce((s, c) => s + c[1], 0) || 1; return g.cats.slice(0, 2).map(c => `${c[0]} ${Math.round(c[1] / t * 100)}%`).join(' · '); }
 /* 결론 문장: 질문 → 결론 → 근거 → 해석. 원인을 단정하지 않고 케이스 · 순위 흐름에 맞춰 씀 */
@@ -8829,7 +8837,7 @@ function taDetailHtml(g){
       <div class="ta-rd ta-rdx"><b>→ ${st.rd}</b>${st.sub ? `<small>${st.sub}</small>` : ''}</div></div>
     <div class="ta-mid"><div class="min-w-0" id="taChW">${taChart(g)}</div>
     <div class="ta-three">${box('rk', '순위 분석', '<div class="ta-kg">' + kv('순위 변화', `매출 ${g.rank}위 ${taDelta(g.dr)} · 인기 ${taRk(g.pop)}${g.pop != null && g.pop14 != null ? ` ${taDelta(g.pop14 - g.pop)}` : ''}`) + kv('60일 최고 매출', `${Math.min(...S)}위`) + kv('60일 TOP10 유지', `${S.filter(v => v <= 10).length}일`) + '</div>')}
-      ${box('up', '업데이트 분석', '<div class="ta-kg">' + kv('60일 업데이트', `${g.upd60}회${g.gap ? ` · ${g.gap}일 주기` : ''}`) + kv('규모 대 · 중 · 소', `${sz('대')} · ${sz('중')} · ${sz('소')}`) + '</div>' + (g.cats.length ? `<div class="ta-bar">${g.cats.map(c => `<i style="width:${c[1] / tot * 100}%;background:${TA_CAT_C[c[0]]}"></i>`).join('')}</div><div class="ta-bl">${g.cats.map(c => `<span><i style="background:${TA_CAT_C[c[0]]}"></i>${c[0]} ${Math.round(c[1] / tot * 100)}%</span>`).join('')}</div>` : '<p class="ta-nt">노트 내용이 부족합니다</p>'))}
+      ${box('up', '업데이트 분석', '<div class="ta-kg">' + kv('60일 업데이트', `${g.upd60}회${g.gap ? ` · ${g.gap}일 주기` : ''}`) + kv('규모 대 · 중 · 소', `${sz('대')} · ${sz('중')} · ${sz('소')}`) + '</div>' + (g.cats.length ? `<div class="ta-bar">${g.cats.map(c => `<i style="width:${c[1] / tot * 100}%;background:${TA_CAT_C[c[0]]}"></i>`).join('')}</div><div class="ta-bl">${g.cats.map(c => `<span><i style="background:${TA_CAT_C[c[0]]}"></i>${c[0]} ${Math.round(c[1] / tot * 100)}%</span>`).join('')}</div>` : '<p class="ta-nt">노트 내용이 부족합니다</p>') + '<p class="ta-nt">Google Play · App Store 합산</p>')}
       ${box('ma', '마케팅 분석', ok ? '<div class="ta-kg">' + kv('최근 14일 새 소재 투입', `${g.now14}개`) + kv('60일 UA 집행 구간', `${g.bands.length}회`) + kv('업데이트 동반 집행', `${g.ev.filter(e => e.strong).length} / ${g.ev.length}건`) + '</div>' : `<p class="ta-nt">${g.mk === 'wait' ? '아직 마케팅 추적 전입니다. 순번이 오면 자동으로 채워집니다.' : '광고 계정을 아직 찾지 못했습니다.'}</p>`)}</div></div>
     <div class="ta-hd" style="margin-top:18px"><h4>업데이트별 반응</h4><span>전 3일 평균 → 후 1~3일 평균 매출 순위</span></div>
     <div class="ta-tw"><table class="ta-t"><thead><tr><th>날짜</th><th>규모</th><th class="l">주요 내용</th><th>동반 소재</th><th>매출 변화</th><th>인기 변화</th><th>판정</th></tr></thead><tbody>${g.ev.slice(0, 6).map(e => `<tr><td>${taDay(e.d)}</td><td><span class="ta-sz ${e.size === '대' ? 'b' : e.size === '중' ? 'm' : ''}">${e.size}</span>${e.est ? ' <span class="muted text-[11px]">추정</span>' : ''}</td><td class="l w">${e.note ? escapeHtml(e.note) : '<span class="muted">노트 없음</span>'}</td><td>${e.cr == null ? `<span class="muted">${TA_MK[g.mk]}</span>` : `${e.cr}개`}</td><td>${e.dv == null ? '<span class="muted">측정 전</span>' : `${Math.round(e.b)} → ${Math.round(e.a)}위`}</td><td>${e.pdv == null ? '<span class="muted">-</span>' : taDelta(Math.round(e.pdv))}</td><td><b class="${e.res === '상승' ? 'rank-up' : e.res === '하락' ? 'rank-down' : 'muted'}">${e.res}</b></td></tr>`).join('') || '<tr><td colspan="7" class="muted">최근 업데이트 기록이 없습니다</td></tr>'}</tbody></table></div>`;
@@ -8838,7 +8846,8 @@ function taPick(pkg){ taSel = pkg; taPane = 'dt'; taPaint(); document.querySelec
 function taSetPane(k){ taPane = k; taPaint(); }
 function taPaint(){
   const G = taData.games, g = G.find(x => x.pkg === taSel) || G[0]; taSel = g.pkg;
-  document.getElementById('taRail').innerHTML = `<div class="ta-rh"><b>매출 TOP10</b><span>${taDay(taData.base)} 기준</span></div>` + G.map(x => `<button type="button" class="ta-ri ${x.pkg === taSel ? 'on' : ''}" aria-pressed="${x.pkg === taSel}" onclick="taPick('${escapeAttr(x.pkg)}')"><span class="rn">${x.rank}</span>${taIcon(x)}<span class="tt"><b>${escapeHtml(taShort(x))}</b><small>${taRk(x.s14)} → ${x.rank}위 ${taDelta(x.dr)}</small></span><i class="ta-dot ${TA_CASE[x.case][1]}" title="${TA_CASE[x.case][0]}"></i></button>`).join('');
+  const rl = Object.keys(TA_CASE).filter(k => G.some(x => x.case === k)).map(k => `<span><i class="ta-dot ${TA_CASE[k][1]}"></i>${TA_CASE[k][0]}</span>`).join('');   /* 점 색 범례 (12/22) */
+  document.getElementById('taRail').innerHTML = `<div class="ta-rh"><b>매출 TOP10</b><span>${taDay(taData.base)} 기준</span></div>` + G.map(x => `<button type="button" class="ta-ri ${x.pkg === taSel ? 'on' : ''}" aria-pressed="${x.pkg === taSel}" onclick="taPick('${escapeAttr(x.pkg)}')"><span class="rn">${x.rank}</span>${taIcon(x)}<span class="tt"><b>${escapeHtml(taShort(x))}</b><small>${taRk(x.s14)} → ${x.rank}위 ${taDelta(x.dr)}</small></span><i class="ta-dot ${TA_CASE[x.case][1]}" title="${TA_CASE[x.case][0]}"></i></button>`).join('') + `<div class="ta-rl">${rl}</div>`; document.getElementById('taRlN').innerHTML = rl;
   document.querySelectorAll('#taTabs button').forEach(b => b.classList.toggle('on', b.dataset.p === taPane));
   const pane = document.getElementById('taPane'), z = taData.pattern.size || {}, row = (k, v) => `<div class="ta-pr"><span>${k}</span><div><i style="width:${Math.min(100, v / 30 * 100)}%"></i></div><b>${v}/30</b></div>`;
   if(taPane === 'dt'){ pane.innerHTML = taDetailHtml(g); taFitChart(g); taBindChart(g); }
@@ -8868,7 +8877,7 @@ async function mkRenderTop(){
   setText('taAsof', `기준일 ${taData.base}`);
   const S = taSummary(taData.games);
   box.innerHTML = `<div class="card rounded-xl ta-sumb"><span class="q">이번 주 TOP10</span><span class="tx">${S.bar}</span><button type="button" aria-expanded="false" aria-controls="taSum" onclick="taToggleSum(this)">요약 펼치기</button></div><section class="card rounded-xl ta-sum" id="taSum" hidden>${S.full}</section>
-    <div class="ta-shell"><aside class="card rounded-xl ta-rail" id="taRail" aria-label="매출 TOP10"></aside><div class="min-w-0"><nav class="ta-tabs" id="taTabs" aria-label="상위권 분석 보기"><button type="button" data-p="dt" onclick="taSetPane('dt')">게임 분석</button><button type="button" data-p="bd" onclick="taSetPane('bd')">TOP10 비교</button><button type="button" data-p="pt" onclick="taSetPane('pt')">패턴 누적</button></nav><section class="card rounded-xl ta-pane" id="taPane"></section></div></div>`;
+    <div class="ta-shell"><aside class="card rounded-xl ta-rail" id="taRail" aria-label="매출 TOP10"></aside><div class="min-w-0"><div class="ta-rl" id="taRlN"></div><nav class="ta-tabs" id="taTabs" aria-label="상위권 분석 보기"><button type="button" data-p="dt" onclick="taSetPane('dt')">게임 분석</button><button type="button" data-p="bd" onclick="taSetPane('bd')">TOP10 비교</button><button type="button" data-p="pt" onclick="taSetPane('pt')">패턴 누적</button></nav><section class="card rounded-xl ta-pane" id="taPane"></section></div></div>`;
   taPaint();
 }
 /* ---------- 마케팅 동향 (11/18): 마케팅 추적 게임의 시장 단위 집행 흐름 ----------
@@ -8908,19 +8917,19 @@ async function mkRenderTrend(){
   if(currentView !== 'business' || mkSection !== 'debut') return;
   if(!D){ box.innerHTML = mkEmpty('마케팅 동향 데이터를 불러오지 못했습니다.'); return; }
   setText('mtrAsof', `기준일 ${D.base}`);
-  const T = D.fmt.reduce((s, f) => s + f[1], 0) || 1, K = D.kw.slice(0, 5), mx = Math.max(1, ...K.map(k => k.n));
+  const T = D.fmt.reduce((s, f) => s + f[1], 0) || 1, K = D.kw.slice(0, 5).sort((a, b) => b.games - a.games), mx = Math.max(1, ...K.map(k => k.games));   /* 막대 = 게임 수 (12/22) */
   box.innerHTML = `${mtrSummary(D)}
     <section class="card rounded-xl mtr-card"><div class="mtr-hd"><h3>이번 주 집행 순위</h3><div class="mtr-fl" id="mtrFl"></div></div><div class="mtr-tw"><table class="mtr-t"><thead><tr><th>#</th><th class="l">게임</th><th>집행 변화</th><th class="l">새 소재 (직전 7일 → 최근 7일)</th><th>Meta · Google</th><th>매출 7일</th><th>인기 7일</th><th>집행 중 소재</th></tr></thead><tbody id="mtrRows"></tbody></table></div><button type="button" class="mtr-more" id="mtrMore" onclick="mtrToggleAll()"></button></section>
     <section class="card rounded-xl mtr-card"><div class="mtr-hd"><h3>집행 달력</h3><span>최근 28일 · 날짜별 새 소재 수</span></div>${mtrHeat(D)}</section>
     <div class="mtr-two"><section class="card rounded-xl mtr-card"><div class="mtr-hd"><h3>소재 형식</h3><span>최근 7일</span></div><div class="mtr-st">${D.fmt.map(f => `<i style="width:${f[1] / T * 100}%;background:${MTR_FC[f[0]]}"></i>`).join('')}</div>${D.fmt.map(f => `<div class="mtr-fr"><span><i style="background:${MTR_FC[f[0]]}"></i>${f[0]}</span><b>${f[1]}개 · ${Math.round(f[1] / T * 100)}%</b></div>`).join('')}</section>
-      <section class="card rounded-xl mtr-card"><div class="mtr-hd"><h3>카피 키워드</h3><span>최근 14일 · 소재 문구 기준</span></div>${K.map(k => `<div class="mtr-kw"><span>${escapeHtml(k.k)}</span><span class="t"><i style="width:${k.n / mx * 100}%"></i></span><b>${k.games}개 게임</b><small>“${escapeHtml(k.ex)}”</small></div>`).join('') || mkEmpty('수집된 문구가 없습니다.')}</section></div>
+      <section class="card rounded-xl mtr-card"><div class="mtr-hd"><h3>카피 키워드</h3><span>최근 14일 · 소재 문구 기준</span></div>${K.map(k => `<div class="mtr-kw"><span>${escapeHtml(k.k)}</span><span class="t"><i style="width:${k.games / mx * 100}%"></i></span><b>${k.games}개 게임</b><small>“${escapeHtml(k.ex)}”</small></div>`).join('') || mkEmpty('수집된 문구가 없습니다.')}</section></div>
     <section class="card rounded-xl mtr-card"><div class="mtr-hd"><h3>장기 집행 소재</h3><span>지금도 집행 중인 소재 중 게임별 최장기</span></div><div class="mtr-gal">${D.best.map(a => `<button type="button" class="mtr-cr" data-game="${escapeAttr(a.game)}"><span class="im"><img src="${escapeAttr(a.thumb)}" alt="" loading="lazy" onerror="this.remove()"><span class="dy">${a.days}일</span></span><span class="bd"><b>${escapeHtml(mtrShort(a.game))}</b><small>${a.media} · ${a.fmt}</small><em>${escapeHtml(a.text) || '문구 없는 소재'}</em></span></button>`).join('')}</div></section>
     <p class="mtr-nt">소재 수는 집행 규모를 추정하는 지표이며 실제 집행 금액이 아닙니다. 마케팅 추적 중인 게임 기준이고, Google 최근 소재는 수집 시점에 따라 적게 잡힐 수 있습니다.</p>`;
   mtrTable();
 }
 /* 신작 동향 > 최근 출시 신작 성과: 출시 30일 안에 매출 TOP100에 든 게임 (Play 출시일 기준 · 신작 DB와 연결하지 않음) */
 const MTR_PERF = { '상위 안착': 'var(--mtr-po)', '중위 안착': 'var(--mtr-pu2)', '관찰 중': 'var(--mtr-dn)', '진입 후 이탈': 'var(--mtr-sa)', '즉시 이탈': 'var(--mtr-mu)' };
-function mtrSpark(s){ const w = 180, h = 30, x = i => 2 + i / 29 * (w - 4), y = r => 2 + Math.log(r) / Math.log(100) * (h - 4); let d = '', on = false; s.forEach((r, i) => { if(r){ d += `${on ? 'L' : 'M'}${x(i).toFixed(1)} ${y(r).toFixed(1)}`; on = true; } else on = false; }); return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${w}" y1="${y(30)}" y2="${y(30)}" stroke="var(--line)" stroke-dasharray="3 3"/><path d="${d}" fill="none" stroke="var(--mtr-pu2)" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>`; }
+function mtrSpark(s){ const w = 180, h = 46, x = i => 2 + i / 29 * (w - 4), y = r => 2 + (Math.sqrt(r) - 1) / 9 * (h - 4); let d = '', on = false; s.forEach((r, i) => { if(r){ d += `${on ? 'L' : 'M'}${x(i).toFixed(1)} ${y(r).toFixed(1)}`; on = true; } else on = false; }); return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${w}" y1="${y(30)}" y2="${y(30)}" stroke="var(--line)" stroke-dasharray="3 3"/><path d="${d}" fill="none" stroke="var(--mtr-pu2)" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>`; }
 async function mkRenderRelPerf(){
   const box = document.getElementById('relPerf'), D = await mtrGet(), P = D?.debut;
   if(!box || !P?.list?.length){ box?.classList.add('hidden'); return; }
@@ -9758,7 +9767,7 @@ const SBS = (() => {
       + `<span class="sbs-go" title="${escapeAttr(`${COUNTRIES[L.c].name} · ${STORES[L.st].name} 기준 상세`)}">${GO}</span></div>`;
   }
   function steamHtml(g, i){
-    const th = g.img ? `<img class="sbs-th" src="https://shared.akamai.steamstatic.com/store_item_assets/${escapeAttr(g.img)}" alt="" onerror="this.style.visibility='hidden'">` : '<span class="sbs-th"></span>';
+    const th = g.img ? `<img class="sbs-th" src="https://shared.akamai.steamstatic.com/store_item_assets/${escapeAttr(g.img)}" alt="" data-t="${thumbCh(g.n)}" onerror="thumbErr(this)">` : `<span class="sbs-th">${thumbCh(g.n)}</span>`;
     const nm = nz(g.n).includes(nz(q)) || !g.e ? g.n : g.e, pb = !g.pub || g.pub === g.dev ? g.dev : `${g.dev} · ${g.pub}`;   /* 스팀: 개발 · 배급 (같으면 하나) */
     return `<div class="sbs-it" role="option" data-i="${i}">${th}<span class="sbs-tx"><span class="sbs-nm">${hl(nm, q)}</span><span class="sbs-sub"><span class="pf">${PF.steam}</span><span class="pb" title="${escapeAttr(pb)}">${escapeHtml(pb)}</span></span></span><span class="sbs-go" title="스팀 상세">${GO}</span></div>`;
   }
