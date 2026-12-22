@@ -41,10 +41,13 @@ HEX = {
     # 뉴트럴: 배경 → 흰/연회색, 글자 → 진회색
     '#15191c': '#f1f5f9', '#16191c': '#eef2f6', '#191d20': '#f7f8fa', '#1b1f22': '#f8fafc', '#1b2024': '#ffffff', '#1e2327': '#fafbfc',
     '#202428': '#ffffff', '#202529': '#ffffff', '#22272b': '#f8fafc', '#25292d': '#f8fafc', '#292e32': '#f8fafc', '#292f33': '#f1f5f9',
-    '#2b3034': '#eef2f6', '#2b3236': '#e8ecf2', '#343a3e': '#e2e8f0', '#50575c': '#cbd5e1', '#6f767b': '#94a3b8', '#8a9298': '#64748b',
+    '#2b3034': '#eef2f6', '#2b3236': '#e8ecf2', '#343a3e': '#e2e8f0', '#50575c': '#cbd5e1', '#6f767b': '#7d7c78', '#8a9298': '#64748b',
     '#929ba1': '#64748b', '#a0a7ad': '#64748b', '#c3c7ca': '#334155', '#dfe1e3': '#273449', '#e8eaed': '#1e293b', '#f0f1f2': '#1e293b', '#f7f8f8': '#0f172a',
     # 보라: 다크 바탕 위 밝은 보라 글자 → 진한 보라, 보라 틴트 바탕 → 연보라
     '#a59aff': '#5b4fe0', '#d2ccff': '#4b40c8', '#bdb5ff': '#4b40c8', '#302d4d': '#ece9ff',
+    # 12/22: 흰 바탕에서 흐리던 글자 (안내 회색 · 사전예약/업데이트 보라 · 뉴스 플랫폼 태그 · 분홍)
+    '#8b9297': '#64748b', '#8b9298': '#64748b', '#8b9196': '#64748b', '#8b80f9': '#5b4fe0', '#a99ffb': '#5b4fe0', '#7c6cf0': '#5b4fe0',
+    '#2f9e8f': '#0f766e', '#e08a2f': '#b45309', '#f472b6': '#db2777', '#f9a8d4': '#be185d',
     # 의미색 (매출·인기·상승·하락·신작 등): 흰 바탕에서 읽히는 진한 값
     '#fbbf24': '#d97706', '#2dd4bf': '#0d9488', '#f87171': '#dc2626', '#60a5fa': '#2563eb', '#a78bfa': '#7c3aed', '#fb7185': '#e11d48',
     '#34d399': '#059669', '#86efac': '#15803d', '#fcd34d': '#b45309', '#fde68a': '#92400e', '#93c5fd': '#1d4ed8', '#fca5a5': '#b91c1c',
@@ -89,7 +92,7 @@ once('</head>', """<style>/* 라이트 보정 (tools/build_light.py) */
 #view-steam, #steamPanel { --stm-h2:#b9b1f7; --stm-h3:#e2deff; --stm-ln:#dfe3e9; --stm-s1:#5b4fe0; --stm-s2:#008f80; --stm-s3:#c2700a; --stm-gb:rgba(16,24,40,.022); --stm-gl:rgba(16,24,40,.08); --stm-hb:transparent; --stm-hl:#e2e8f0; }
 #view-steam .card { border-color:#e2e8f0 !important; box-shadow:0 1px 3px rgba(0,0,0,.03) !important; } .stm-tb th { color:rgb(30,41,59) !important; font-weight:700; border-bottom-width:1.5px; }
 :root { --filter-bg:#ffffff; --filter-border:#cbd5e1; --filter-border-hover:rgb(148,163,184); --filter-focus-border:#6366f1; --filter-focus-ring:rgba(99,102,241,.16); --filter-label:rgb(100,116,139); --filter-text:rgb(30,41,59); --filter-placeholder:rgb(148,163,184); }   /* 필터 색 (전 페이지) */   /* rgb(): 아래 '따뜻한 회색' 치환에서 빼려고 */
-#stmTabs .mk-sec.on { color:#5046c8; }   /* 선택 탭 글자: 다크용 연보라가 흰 바탕에서 안 보임 */
+.mk-sec.on { color:#5046c8; }   /* 선택 탭 글자: 다크용 연보라가 흰 바탕에서 안 보임 */
 #steamPanel:not(.translate-x-full) { box-shadow:-12px 0 32px rgba(16,24,40,.12) !important; }
 /* 테마 스위치: 밝은 바탕 위 흰 캡슐 */
 .theme-seg { background:#eef2f6; border-color:#e2e8f0; } .theme-seg .ts-knob { background:#ffffff; box-shadow:0 1px 2px rgba(15,23,42,.12); }

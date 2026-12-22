@@ -83,6 +83,10 @@ let STORE = (() => {
   return v;
 })();
 let SSFX = STORES[STORE].sfx;
+/* 주소 (12/22): #화면 뒤에 열려 있는 상세를 붙임 — /game/패키지/gp|ios/나라 · /new/신작키 · /app/스팀번호. 화면 주소를 읽을 때는 navBase() */
+const NAV_RE = /^(.*?)\/(game|new|app)\/(.+)$/;
+function navSub(){ const m = location.hash.match(NAV_RE); return m ? { kind: m[2], id: m[3] } : null; }
+function navBase(){ const m = location.hash.match(NAV_RE); return m ? (m[1] === '#' ? '' : m[1]) : location.hash; }
 let scopeSeq = 0;   /* 전환할 때마다 +1: 이전 나라·스토어로 보낸 요청이 늦게 와도 버리기 위한 번호 */
 document.documentElement.classList.add('no-anim');   /* 첫 그림 동안 메뉴 펼침 애니메이션 끔 (새로고침·전환 때 메뉴가 흔들리지 않게) */
 /* 나라·스토어별 순위 시트 이름 */
@@ -97,11 +101,10 @@ function setScope(c, st, view){
   const u = new URL(location.href);
   if(c === 'kr') u.searchParams.delete('c'); else u.searchParams.set('c', c);
   if(st === 'gp') u.searchParams.delete('s'); else u.searchParams.set('s', st);
-  const cur = location.hash.slice(1).split('?')[0];
-  u.hash = view ? view : ((c !== 'kr' || st !== 'gp') && KR_ONLY_VIEWS.includes(cur) ? '' : location.hash);
+  const cur = navBase().slice(1).split('?')[0];
+  u.hash = view ? view : ((c !== 'kr' || st !== 'gp') && KR_ONLY_VIEWS.includes(cur) ? '' : navBase());
   document.querySelectorAll('.sc-cty button').forEach(b => b.classList.toggle('on', b.dataset.c === c));
   document.querySelectorAll('.sc-store button').forEach(b => b.classList.toggle('on', b.dataset.s === st));
-  try{ if(typeof mkSection !== 'undefined') sessionStorage.setItem('gmi.mkSection', mkSection); }catch(e){}
   const ld = document.getElementById('viewLoading');   /* 새 화면이 뜰 때까지 본문(필터 줄 아래)만 '읽는 중' */
   if(ld){ document.getElementById('viewLoadingTx').textContent = `${COUNTRIES[c].name} · ${STORES[st].name} 데이터 읽는 중…`; if(typeof vlPlace === 'function') vlPlace(); ld.classList.remove('hidden'); }
   location.href = u.toString();   /* 화면 곳곳의 캐시가 섞이지 않게 새로 불러온다 */
@@ -240,7 +243,7 @@ body { background:var(--bg); font-family:'Pretendard Variable',Pretendard,-apple
 /* 하위 메뉴 (시장 분석): 아이콘 중심선 위치에 세로선, 선택 항목은 보라 글자 + 굵은 선 */
 /* 주간 리포트: 메뉴와 같은 모양, 새 리포트면 NEW (접힘 상태는 아이콘 모서리) */
 .sb-rep { margin-top:4px; }
-.sb-rep .hd-new, .sb-hot .hd-new, .sb-upd .hd-new { margin-left:auto; margin-right:10px; min-width:33px; text-align:center; }   /* NEW · HOT 글자 폭이 달라도 배지 크기 같게 */   /* 마케팅 추적 HOT: 신규 기능이라 당분간 고정 표시 (11/06) */
+.sb-rep .hd-new, .sb-upd .hd-new { margin-left:auto; margin-right:10px; min-width:33px; text-align:center; }   /* 글자 폭이 달라도 배지 크기 같게 */
 .sb-cnt { margin-left:auto; margin-right:12px; font-size:11px; font-weight:600; color:#6f767b; }
 .sb-chev { margin-left:auto; margin-right:10px; display:inline-flex; }
 .sb-chev svg { width:15px; height:15px; transition:transform .22s ease; }
@@ -322,7 +325,7 @@ html.sb-mini .sbs-box:not(.float) i { font-size:14px; }
 .sbs-foot b { font-weight:600; color:#a0a7ad; }
 html.sb-mini .sb-group:not(:first-child)::after { content:''; position:absolute; left:8px; right:8px; top:50%; border-top:1px solid #292f33; }
 html.sb-mini .sb-group.raw::before { display:none; }
-html.sb-mini .sb-rep .hd-new, html.sb-mini .sb-hot .hd-new, html.sb-mini .sb-upd .hd-new { min-width:0; position:absolute; top:3px; right:2px; margin:0; padding:0 3px; font-size:9px; line-height:14px; }
+html.sb-mini .sb-rep .hd-new, html.sb-mini .sb-upd .hd-new { min-width:0; position:absolute; top:3px; right:2px; margin:0; padding:0 3px; font-size:9px; line-height:14px; }
 /* 넓은 화면은 사이드바가 시장 분석 섹션 메뉴 역할 → 페이지 안 탭은 숨김 (좁은 화면은 그대로) */
 #mkSectionTabs { display:none; }
 /* 섹션이 다른 화면처럼 위 바 바로 아래(같은 간격)에서 시작 */
@@ -542,6 +545,8 @@ select option { background-color: #202428; color: #e8eaed; }
 .cal-tag { font-size:11px; font-weight:600; line-height:16px; border-radius:3px; padding:0 4px; flex-shrink:0; white-space:nowrap; color:#a0a7ad; background:rgba(52,58,62,.6); }
 .cal-tag.t-test { color:#fbbf24; background:rgba(245,158,11,.15); }
 .cal-tag.t-early { color:#7dd3fc; background:rgba(56,189,248,.15); }
+.cal-tag.t-popup { color:#a78bfa; background:rgba(167,139,250,.15); }
+.cal-item .cal-tag { max-width:45%; overflow:hidden; text-overflow:ellipsis; }   /* 태그가 길어도 칸 밖으로 넘치지 않게 */
 /* 1280px 미만 달력 칸은 이름이 우선: 부가 태그(원문 유형·플랫폼)는 미리보기 카드와 목록형에서 확인 */
 @media (max-width:1279px) { .cal-item .cal-tag.minor { display:none; } }
 .cal-item.hit, .cal-row.hit { background:rgba(98,87,232,.2); box-shadow:inset 0 0 0 1px rgba(165,154,255,.7); }
@@ -679,8 +684,11 @@ select option { background-color: #202428; color: #e8eaed; }
 .mka-cut { border-top-left-radius:0; border-bottom-left-radius:0; }
 .mka-new { color:#60a5fa; } .mka-end { color:#8b9196; }
 /* TODAY 신호 (11/12) */
+.rk-sp { flex:none; width:72px; } @media (max-width:639px){ .rk-sp { width:44px; } }   /* 일간 순위 2주 선 (12/22) */
 .mka-sp { display:block; width:100%; height:22px; overflow:visible; } .mka-sp path { fill:none; stroke-width:1.6; vector-effect:non-scaling-stroke; stroke-linecap:round; stroke-linejoin:round; }
-.mka-in { flex-shrink:0; white-space:nowrap; font-size:10px; font-weight:700; line-height:16px; padding:0 6px; border-radius:4px; color:white; background:#7c3aed; }
+.mka-c0 { width:30px; } .mka-c1 { width:20%; } .mka-c2 { width:86px; } .mka-c3 { width:58px; } .mka-c4 { width:84px; }
+@media (max-width:639px){ .mka-td .mka-w, .mka-c1, .mka-c2 { display:none; } .mka-c0 { width:24px; } .mka-c3 { width:44px; } .mka-c4 { width:72px; } .mka-td :is(th, td) { padding-left:4px; padding-right:4px; } }   /* 휴대폰: 개발사 · 2주 순위 칸을 빼 게임 이름 자리를 확보 (12/22) */
+.mka-in { display:inline-block; margin-top:2px; flex-shrink:0; white-space:nowrap; font-size:10px; font-weight:700; line-height:16px; padding:0 6px; border-radius:4px; color:white; background:#7c3aed; }
 .mka-n7 { font-weight:700; color:var(--c-up); } .mka-none { font-size:10.5px; color:#8b9298; white-space:nowrap; }
 /* 업데이트한 날 (11/17) */
 .mka-ov-lg { display:inline-flex; align-items:center; gap:12px; font-size:11px; font-weight:600; } .mka-ov-lg > span { display:inline-flex; align-items:center; gap:5px; }   /* 요약 미니 차트 범례 (11/17): 업데이트 · 인기 순위 · 소재 투입만 */
@@ -1256,6 +1264,9 @@ html.panel-lock { overflow: hidden; }
 .gd-sh-nav:hover { background:#292f33; color:#fff; } .gd-sh-nav.l { left:-14px; } .gd-sh-nav.r { right:-14px; }
 .gd-sh-nav[disabled] { opacity:0; pointer-events:none; }
 .gd-desc-box { max-height:260px; overflow:auto; border:1px solid var(--line); border-radius:12px; padding:14px 16px; background:rgba(32,36,40,.6); font-size:13px; line-height:1.75; color:#c3c7ca; white-space:pre-line; }
+.gd-desc-box.fold { max-height:122px; overflow:hidden; -webkit-mask-image:linear-gradient(#000 60%, transparent); mask-image:linear-gradient(#000 60%, transparent); }
+#gdDesc:not(.fold) { max-height:none; }
+.gd-sum-ch { height:200px; } @media (max-width:639px){ .gd-sum-ch { height:170px; } }
 .gd-rate { border:1px solid var(--line); border-radius:12px; padding:16px; background:rgba(32,36,40,.6); }
 .gd-rate-cap { display:flex; align-items:baseline; justify-content:space-between; gap:8px; font-size:12px; color:#a0a7ad; margin-bottom:7px; } .gd-rate-cap small { font-size:11px; white-space:nowrap; }
 .gd-rate-num { font-size:26px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
@@ -1520,8 +1531,8 @@ html[data-theme="light"] .theme-seg:not(.to-dark) button[data-t="light"], html[d
     <div class="sb-group">모니터링</div>
     <button class="sb-item" data-view="dashboard" onclick="switchView('dashboard')" data-tip="일간 요약"><i data-lucide="gauge"></i><span class="sb-tx">일간 요약</span></button>
     <button id="reportBtn" class="sb-item sb-rep kr-only" data-view="report" onclick="openReport()" data-tip="주간 리포트"><i data-lucide="file-chart-column"></i><span class="sb-tx">주간 리포트</span><span id="reportNew" class="hd-new hidden">NEW</span></button>
-    <button class="sb-item sb-hot kr-only" data-view="ads" onclick="switchView('ads')" data-tip="마케팅 추적"><i data-lucide="megaphone"></i><span class="sb-tx">마케팅 추적</span><span class="hd-new">HOT</span></button>
-    <button class="sb-item sb-hot" data-view="steam" onclick="switchView('steam')" data-tip="스팀 차트"><i class="fa-brands fa-steam"></i><span class="sb-tx">스팀 차트</span><span class="hd-new">HOT</span></button>
+    <button class="sb-item kr-only" data-view="ads" onclick="switchView('ads')" data-tip="마케팅 추적"><i data-lucide="megaphone"></i><span class="sb-tx">마케팅 추적</span></button>
+    <button class="sb-item" data-view="steam" onclick="switchView('steam')" data-tip="스팀 차트"><i class="fa-brands fa-steam"></i><span class="sb-tx">스팀 차트</span></button>
     <button class="sb-item watch-ui" data-view="watch" onclick="switchView('watch')" data-tip="관심 게임"><i data-lucide="star"></i><span class="sb-tx">관심 게임</span><span id="sbWatchN" class="sb-tx sb-cnt"></span></button>
     <div class="sb-group raw">분석</div>
     <button class="sb-item" data-view="global" onclick="switchView('global')" data-tip="글로벌 순위"><i data-lucide="globe"></i><span class="sb-tx">글로벌 순위</span></button>
@@ -1547,10 +1558,10 @@ html[data-theme="light"] .theme-seg:not(.to-dark) button[data-t="light"], html[d
   </nav>
 </aside>
 <script>(() => {   /* 첫 그림부터 메뉴 상태를 맞춤 (sbSync 는 데이터를 읽기 시작할 때 다시 맞춤) */
-  const h = location.hash.slice(1).split('?')[0] || 'dashboard', nav = document.querySelector('.side-nav');
-  const sub = h === 'business' ? nav.querySelector('#sbBiz .sb-sub button') : nav.querySelector(`.sb-sub [data-go="${h}"]`);
+  const h = navBase().slice(1).split('?')[0] || 'dashboard', nav = document.querySelector('.side-nav');
+  const sub = h.startsWith('business') ? nav.querySelector(`#sbBiz .sb-sub [data-go="biz:${{ 'business-top': 'change', 'business-marketing': 'debut', 'business-releases': 'releases' }[h] || 'structure'}"]`) : nav.querySelector(`.sb-sub [data-go="${h}"]`);
   const wrap = sub && sub.closest('.sb-wrap');
-  if(wrap){ wrap.classList.add('open'); wrap.firstElementChild.classList.add('active'); if(h !== 'business') sub.classList.add('on'); }
+  if(wrap){ wrap.classList.add('open'); wrap.firstElementChild.classList.add('active'); sub.classList.add('on'); }
   else nav.querySelector(`.sb-item[data-view="${h}"]`)?.classList.add('active');
   try{ const n = (JSON.parse(localStorage.getItem('gmi.watchlist.v2') || '[]') || []).length; if(n) document.getElementById('sbWatchN').textContent = n; }catch(e){}
 })();</script>
@@ -1562,7 +1573,7 @@ html[data-theme="light"] .theme-seg:not(.to-dark) button[data-t="light"], html[d
 <div id="topBar" class="top-bar">
   <button type="button" onclick="sbDrawer(true)" class="tb-menu hd-btn hd-icon" aria-label="메뉴 열기"><i data-lucide="menu"></i></button>
   <div id="tbCrumb" class="tb-crumb"></div>
-  <script>try{ const [h, html] = JSON.parse(sessionStorage.getItem('gmi.crumb') || '[]'); if(h === location.hash.split('?')[0] && html) document.getElementById('tbCrumb').innerHTML = html; }catch(e){}</script>
+  <script>try{ const [h, html] = JSON.parse(sessionStorage.getItem('gmi.crumb') || '[]'); if(h === navBase().split('?')[0] && html) document.getElementById('tbCrumb').innerHTML = html; }catch(e){}</script>
   <div class="tb-right">
     <div id="themeSeg" class="theme-seg" role="group" aria-label="테마">
       <span class="ts-knob" aria-hidden="true"></span>
@@ -1910,7 +1921,7 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
     <section id="mkRelKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></section>
     <!-- 이번 주 신작: 앞으로 7일 모바일 신작 (넓은 화면 4칸 × 2줄) -->
     <section id="upcomingSection" class="card rounded-xl px-4 py-3">
-      <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2 mb-2.5"><i class="fa-regular fa-calendar-plus t-new"></i>이번 주 신작 <span id="upcomingSub" class="text-xs muted font-normal"></span></h2>
+      <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2 mb-2.5"><i class="fa-regular fa-calendar-plus t-new"></i>이번 주 모바일 신작 <span id="upcomingSub" class="text-xs muted font-normal"></span></h2>
       <div id="upcomingList"><div class="text-xs muted py-2">불러오는 중...</div></div>
     </section>
     <section id="relPerf" class="card rounded-xl p-5 hidden"></section>
@@ -2033,7 +2044,7 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
 
   <div id="calGridWrap" class="card rounded-xl p-4" style="background:#202529">
     <div class="cal-hdr">
-      <div class="sun">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="sat">토</div>
+      <div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="sat">토</div><div class="sun">일</div>
     </div>
     <div id="calGridBody" class="cal-board"></div>
   </div>
@@ -2279,7 +2290,7 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
 <!-- GAME DETAIL SIDE PANEL (매출·인기 순위 데이터) -->
 <div id="steamOverlay" class="fixed inset-0 bg-black/70 z-40 hidden opacity-0 transition-opacity duration-300"></div>
 <div id="steamPanel" class="fixed top-0 right-0 w-full max-w-[520px] h-full bg-slate-900 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 overflow-y-auto thin-scroll border-l border-slate-700" style="visibility:hidden" role="dialog" aria-label="스팀 게임 상세"></div>
-<div id="detailOverlay" class="fixed inset-0 bg-black/70 z-40 hidden opacity-0 transition-opacity duration-300" onclick="closeGameDetail()"></div>
+<div id="detailOverlay" class="fixed inset-0 bg-black/70 z-40 hidden opacity-0 transition-opacity duration-300" onclick="gdClose()"></div>
 <div id="detailPanel" class="fixed top-0 right-0 w-full max-w-[520px] h-full bg-slate-900 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 overflow-y-auto thin-scroll border-l border-slate-700 flex flex-col" role="dialog" aria-labelledby="detailTitle">
   <div class="gd-hd px-5 pt-4 pb-3 border-b border-slate-800 sticky top-0 bg-slate-900/95 backdrop-blur z-20">
     <img id="detailAppIcon" src="" class="gd-hd-ic object-cover bg-slate-800 hidden shrink-0 shadow" alt="">
@@ -2293,7 +2304,7 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
       <button id="detailWatchBtn" type="button" onclick="mkWatchToggle(detailCurrentName, detailPkg, document.getElementById('detailAppIcon').src)" class="cal-today-btn watch-ui" aria-pressed="false"><i class="fa-regular fa-star mr-1"></i>관심 게임</button>
     </div>
     <span class="gd-hd-sep" aria-hidden="true"></span>
-    <button onclick="closeGameDetail()" class="gd-hd-x text-slate-400 hover:text-white shrink-0 p-1" aria-label="닫기 (Esc)"><i class="fa-solid fa-xmark text-xl"></i></button>
+    <button onclick="gdClose()" class="gd-hd-x text-slate-400 hover:text-white shrink-0 p-1" aria-label="닫기 (Esc)"><i class="fa-solid fa-xmark text-xl"></i></button>
   </div>
 
   <div class="gd-body flex-1">
@@ -2310,6 +2321,15 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
     <div id="gdBusy" class="gd-busy hidden" aria-live="polite"><span><i class="fa-solid fa-circle-notch fa-spin mr-2 text-indigo-400"></i><span id="gdBusyTx">불러오는 중…</span></span></div>
     <!-- 요약: 현재 순위·평점 / 마켓 정보 / 스크린샷 / 설명 + 평점 -->
     <div id="gdPgSum" class="gd-page space-y-6">
+      <section id="gdSum30" class="hidden">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2">
+          <h4 class="gd-h" style="margin-bottom:0">최근 30일 순위</h4>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold t-sales"><i class="inline-block w-5 border-t-2 border-[#fbbf24]"></i>매출</span>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold t-pop"><i class="inline-block w-5 border-t-2 border-dashed border-[#2dd4bf]"></i>인기</span>
+          <button type="button" class="ml-auto text-[12px] font-semibold text-indigo-300 hover:text-indigo-200" onclick="gdGo('gdRank')">순위 · 평점 ›</button>
+        </div>
+        <div class="gd-sum-ch card rounded-xl p-2.5"><canvas id="gdSumChart"></canvas></div>
+      </section>
       <section class="space-y-3">
         <div class="grid grid-cols-3 gap-2" id="detailKpis"></div>
         <div id="detailContext" class="text-[12px] text-slate-300"></div>
@@ -2326,7 +2346,8 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
       <div class="gd-dr">
         <section id="gdDescWrap" class="hidden min-w-0">
           <h4 class="gd-h">게임 설명 <span class="text-[11px] muted font-normal ml-1 gd-store-nm">구글 플레이</span></h4>
-          <div id="gdDesc" class="gd-desc-box thin-scroll"></div>
+          <div id="gdDesc" class="gd-desc-box thin-scroll fold"></div>
+          <button type="button" id="gdDescMore" class="mt-2 text-[12px] font-semibold text-indigo-300 hover:text-indigo-200" onclick="gdDescFold(!document.getElementById('gdDesc').classList.contains('fold'))">설명 펼치기</button>
         </section>
         <section class="min-w-0">
           <h4 class="gd-h" id="gdRateT">다운로드 &amp; 평점</h4>
@@ -2372,7 +2393,7 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
 </div>
 
 <!-- NEW RELEASE DETAIL PANEL (신작 DB) -->
-<div id="releaseDetailOverlay" class="fixed inset-0 bg-black/70 z-40 hidden opacity-0 transition-opacity duration-300" onclick="closeReleaseDetail()"></div>
+<div id="releaseDetailOverlay" class="fixed inset-0 bg-black/70 z-40 hidden opacity-0 transition-opacity duration-300" onclick="relClose()"></div>
 <div id="releaseDetailPanel" class="fixed top-0 right-0 w-full max-w-[520px] h-full bg-slate-900 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 overflow-y-auto thin-scroll border-l border-slate-700 flex flex-col" role="dialog" aria-labelledby="releaseDetailTitle">
   <div class="gd-hd px-5 pt-4 pb-3 border-b border-slate-800 sticky top-0 bg-slate-900/95 backdrop-blur z-20">
     <img id="releaseDetailIcon" src="" class="gd-hd-ic object-cover bg-slate-800 hidden shrink-0 shadow" alt="">
@@ -2385,7 +2406,7 @@ document.querySelectorAll('.sc-store button').forEach(b => { const on = b.datase
       <button type="button" id="releaseNextBtn" onclick="releaseNav(1)" class="cal-today-btn" aria-label="다음 신작 (→)">다음<i class="fa-solid fa-chevron-right ml-1.5"></i></button>
     </div>
     <span class="gd-hd-sep" aria-hidden="true"></span>
-    <button onclick="closeReleaseDetail()" class="gd-hd-x text-slate-400 hover:text-white shrink-0 p-1" aria-label="닫기 (Esc)"><i class="fa-solid fa-xmark text-xl"></i></button>
+    <button onclick="relClose()" class="gd-hd-x text-slate-400 hover:text-white shrink-0 p-1" aria-label="닫기 (Esc)"><i class="fa-solid fa-xmark text-xl"></i></button>
   </div>
 
   <div class="p-5 space-y-6 flex-1 rel-body">
@@ -3215,8 +3236,7 @@ function sbSync(){
   if(!document.getElementById('detailPanel').classList.contains('translate-x-full') && detailCurrentName)
     crumb = crumb.replace(/<b>(.*?)<\/b>/, '<span class="tb-par">$1</span>') + `${chev}<b>${escapeHtml(detailCurrentName)}</b>`;
   document.getElementById('tbCrumb').innerHTML = `<span class="tb-ic">${icon}</span>` + crumb;
-  if(currentView === 'business') history.replaceState(null, '', key === 'monthly' ? '#monthly' : '#business');
-  try{ sessionStorage.setItem('gmi.crumb', JSON.stringify([location.hash.split('?')[0], document.getElementById('tbCrumb').innerHTML])); }catch(e){}
+  try{ sessionStorage.setItem('gmi.crumb', JSON.stringify([navViewHash().split('?')[0], document.getElementById('detailPanel').classList.contains('translate-x-full') ? document.getElementById('tbCrumb').innerHTML : ''])); }catch(e){}
 }
 /* 접힌 상태 플라이아웃: 마우스를 올린 그룹의 하위 메뉴를 오른쪽에 */
 let sbFlyTimer = null;
@@ -3256,6 +3276,87 @@ function viewBusyUntil(work){
   viewBusy(true);
   Promise.race([Promise.allSettled(work), new Promise(r => setTimeout(r, 8000))]).then(() => { if(t === viewBusyToken) viewBusy(false); });
 }
+/* ---------- 주소 · 뒤로 가기 (12/22) ----------
+   화면을 옮기거나 상세를 열면 방문 기록이 하나씩 쌓여 뒤로 가기가 됨. state.d = 상세를 몇 번 이어 열었는지 (닫기 단추는 그만큼 뒤로) */
+const BIZ_HASH = { monthly: '#monthly', structure: '#business', change: '#business-top', debut: '#business-marketing', releases: '#business-releases' };
+let navReady = false, navPop = false, navSeq = 0;   /* navReady: 첫 화면이 뜬 뒤부터 기록 · navPop: 뒤로 가기로 화면을 맞추는 중 */
+const navPath = () => location.pathname + location.search;
+function navBiz(){ const h = navBase().split('?')[0]; return Object.keys(BIZ_HASH).find(k => BIZ_HASH[k] === h) || ''; }
+/* 지금 화면의 주소 (리포트 · 스팀은 ?뒤 상태 유지) */
+function navViewHash(){
+  if(currentView === 'dashboard') return '';
+  if(currentView === 'business') return BIZ_HASH[mkSection];
+  const b = navBase();
+  return (currentView === 'report' && b.startsWith('#report')) || (currentView === 'steam' && b.startsWith('#steam?')) ? b : `#${currentView}`;
+}
+/* 화면 안 상태(비교 게임 · 리포트 주 · 스팀 태그)만 바뀜: 기록을 쌓지 않고 주소만, 열린 상세는 그대로 */
+function navKeep(hash){ const p = navSub(); history.replaceState(history.state, '', navPath() + (p ? `${hash || '#'}/${p.kind}/${p.id}` : hash)); }
+function navSet(hash){
+  if(navPop) return;
+  if(!navReady){ navKeep(hash); return; }
+  if(location.hash !== hash) history.pushState({ d: 0 }, '', navPath() + hash);
+}
+/* 상세 열기: same = 같은 상세 안에서 바뀜(나라 전환 · 이전/다음 신작) */
+function navPanel(kind, id, same){
+  const p = navSub(), to = `${navBase() || '#'}/${kind}/${id}`, d = history.state?.d || 0;
+  if(location.hash === to) return;
+  if(same && p?.kind === kind) history.replaceState({ d }, '', navPath() + to);
+  else history[navReady ? 'pushState' : 'replaceState']({ d: p ? (d ? d + 1 : 0) : 1 }, '', navPath() + to);
+}
+/* 상세를 닫기 단추 · 바깥 · Esc 로 닫음: 연 만큼 뒤로 (링크로 바로 들어왔으면 주소만 정리) */
+function navPanelClose(){
+  if(!navSub()) return;
+  const d = history.state?.d || 0;
+  if(d) history.go(-d); else history.replaceState({ d: 0 }, '', navPath() + navBase());
+}
+const panelOpen = id => !document.getElementById(id).classList.contains('translate-x-full');
+const gdNavId = (pkg, name, st, c) => `${pkg || '~' + encodeURIComponent(name)}/${st}/${c}`;
+function gdClose(){ closeGameDetail(); navPanelClose(); }
+function relClose(){ closeReleaseDetail(); navPanelClose(); }
+/* 주소에 적힌 상세를 열고, 아닌 것은 닫음 */
+async function navShowPanel(){
+  const p = navSub(), seq = ++navSeq;
+  if(p?.kind !== 'game' && panelOpen('detailPanel')) closeGameDetail();
+  if(p?.kind !== 'new' && panelOpen('releaseDetailPanel')) closeReleaseDetail();
+  if(p?.kind !== 'app') STM.close();
+  if(!p) return;
+  if(p.kind === 'app'){ STM.openGame(p.id); return; }
+  if(p.kind === 'new'){
+    let key = ''; try{ key = decodeURIComponent(p.id); }catch(e){}
+    if(panelOpen('releaseDetailPanel') && releaseCurrentKey === key) return;
+    for(let i = 0; i < 40 && !rawStore.newReleases; i++) await new Promise(r => setTimeout(r, 250));   /* 신작 정보는 순위보다 늦게 옴 */
+    if(seq === navSeq) openReleaseDetail(key);
+    return;
+  }
+  const [a, st, c] = p.id.split('/'); if(!STORES[st] || !COUNTRIES[c]) return;
+  if(panelOpen('detailPanel') && gdNavId(detailPkg, detailCurrentName, detailStore, detailCountry) === p.id) return;
+  if(a[0] === '~'){ let nm = ''; try{ nm = decodeURIComponent(a.slice(1)); }catch(e){} if(nm) openGameDetail(nm, { store: st, country: c }); return; }
+  if(!/^[\w.\-]+$/.test(a)) return;
+  let r = c === COUNTRY && st === STORE ? pkgIndex().get(a) : null;
+  if(!r){   /* 지금 불러온 기간에 없는 게임: 이 게임 기록만 받아 이름을 찾음 */
+    try{ await gdPkgLoad(a, st); }catch(e){}
+    if(seq !== navSeq) return;
+    const P = gdPkgData.get(`${st}:${a}`) || null, rs = P ? [P[c], ...Object.values(P)].flatMap(x => [...(x?.sales || []), ...(x?.popular || [])]) : [];
+    r = rs.at(0);
+  }
+  openGameDetail(r ? gameName(r) : a, { pkg: a, store: st, country: c });
+}
+/* 뒤로 · 앞으로: 주소에 맞춰 나라 · 화면 · 상세를 되돌림 */
+async function navApply(){
+  if(!navReady) return;
+  const q = new URLSearchParams(location.search), c = COUNTRIES[q.get('c')] ? q.get('c') : 'kr', st = COUNTRIES[c].ios ? 'ios' : STORES[q.get('s')] ? q.get('s') : 'gp';
+  const v = viewFromHash(c, st), sec = navBiz();
+  navPop = true;
+  try{
+    if(c !== COUNTRY || st !== STORE){ if(v === 'business') mkSection = sec || 'structure'; try{ localStorage.setItem('gmi.country', c); localStorage.setItem('gmi.store', st); }catch(e){} await scopeSwitch(c, st, v); }
+    else if(v === 'business' || v === 'monthly'){
+      if(currentView !== 'business'){ mkSection = sec || 'structure'; switchView('business'); }
+      else if(mkSection !== (sec || 'structure')) mkSetSection(sec || 'structure');
+    }
+    else if(v !== currentView) switchView(v);
+  }finally{ navPop = false; }
+  navShowPanel();
+}
 function switchView(view){
   if(view === 'monthly'){ mkSection = 'monthly'; view = 'business'; }
   currentView=view;
@@ -3265,6 +3366,8 @@ function switchView(view){
   if(window.scrollY > 0) window.scrollTo({ top: 0 });
   sbDrawer(false); sbSync();
   if(!document.getElementById('detailPanel').classList.contains('translate-x-full')) closeGameDetail();
+  if(!document.getElementById('releaseDetailPanel').classList.contains('translate-x-full')) closeReleaseDetail();
+  if(!document.getElementById('calDayPanel').classList.contains('translate-x-full')) closeCalDay();
   document.documentElement.dataset.view = view;
   ['dashboard','global','watch','ranking','market','business','search','ads','steam','calendar','events','prereg','news','database','report'].forEach(v => {
     const el = document.getElementById(`view-${v}`);
@@ -3283,8 +3386,7 @@ function switchView(view){
   if(view==='prereg')work.push(prOpen());
   if(view==='news')work.push(openNewsView());
   updMarkSeen(view);
-  /* 현재 탭을 URL 해시에 기록: 새로고침·링크 공유 시 같은 탭으로 열림 (리포트는 ?w= 주를 유지) */
-  history.replaceState(null, '', view === 'dashboard' ? location.pathname + location.search : view === 'report' && location.hash.startsWith('#report') ? location.hash : view === 'steam' && location.hash.startsWith('#steam?') ? location.hash : view === 'business' && mkSection === 'monthly' ? '#monthly' : `#${view}`);
+  navSet(navViewHash());   /* 현재 화면을 주소에: 새로고침 · 링크 공유 · 뒤로 가기 */
   if(view==='watch')renderWatchPage();
   if(view==='global')work.push(openGlobalView());
   if(view==='market')work.push(openMarketView());
@@ -3356,7 +3458,7 @@ const STM = (() => {
     $('stmTabs').innerHTML = TABS.map(([k, n]) => `<button type="button" data-t="${k}" class="mk-sec${k === tab ? ' on' : ''}" aria-pressed="${k === tab}">${n}</button>`).join('');
     const an = tab === 'tag'; ['stmFlt', 'stmTbl'].forEach(i => $(i).classList.toggle('hidden', an)); $('stmAn').classList.toggle('hidden', !an);
     if(an){ $('stmMore').classList.add('hidden'); anDraw(); return; }
-    if(currentView === 'steam' && location.hash.startsWith('#steam?')) history.replaceState(null, '', '#steam');
+    if(currentView === 'steam' && navBase().startsWith('#steam?')) navKeep('#steam');
     const L = rows(cc).filter(x => { const g = S.games[x.a];
       return (!cc || g.ranks.some(y => y.c === cc)) && (!av || has(g, av)) && (!tg || g.t.includes(tg)) && (!fr || +g.f === +fr) && (!rl || (g.r && g.r <= S.now && S.now - g.r < rl * 86400)) && (!q || [g.n, g.e, ...g.p].join(' ').toLowerCase().includes(q)); });
     /* 기본 = 50위까지 (게임이 아닌 항목은 빠져 50개보다 적을 수 있음) · 필터를 걸면 50개까지 */
@@ -3425,7 +3527,7 @@ const STM = (() => {
 배급: ${g.p.join(', ')}`)}">${meta}</div></div><a class="stm-go text-xs whitespace-nowrap" href="https://store.steampowered.com/app/${a}/?l=koreana" target="_blank" rel="noopener">Steam 상점 페이지 ↗</a><button type="button" data-x class="hd-btn hd-icon shrink-0" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button></div>`;
   function openPanel(html, keep){
     const p = $('steamPanel'), top = p.scrollTop; p.innerHTML = html; p.scrollTop = keep ? top : 0;
-    p.querySelector('[data-x]').onclick = close; p.style.visibility = ''; $('steamOverlay').onclick = close; $('steamOverlay').classList.remove('hidden');
+    p.querySelector('[data-x]').onclick = xClose; p.style.visibility = ''; $('steamOverlay').onclick = xClose; $('steamOverlay').classList.remove('hidden');
     setTimeout(() => { if(cur){ p.classList.remove('translate-x-full'); $('steamOverlay').classList.remove('opacity-0'); } }, 10);
     document.querySelectorAll('#stmBd tr').forEach(t => t.classList.toggle('on', t.dataset.a == cur));
   }
@@ -3434,7 +3536,8 @@ const STM = (() => {
     p.classList.add('translate-x-full'); o.classList.add('opacity-0'); setTimeout(() => { if(!cur){ o.classList.add('hidden'); p.style.visibility = 'hidden'; } }, 300);
     document.querySelectorAll('#stmBd tr.on').forEach(t => t.classList.remove('on'));
   }
-  function show(a, keep){ cur = a; const g = S.games[a], H = wkH[a] || {}, cu = S.ccu.find(r => r[1] == a), hasC = !!C?.X[a];
+  function xClose(){ if(cur){ close(); navPanelClose(); } }
+  function show(a, keep){ cur = a; if(!keep) navPanel('app', a); const g = S.games[a], H = wkH[a] || {}, cu = S.ccu.find(r => r[1] == a), hasC = !!C?.X[a];
     const norm = x => (x || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''), nm = x => [norm(x.e), norm(x.n)].filter(Boolean), mine = nm(g), same = Object.keys(S.games).filter(k => k != a && nm(S.games[k]).some(x => mine.includes(x)) && ![...S.games[k].sv].some(c => has(g, c)));
     const d = g.d.join(', '), pb = g.p.join(', '), more = L => L.length > 1 ? `${L[0]} 외 ${L.length - 1}` : L[0] || '-', n = W.length - 1, keys = ['GL', ...KEY].filter(c => H[c]);   /* 글로벌 + 표와 같은 4개국 */
     const meta = [d === pb ? `개발·배급 ${more(g.d)}` : `개발 ${more(g.d)} · 배급 ${more(g.p)}`, `출시일 ${g.r ? day(g.r) : '미정'}${g.ea ? ' (앞서 해보기)' : ''}`, g.f ? '무료' : g.pr.KR ? g.pr.KR[0] : '', g.ko ? '한국어 지원' : '한국어 미지원'].filter(Boolean).map(esc).join(' · ');
@@ -3462,7 +3565,7 @@ const STM = (() => {
     if(hasC){ $('stmSg').onclick = e => { if(e.target.dataset.s){ span = e.target.dataset.s; drawCCU(a); } }; drawCCU(a); }
     if(keys.length) drawWk(a, keys);
     $('steamPanel').querySelectorAll('[data-o]').forEach(b => b.onclick = () => show(b.dataset.o)); }
-  document.addEventListener('keydown', e => { if(e.key === 'Escape') close(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') xClose(); });
   let rsT = null; addEventListener('resize', () => { if(!cur) return; clearTimeout(rsT); rsT = setTimeout(() => { if(cur) show(cur, true); }, 150); });   /* 창 크기가 바뀌면 그래프 비율을 다시 맞춤 */
   /* ── 태그 분석 (12/02): 게임마다 장르를 정하지 않고, 매출 · 동접 차트에 많이 잡힌 태그(와 2~3개 조합)로 장르 선호를 간접 확인.
      숫자만 보여 주고 해석 문장은 쓰지 않음 · 게임 아닌 항목 · 태그 없는 게임 제외 · 순위는 스팀 원래 순위 */
@@ -3540,7 +3643,7 @@ const STM = (() => {
   function anHash(){
     if(currentView !== 'steam') return;
     const q = new URLSearchParams({ t: 'tag', ch: A.ch, cc: A.cc, top: A.top, m: A.mode }); if(A.sel) q.set('k', A.sel); if(A.fn) q.set('fn', A.fn); if(A.good) q.set('g', 1); if(A.nofree) q.set('nf', 1);
-    history.replaceState(null, '', '#steam?' + q.toString());
+    navKeep('#steam?' + q.toString());
   }
   function anRead(h){
     const q = new URLSearchParams(h.split('?')[1] || ''); if(q.get('t') !== 'tag') return;
@@ -3627,11 +3730,11 @@ const STM = (() => {
       <div class="sta-trc">${P.map((x, i) => `<div class="col${i === P.length - 1 ? ' last' : ''}" title="${md(x.w)} 주 · ${x.h}개 / ${x.n}개${x.n < x.all ? ` (태그 없는 ${x.all - x.n}개 제외)` : ''}"><span class="v">${x.p}</span><span class="bar"><u style="height:${(x.p / mx * 100).toFixed(1)}%"></u></span><span class="x">${md(x.w)}</span></div>`).join('')}</div>`;
   }
   async function open(){
-    const h0 = location.hash;   /* 불러오는 사이 주소가 #steam 으로 바뀌어도 처음 주소의 태그 분석 상태를 씀 */
+    const h0 = navBase();   /* 불러오는 사이 주소가 #steam 으로 바뀌어도 처음 주소의 태그 분석 상태를 씀 */
     if(!S){ try{ await (loading ||= load()); }catch(e){ console.warn('스팀 차트', e); loading = null; S = null; $('stmEm').classList.remove('hidden'); $('stmEm').textContent = '스팀 차트를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'; return; } }
     anRead(h0); draw();
   }
-  async function openGame(a){ if(!S){ try{ await (loading ||= load()); }catch(e){ return; } } if(S.games[a]) show(String(a)); }   /* 게임 검색 → 스팀 상세 (12/17 시안) */
+  async function openGame(a){ if(!S){ try{ await (loading ||= load()); }catch(e){ return; } } if(S.games[a] && !(cur === String(a) && panelOpen('steamPanel'))) show(String(a)); }   /* 게임 검색 → 스팀 상세 (12/17 시안) */
   return { open, close, openGame };
 })();
 /* 사전예약 달력 (12/03): gchart data/prereg.json (쌀먹닷컴 · 인벤 Pick, 같은 게임은 한 줄) → 월마다 카드 3열
@@ -3810,15 +3913,15 @@ function nwCalRender(L){
   const ms = [...new Set(nwBiz.items.map(x => x.ts.slice(0, 7)))].sort();
   if(!ms.length){ document.getElementById('nwCal').innerHTML = ''; return; }
   if(!ms.includes(nwBiz.cm)) nwBiz.cm = ms.at(-1);
-  const cm = nwBiz.cm, y = +cm.slice(0, 4), m = +cm.slice(5), first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const cm = nwBiz.cm, y = +cm.slice(0, 4), m = +cm.slice(5), first = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7, n = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const cnt = {}; L.forEach(x => { if(x.ts.startsWith(cm)) cnt[x.ts.slice(0, 10)] = (cnt[x.ts.slice(0, 10)] || 0) + 1; });
   const tot = Object.values(cnt).reduce((a, b) => a + b, 0), i = ms.indexOf(cm), today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
   let cells = '<span></span>'.repeat(first);
   for(let d = 1; d <= n; d++){ const k = `${cm}-${String(d).padStart(2, '0')}`, c = cnt[k], w = (first + d - 1) % 7;
-    cells += c ? `<button type="button" class="on${k === nwBiz.sel ? ' sel' : ''}${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}" data-d="${k}" title="${m}월 ${d}일 기사 ${c}건">${d}<i>${c > 1 ? c : ''}</i></button>`
-      : `<span class="${k === today ? 'td' : ''}${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}">${d}</span>`; }
+    cells += c ? `<button type="button" class="on${k === nwBiz.sel ? ' sel' : ''}${w === 6 ? ' sun' : w === 5 ? ' sat' : ''}" data-d="${k}" title="${m}월 ${d}일 기사 ${c}건">${d}<i>${c > 1 ? c : ''}</i></button>`
+      : `<span class="${k === today ? 'td' : ''}${w === 6 ? ' sun' : w === 5 ? ' sat' : ''}">${d}</span>`; }
   document.getElementById('nwCal').innerHTML = `<div class="nwc-hd"><button type="button" data-m="${ms[i - 1] || ''}" ${i > 0 ? '' : 'disabled'} aria-label="이전 달"><i class="fa-solid fa-chevron-left"></i></button><b>${y}년 ${m}월</b><button type="button" data-m="${ms[i + 1] || ''}" ${i < ms.length - 1 ? '' : 'disabled'} aria-label="다음 달"><i class="fa-solid fa-chevron-right"></i></button></div>
-    <div class="nwc-g">${['일', '월', '화', '수', '목', '금', '토'].map((d, j) => `<em class="${j === 0 ? 'sun' : j === 6 ? 'sat' : ''}">${d}</em>`).join('')}${cells}</div>
+    <div class="nwc-g">${['월', '화', '수', '목', '금', '토', '일'].map((d, j) => `<em class="${j === 6 ? 'sun' : j === 5 ? 'sat' : ''}">${d}</em>`).join('')}${cells}</div>
     <p class="nwc-ft">${tot ? `이달 기사 <b>${tot}건</b> · 날짜를 누르면 그 날 기사로` : '이달 기사 없음'}</p>`;
 }
 function nwCalClick(e){
@@ -3875,7 +3978,7 @@ async function scopeSwitch(c, st, view){
   const u = new URL(location.href);
   if(c === 'kr') u.searchParams.delete('c'); else u.searchParams.set('c', c);
   if(st === 'gp') u.searchParams.delete('s'); else u.searchParams.set('s', st);
-  history.replaceState(null, '', u);
+  if(!navPop){ u.hash = navBase(); history.replaceState({ d: 0 }, '', u); }
   if(!document.getElementById('detailPanel').classList.contains('translate-x-full')) closeGameDetail();
   viewBusy(true, `${COUNTRIES[c].name} · ${STORES[st].name} 데이터 읽는 중…`);
   /* 나라·스토어에 묶인 것 비우기 */
@@ -3948,7 +4051,7 @@ function showToast(msg){
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2500);
 }
 const VALID_VIEWS = ['dashboard','global','watch','ranking','market','monthly','business','calendar','events','prereg','news','sales','popular','newReleases','search','ads','steam','report'];
-function viewFromHash(){ const v = decodeURIComponent(location.hash.slice(1)).split('?')[0]; return v !== 'watch' && VALID_VIEWS.includes(v) && !((COUNTRY !== 'kr' || STORE !== 'gp') && KR_ONLY_VIEWS.includes(v)) ? v : 'dashboard'; }
+function viewFromHash(c = COUNTRY, st = STORE){ const h = navBase().slice(1).split('?')[0], v = navBiz() && h !== 'monthly' ? 'business' : h; return v !== 'watch' && VALID_VIEWS.includes(v) && !((c !== 'kr' || st !== 'gp') && KR_ONLY_VIEWS.includes(v)) ? v : 'dashboard'; }
 /* 다른 나라에서 한국 전용 메뉴를 누르면 한국으로 바꿔 그 화면을 연다 */
 document.addEventListener('click', e => {
   const b = (COUNTRY !== 'kr' || STORE !== 'gp') && e.target.closest('.kr-only[data-view]');
@@ -3978,10 +4081,10 @@ function renderUpcoming(){
   const rows = rawStore.newReleases?.rows;
   if(!rows){ box.innerHTML = '<div class="text-xs muted py-2">신작 정보를 불러오지 못했습니다.</div>'; return; }
   const today = kstTodayStr(), end = mkAddDays(today, UPCOMING_DAYS);
-  const list = rows.filter(r => { const d = String(r[0] || '').trim(); return d >= today && d <= end && String(r[2] || '').replace(/\s+/g, '').includes('모바일'); })
+  const list = rows.filter(r => { const d = String(r[0] || '').trim(); return d >= today && d <= end && String(r[2] || '').replace(/\s+/g, '').includes('모바일') && !isPopupType(r[4]); })
     .sort((a, b) => String(a[0]).localeCompare(String(b[0])) || String(a[1]).localeCompare(String(b[1]), 'ko'));
   setText('upcomingSub', list.length ? `앞으로 ${UPCOMING_DAYS}일 · ${list.length > UPCOMING_MAX ? `${list.length}개 중 ${UPCOMING_MAX}개` : `${list.length}개`}` : '');   /* 넘치는 건 신작 달력에서 */
-  if(!list.length){ box.innerHTML = `<div class="text-xs muted py-2">앞으로 ${UPCOMING_DAYS}일 동안 예정된 신작이 없습니다.</div>`; return; }
+  if(!list.length){ box.innerHTML = `<div class="text-xs muted py-2">앞으로 ${UPCOMING_DAYS}일 동안 예정된 모바일 신작이 없습니다.</div>`; return; }
   const shown = list.slice(0, UPCOMING_MAX);
   box.innerHTML = `<div class="up-row">${shown.map(r => {
     const d = String(r[0]).trim(), diff = daysBetween(today, d), dow = CAL_DOW[mkToDate(d).getDay()];
@@ -4032,19 +4135,29 @@ async function ensureCalendarMonthLoaded(){
 }
 
 let calMaxPerCell = 4;   /* 11/20: 칸당 5 → 4 */
-const calState = { showPast: false, view: 'grid', types: new Set(['OPEN', 'TEST', 'EARLY']), q: '' };
-const CAL_TYPE_LABEL = { OPEN: '정식', TEST: '테스트', EARLY: '얼리 액세스' };
+const calState = { showPast: false, view: 'grid', types: new Set(['OPEN', 'TEST', 'EARLY', 'POPUP']), q: '' };
+const CAL_TYPE_LABEL = { OPEN: '정식', TEST: '테스트', EARLY: '얼리 액세스', POPUP: '팝업스토어' };
 const CAL_DOW = ['일', '월', '화', '수', '목', '금', '토'];
 let calMonthGames = [];      /* 현재 화면에 그린 일정 (미리보기·하루 패널이 참조) */
 let calNarrow = null;
 
+/* 팝업스토어는 게임 출시가 아니라 행사: 달력에는 '팝업'으로 보이되 신작 개수 · 신작 동향 · 주간 리포트 신작 일정에서는 뺌 (12/22) */
+function isPopupType(t){ return String(t || '').replace(/\s+/g, '').includes('팝업'); }
+/* 신작 DB 플랫폼 글자 정리 (12/22): 원본 사이트 개편으로 'PCPC' · '모바일모바일'처럼 두 번 붙어 저장된 값을 원래대로 (수집기도 고침 · 이미 정상인 값은 그대로) */
+function fixPlatform(v){
+  return [...new Set(String(v || '').split('/').map(t => { t = t.trim(); const h = t.length / 2;
+    if(/^PS\s*플레이스테이션$/.test(t)) return 'PS'; if(/^(NS|Switch)\s*닌텐도/i.test(t)) return 'NS'; if(/^Xbox\s*(Xbox|엑스박스)/i.test(t)) return 'Xbox';
+    return h && t.slice(0, h) === t.slice(h) ? t.slice(0, h) : t; }).filter(Boolean))].join(' / ');
+}
+function fixNews(n){ n?.rows?.forEach(r => { if(r[2]) r[2] = fixPlatform(r[2]); }); return n; }
 function resolveCalType(typeStr){
   const t = String(typeStr || '').replace(/\s+/g, '').toLowerCase();
   if (t.includes('테스트') || t.includes('test') || t.includes('cbt') || t.includes('obt') || t.includes('베타') || t.includes('beta')) return 'TEST';
   if (t.includes('얼리') || t.includes('early') || t.includes('앞서') ) return 'EARLY';
+  if (isPopupType(t)) return 'POPUP';
   return 'OPEN';
 }
-const CAL_TYPE_COLOR = { OPEN:'#22c55e', TEST:'#f59e0b', EARLY:'#38bdf8' };
+const CAL_TYPE_COLOR = { OPEN:'#22c55e', TEST:'#f59e0b', EARLY:'#38bdf8', POPUP:'#a78bfa' };
 
 function setCalCap(n){ calMaxPerCell = n; renderCalendar(); }
 function setCalView(v){ calState.view = v; renderCalendar(); if(v === 'list') setTimeout(calListToToday, 0); }
@@ -4076,6 +4189,7 @@ function calPlatformShort(p){ return String(p || '').split('/').map(s => s.trim(
 function calTagHtml(g){
   if(g.type === 'TEST') return '<span class="cal-tag t-test">테스트</span>';
   if(g.type === 'EARLY') return '<span class="cal-tag t-early">얼리</span>';
+  if(g.type === 'POPUP') return '<span class="cal-tag t-popup" title="팝업스토어">팝업</span>';
   /* 정식으로 분류되지만 원래 유형이 다른 경우(소프트런칭·데모 등)는 원문을 작게 표시 */
   /* 달력 칸은 좁아서 '소프트런칭'은 '소프트'로 줄임 (마우스를 올리면 원문) */
   const raw = g.typeRaw.replace(/\s+/g, '');
@@ -4083,7 +4197,7 @@ function calTagHtml(g){
   const label = raw.startsWith('소프트') ? '소프트' : g.typeRaw;
   return `<span class="cal-tag minor" title="${escapeAttr(g.typeRaw)}">${escapeHtml(label)}</span>`;
 }
-function calPcTag(g){ return g.isMobile ? '' : `<span class="cal-tag minor">${escapeHtml(calPlatformShort(g.platform) || 'PC')}</span>`; }
+function calPcTag(g){ return g.isMobile || g.type === 'POPUP' ? '' : `<span class="cal-tag minor">${escapeHtml(calPlatformShort(g.platform) || 'PC')}</span>`; }
 function calIconHtml(g){ return g.icon ? `<img src="${escapeAttr(g.icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<span class="ph"></span>'; }
 function calItemHtml(g){
   return `<div class="cal-item${g.hit ? ' hit' : ''}" style="--tc:${calBarColor(g)}" data-cal="${g.idx}" role="button" tabindex="0" aria-label="${escapeAttr(g.name)}">${calIconHtml(g)}<span class="nm">${escapeHtml(g.name)}</span>${calTagHtml(g)}${calPcTag(g)}</div>`;
@@ -4132,9 +4246,9 @@ function renderCalendar() {
   games.forEach((g, i) => { g.idx = i; g.hit = q !== '-' && getGameKey(g.name).includes(q); });
   calMonthGames = games;
   const hits = games.filter(g => g.hit).length;
-  document.getElementById('calSummary').innerHTML = ['OPEN', 'TEST', 'EARLY'].map(t => {
+  document.getElementById('calSummary').innerHTML = ['OPEN', 'TEST', 'EARLY', 'POPUP'].filter(t => t !== 'POPUP' || typeCnt(t)).map(t => {
       const on = calState.types.has(t);
-      return `<button type="button" class="cal-chip ${on ? 'on' : ''}" style="--tc:${CAL_TYPE_COLOR[t]}" onclick="calToggleType('${t}')" aria-pressed="${on}" title="${CAL_TYPE_LABEL[t]} 일정 ${on ? '숨기기' : '보기'}"><i></i>${t === 'EARLY' ? '얼리' : CAL_TYPE_LABEL[t]} <b>${typeCnt(t)}</b></button>`;
+      return `<button type="button" class="cal-chip ${on ? 'on' : ''}" style="--tc:${CAL_TYPE_COLOR[t]}" onclick="calToggleType('${t}')" aria-pressed="${on}" title="${CAL_TYPE_LABEL[t]} 일정 ${on ? '숨기기' : '보기'}"><i></i>${t === 'EARLY' ? '얼리' : t === 'POPUP' ? '팝업' : CAL_TYPE_LABEL[t]} <b>${typeCnt(t)}</b></button>`;
     }).join('')
     + (calState.q.trim() ? `<span class="text-[12px] text-indigo-300 ml-1">검색 ${hits}개</span>` : '');
 
@@ -4153,7 +4267,7 @@ function renderCalendar() {
 /* 달력형: 앞뒤 달 날짜는 흐리게, 지난 날은 옅게, 주 끝에 합계 */
 function renderCalGrid(){
   const y = currentCalYear, m = currentCalMonth, ym = `${y}-${pad2(m)}`, today = kstTodayStr();
-  const firstDay = new Date(y, m - 1, 1).getDay(), dim = new Date(y, m, 0).getDate(), prevDim = new Date(y, m - 1, 0).getDate();
+  const firstDay = (new Date(y, m - 1, 1).getDay() + 6) % 7, dim = new Date(y, m, 0).getDate(), prevDim = new Date(y, m - 1, 0).getDate();
   const byDay = {};
   calMonthGames.forEach(g => { (byDay[g.day] = byDay[g.day] || []).push(g); });
   Object.values(byDay).forEach(l => l.sort((a, b) => b.hit - a.hit)); /* 검색에 걸린 일정을 칸 위쪽으로 */
@@ -4161,14 +4275,14 @@ function renderCalGrid(){
   let html = '', wkHtml = '';
   weeks.forEach(wk => {
     for(let c = 0; c < 7; c++){
-      const d = wk.w * 7 + c - firstDay + 1, wkend = c === 0 || c === 6 ? ' wkend' : '';
+      const d = wk.w * 7 + c - firstDay + 1, wkend = c >= 5 ? ' wkend' : '';
       if(d < 1 || d > dim){
         html += `<div class="cal-cell out${wkend}"><div class="cal-dh"><span class="cal-date">${d < 1 ? prevDim + d : d - dim}</span></div></div>`;
         continue;
       }
       const ds = `${ym}-${pad2(d)}`, list = byDay[d] || [], shown = list.slice(0, calMaxPerCell), hidden = list.length - shown.length;
       const cls = ['cal-cell' + wkend];
-      if(c === 0) cls.push('sun'); else if(c === 6) cls.push('sat');
+      if(c === 6) cls.push('sun'); else if(c === 5) cls.push('sat');
       if(ds === today) cls.push('today'); else if(ds < today) cls.push('past');
       html += `<div class="${cls.join(' ')}" id="calDay-${d}">
         <div class="cal-dh"${list.length ? ` data-calday="${d}" title="${m}월 ${d}일 일정 전체 보기"` : ''}><span class="cal-date">${d}${ds === today ? '<span class="cal-now">오늘</span>' : ''}</span>${list.length ? `<span class="cal-cnt">${list.length}개</span>` : ''}</div>
@@ -4187,7 +4301,7 @@ function renderCalGrid(){
 /* 목록형: 날짜별 묶음 + 주차 이동 칩 */
 function renderCalList(){
   const y = currentCalYear, m = currentCalMonth, ym = `${y}-${pad2(m)}`, today = kstTodayStr();
-  const firstDay = new Date(y, m - 1, 1).getDay(), dim = new Date(y, m, 0).getDate();
+  const firstDay = (new Date(y, m - 1, 1).getDay() + 6) % 7, dim = new Date(y, m, 0).getDate();
   const weeks = calWeeks(firstDay, dim);
   document.getElementById('calWeekNav').innerHTML = weeks.map(wk => {
     const first = wk.games[0];
@@ -4733,20 +4847,17 @@ function adsRenderToday(live){
   /* 11/12 개편: 누적 소재 수 → 오늘의 신호 (전일 TOP5 밖에서 들어온 '진입' · 2주 순위 선 · 집행 중 소재 수 · 최근 7일 신규 소재) */
   const col = k => { const L = adsIndex.filter(x => live(x) && x.charts?.[k] != null).sort((a, b) => a.charts[k] - b.charts[k]);
     let I = null; try{ I = mkDailyBase(k); }catch(e){}
-    const ds = I?.idx?.dates?.slice(-14) || [], Y = rk => 10 + Math.log10(rk) / 2 * 80, clr = k === 'popular' ? 'var(--c-pop)' : 'var(--c-sales)';
-    const spark = x => { if(ds.length < 2) return ''; let d = '', pen = false, n = 0;
-      ds.forEach((dt, i) => { const rk = I.idx.byDate.get(dt)?.get('id:' + x.pkg)?.rank; if(!rk){ pen = false; return; } n++; d += `${pen ? 'L' : 'M'}${i + .5} ${Y(rk).toFixed(1)}${!pen && !I.idx.byDate.get(ds[i + 1])?.get('id:' + x.pkg) ? 'h.01' : ''}`; pen = true; });
-      return n ? `<svg class="mka-sp" viewBox="0 0 ${ds.length} 100" preserveAspectRatio="none"><path d="${d}" style="stroke:${clr}"/></svg>` : ''; };
+    const ds = I?.idx?.dates?.slice(-14) || [], clr = k === 'popular' ? 'var(--c-pop)' : 'var(--c-sales)', spark = x => I ? rkSpark(I.idx, ds, 'id:' + x.pkg, clr) : '';
     /* 집행 중 · 7일 신규는 수집기가 index 에 넣은 값 (meta_live · google_live · meta_new7 · google_new7) */
     const cell = (all, lv) => !all ? '<span class="muted" title="광고를 찾지 못함">–</span>' : lv ? `<span class="font-semibold" title="수집 ${all}개 중 집행 중 ${lv}개">${lv}</span>` : `<span class="muted" title="수집 ${all}개 · 집행 중 없음">0</span>`;
     const n7 = x => { const m = x.meta_new7 || 0, g = x.google_new7 || 0; return !x.meta && !x.google ? '<span class="mka-none">광고 미확인</span>' : m + g ? `<span class="mka-n7" title="최근 7일 안에 시작한 소재 · Meta ${m} · Google ${g}">+${m + g}</span>` : '<span class="muted" title="최근 7일 안에 시작한 소재 없음">–</span>'; };
     const ent = x => { if(!I?.prev) return ''; const pr = I.prevMap.get('id:' + x.pkg)?.rank; return pr <= 5 ? '' : `<span class="mka-in" title="전일 ${pr ? pr + '위' : 'TOP100 밖'} → 오늘 ${x.charts[k]}위">진입 <span class="font-normal">${pr ? `← ${pr}위` : '← 차트 밖'}</span></span>`; };
-    return `<table class="w-full text-xs table-fixed"><colgroup><col style="width:30px"><col><col style="width:20%"><col style="width:86px"><col style="width:58px"><col style="width:58px"><col style="width:84px"></colgroup>
-      <thead class="muted whitespace-nowrap"><tr><th colspan="2" class="py-2 px-2 text-left text-[13px] font-semibold rk-v">${k === 'popular' ? '인기' : '매출'} TOP5</th><th class="py-2 px-2 text-left font-normal">개발사</th><th class="py-2 px-2 text-left font-normal">2주 순위</th><th colspan="2" class="py-2 px-2 text-right font-normal">집행 중 <span class="text-[10px]">Meta · Google</span></th><th class="py-2 px-2 text-right font-normal">7일 신규</th></tr></thead>
+    return `<table class="w-full text-xs table-fixed mka-td"><colgroup><col class="mka-c0"><col><col class="mka-c1"><col class="mka-c2"><col class="mka-c3"><col class="mka-c3"><col class="mka-c4"></colgroup>
+      <thead class="muted whitespace-nowrap"><tr><th colspan="2" class="py-2 px-2 text-left text-[13px] font-semibold rk-v">${k === 'popular' ? '인기' : '매출'} TOP5</th><th class="mka-w py-2 px-2 text-left font-normal">개발사</th><th class="mka-w py-2 px-2 text-left font-normal">2주 순위</th><th colspan="2" class="py-2 px-2 text-right font-normal">집행 중 <span class="text-[10px] block sm:inline">Meta · Google</span></th><th class="py-2 px-2 text-right font-normal">7일 신규</th></tr></thead>
       <tbody>${L.length ? L.map(x => `<tr class="border-t border-slate-800 hover:bg-slate-800/40 cursor-pointer" onclick="adsOpen('${escapeAttr(x.pkg)}')">
-        <td class="py-2 pl-2 pr-0 text-center text-[13px] font-bold rk-v">${x.charts[k]}</td><td class="py-2 px-2"><div class="flex items-center gap-2.5 min-w-0">${mkIcon(x.name)}<span class="font-semibold truncate">${escapeHtml(x.name)}</span>${ent(x)}</div></td>
-        <td class="py-2 px-2 muted truncate" title="${escapeAttr(x.pkg)}">${escapeHtml(adsPub(x) || x.pkg)}</td>
-        <td class="py-1 px-2">${spark(x)}</td>
+        <td class="py-2 pl-2 pr-0 text-center text-[13px] font-bold rk-v">${x.charts[k]}</td><td class="py-2 px-2"><div class="flex items-center gap-2.5 min-w-0">${mkIcon(x.name)}<div class="min-w-0"><div class="font-semibold truncate" title="${escapeAttr(x.name)}">${escapeHtml(x.name)}</div>${ent(x)}</div></div></td>
+        <td class="mka-w py-2 px-2 muted truncate" title="${escapeAttr(x.pkg)}">${escapeHtml(adsPub(x) || x.pkg)}</td>
+        <td class="mka-w py-1 px-2">${spark(x)}</td>
         <td class="py-2 px-2 text-right rk-v">${cell(x.meta, x.meta_live)}</td><td class="py-2 px-2 text-right rk-v">${cell(x.google, x.google_live)}</td><td class="py-2 px-2 text-right">${n7(x)}</td></tr>`).join('')
       : '<tr><td colspan="7" class="text-xs muted py-3 px-2">오늘 추적한 게임이 없습니다.</td></tr>'}</tbody></table>`; };
   T.innerHTML = `<div class="card rounded-xl p-5"><div class="mk-card-head"><div><h3 class="font-semibold text-sm border-l-[3px] border-indigo-500 pl-2.5">TODAY</h3><p class="text-[11px] muted mt-1 pl-[13px]">Google Play 한국 · ${day ? `${Number(day.slice(5, 7))}/${Number(day.slice(8))} ` : ''}인기 · 매출 TOP5 · 진입 = 전일 TOP5 밖 · 게임을 누르면 상세</p></div></div>
@@ -5425,7 +5536,9 @@ function drawSearchRankChart(canvasId, lines, dates, store = searchCharts, opts 
       const { ctx, chartArea: a, scales: { y } } = chart, top = y.getPixelForValue(112);
       ctx.save(); ctx.fillStyle = 'rgba(41,47,51,.55)'; ctx.fillRect(a.left, top, a.right - a.left, a.bottom - top);
       ctx.fillStyle = '#a0a7ad'; ctx.font = '600 11px "Pretendard Variable", sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-      ctx.fillText('100위 밖', a.right - 6, top + 4); ctx.restore();
+      if(a.bottom - top < 34){ ctx.textBaseline = 'middle'; ctx.fillText('밖', a.left - 8, (top + a.bottom) / 2 + 3); }   /* 낮은 차트: 글자가 선과 겹치므로 왼쪽 눈금 자리에 */
+      else ctx.fillText('100위 밖', a.right - 6, top + 4);
+      ctx.restore();
     }
   };
   /* UA 집행 기간 (11/17): opts.ads = { spans: [{from, to, n}] } → 차트 높이는 그대로 두고 그 기간 배경을 옅게 칠하고 바닥에 'UA 집행 (소재 N개)' */
@@ -5644,7 +5757,7 @@ function searchLoadWatch(){
 }
 function searchAddFromDetail(){
   const name = detailCurrentName; if(!name) return;
-  closeGameDetail();
+  closeGameDetail(); if(currentView === 'search') navSet(navBase());
   if(!gsIsSelected(name)){
     if(searchSelected.length >= SEARCH_MAX_GAMES) searchSelected.pop(); /* 꽉 찼으면 마지막 게임과 교체 */
     searchSetSelection([...searchSelected, name]);
@@ -5706,12 +5819,12 @@ function searchSyncHash(){
   p.set('p', searchState.days ? String(searchState.days) : `${searchState.from}~${searchState.to}`);
   if(searchState.layout !== 'combined') p.set('l', searchState.layout);
   if(searchState.rating) p.set('r', '1');
-  history.replaceState(null, '', `#search?${p.toString()}`);
+  navKeep(`#search?${p.toString()}`);
 }
 function searchApplyHashOnce(){
   if(searchHashApplied) return;
   searchHashApplied = true;
-  const raw = location.hash.slice(1), i = raw.indexOf('?');
+  const raw = navBase().slice(1), i = raw.indexOf('?');
   if(!raw.startsWith('search') || i < 0) return;
   const p = new URLSearchParams(raw.slice(i + 1));
   const per = p.get('p') || '';
@@ -6102,6 +6215,13 @@ function renderGameDetail(){
   setText('detailRangeLabel', dates.length ? `${dates[0]} ~ ${dates.at(-1)} · ${dates.length}일` : '-');
 
   const upd = gdUpdNow(), adsD = gdAdsDaily(dates);
+  /* 요약 맨 위: 고른 기간과 무관하게 늘 최근 30일 */
+  const d30 = all.slice(-30), has30 = d30.some(d => sales.has(d) || pop.has(d));
+  document.getElementById('gdSum30').classList.toggle('hidden', !has30);
+  if(has30) drawSearchRankChart('gdSumChart', [
+    { label: '매출', color: '#fbbf24', values: d30.map(d => sales.get(d) ?? null) },
+    { label: '인기', color: '#2dd4bf', dash: [5, 4], values: d30.map(d => pop.get(d) ?? null) }
+  ], d30, detailCharts, { marks: upd ? upd.list.map(u => u.d) : [] });
   drawSearchRankChart('detailChart', [
     { label: '매출', color: '#fbbf24', values: dates.map(d => sales.get(d) ?? null) },
     { label: '인기', color: '#2dd4bf', dash: [5, 4], values: dates.map(d => pop.get(d) ?? null) }
@@ -6155,7 +6275,7 @@ function renderGameDetail(){
 async function detailEnsureRange(){
   const token = ++detailLoadToken, latest = latestDate(rawStore.sales) || kstTodayStr();
   let from;
-  if(detailState.days){ const [y, m, d] = latest.split('-').map(Number); from = dateMinusDaysStr(y, m, d, detailState.days + 3); }
+  if(detailState.days){ const [y, m, d] = latest.split('-').map(Number); from = dateMinusDaysStr(y, m, d, Math.max(30, detailState.days) + 3); }
   else{ const av = await getAvailableDates('sales'); from = [...av].sort()[0] || latest; }
   const months = []; let [y, m] = from.split('-').map(Number); const [ty, tm] = latest.split('-').map(Number);
   while(y < ty || (y === ty && m <= tm)){ months.push({ y, m }); ({ y, m } = addMonthsYM(y, m, 1)); }
@@ -6196,6 +6316,13 @@ function openRanking(store){
 function rankSetStore(s){ rankState.store = s; renderRanking(); }
 function rankSetFilter(f){ rankState.filter = rankState.filter === f ? '' : f; renderRanking(); }
 
+/* 2주 순위 선 (마케팅 추적 TODAY · 일간 순위 공용): 위가 1위 · 차트 밖인 날은 끊김 */
+function rkSpark(I, ds, key, clr, cls = 'mka-sp'){
+  if(ds.length < 2) return '';
+  const at = d => d ? I.byDate.get(d)?.get(key)?.rank : 0; let d = '', pen = false, n = 0;
+  ds.forEach((dt, i) => { const rk = at(dt); if(!rk){ pen = false; return; } n++; d += `${pen ? 'L' : 'M'}${i + .5} ${(10 + Math.log10(rk) / 2 * 80).toFixed(1)}${!pen && !at(ds[i + 1]) ? 'h.01' : ''}`; pen = true; });
+  return n ? `<svg class="${cls}" viewBox="0 0 ${ds.length} 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" style="stroke:${clr}"/></svg>` : '';
+}
 /* 칸 이름 → 순위 인덱스 키 (첫 차트인 판정용) */
 function rankIndexKeys(idx, d){
   const m = new Map(); idx.byDate.get(d)?.forEach((v, k) => m.set(getGameKey(v.name), k)); return m;
@@ -6214,7 +6341,7 @@ function renderRanking(){
   ['popular', 'sales'].forEach(st => {
     const keys = rankIndexKeys(mkGetIndex(st), data[st].last);
     data[st].items.forEach(x => {
-      const k = keys.get(getGameKey(x.name));
+      const k = x.ik = keys.get(getGameKey(x.name));
       if(x.change === 'NEW') x.isFirst = !!k && mkFirstChartDate(mkFirstSeenCache[st], k, x.name) === data[st].last;
       x.watch = watch.has(getGameKey(x.name));
     });
@@ -6233,7 +6360,7 @@ function renderRanking(){
   const openKey = !document.getElementById('detailPanel').classList.contains('translate-x-full') ? getGameKey(detailCurrentName) : '';
   ['popular', 'sales'].forEach(st => {
     const items = data[st].items;
-    const mv = x => typeof x.change === 'number' && x.change ? x.change : null;
+    const mv = x => typeof x.change === 'number' && x.change ? x.change : null, I14 = mkGetIndex(st), ds14 = I14.dates.slice(-14), clr14 = st === 'popular' ? 'var(--c-pop)' : 'var(--c-sales)';
     const list = items.filter(x => (!filter || rankMatchFilter(x, filter)) && (!genre || x.genre === genre) && (!pub || x.publisher === pub) && (q === '-' || !q || getGameKey(x.name).includes(q)));
     if(sort !== 'rank') list.sort((a, b) => { const va = mv(a), vb = mv(b); if(va == null || vb == null) return (va == null) - (vb == null) || a.rank - b.rank; return (sort === 'up' ? vb - va : va - vb) || a.rank - b.rank; });
     setText(`rankCnt-${st}`, list.length === items.length ? '' : `${list.length}개`);
@@ -6247,6 +6374,7 @@ function renderRanking(){
         ${x.icon ? `<img src="${escapeAttr(x.icon)}" class="w-8 h-8 rounded-lg object-cover bg-slate-800 shrink-0" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<span class="w-8 h-8 rounded-lg bg-slate-800 shrink-0"></span>'}
         <div class="min-w-0 flex-1"><div class="text-[13px] font-medium truncate text-slate-100">${escapeHtml(x.name)}</div><div class="text-[11px] muted truncate mt-0.5">${meta.join('<span class="mx-1 text-slate-600">·</span>')}</div></div>
         <button type="button" class="watch-ui w-7 h-7 shrink-0 rounded-md text-[13px] hover:bg-slate-700/60 ${x.watch ? 'text-amber-300' : 'text-slate-500 hover:text-amber-300 opacity-0 group-hover:opacity-100 focus:opacity-100'}" onclick="event.stopPropagation(); mkWatchToggle('${escapeAttr(x.name).replace(/&#039;/g, "\\'")}')" title="${x.watch ? '관심 게임에서 빼기' : '관심 게임에 추가'}" aria-label="${x.watch ? '관심 게임에서 빼기' : '관심 게임에 추가'}"><i class="fa-${x.watch ? 'solid' : 'regular'} fa-star"></i></button>
+        <div class="rk-sp" title="최근 2주 순위">${x.ik ? rkSpark(I14, ds14, x.ik, clr14) : ''}</div>
         <div class="w-12 text-right shrink-0">${chg}</div>
       </li>`;
     }).join('') : `<li class="text-xs muted text-center py-10">조건에 맞는 게임이 없습니다</li>`;
@@ -6389,7 +6517,7 @@ async function gdLoadInfo(pkg, c = COUNTRY, st = STORE){
         <div class="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center pointer-events-none"><i class="fa-solid fa-magnifying-glass-plus text-white text-base opacity-0 group-hover:opacity-100 transition-opacity"></i></div></div>`).join('');
       setText('gdShotCount', info.shots.length ? `${info.shots.length}장 · 눌러서 크게 보기` : '');
       gdShotList = info.shots;
-      const d = document.getElementById('gdDesc'); d.textContent = info.desc || ''; d.scrollTop = 0;
+      const d = document.getElementById('gdDesc'); d.textContent = info.desc || ''; gdDescFold(true);
       document.getElementById('gdShots').scrollLeft = 0; setTimeout(gdShotNav, 0);
       gdShotFit();
     }
@@ -6595,6 +6723,12 @@ function gdGo(id, anchor){
   gdSpy();
   Object.values(detailCharts).forEach(c => c?.resize?.());
 }
+/* 스토어 설명: 처음엔 네 줄만 (12/22) */
+function gdDescFold(on){
+  const d = document.getElementById('gdDesc'), b = document.getElementById('gdDescMore');
+  d.classList.toggle('fold', on); d.scrollTop = 0; b.textContent = on ? '설명 펼치기' : '설명 접기';
+  if(on) b.classList.toggle('hidden', d.scrollHeight <= d.clientHeight + 4);
+}
 function gdSpy(){
   const panel = document.getElementById('detailPanel');
   panel.style.setProperty('--gd-hd', `${panel.querySelector('.sticky.top-0').offsetHeight}px`);  /* 목차는 머리 바로 아래에 고정 */
@@ -6608,6 +6742,7 @@ function openGameDetail(targetName, opts = {}) {
   detailIds.gp = detailIds.ios = ''; detailLinked = false;
   detailIds[detailStore] = opts.pkg || (detailStore === STORE ? pkgOfName(targetName) : '');
   detailPkg = detailIds[detailStore];
+  navPanel('game', gdNavId(detailPkg, targetName, detailStore, opts.country && COUNTRIES[opts.country] && detailPkg ? opts.country : COUNTRY));
   gdAdsCheck(targetName);
   document.querySelectorAll('#detailPanel .gd-page').forEach(pg => pg.classList.toggle('hidden', pg.id !== 'gdPgSum'));
   syncDetailWatchBtn(targetName);
@@ -6745,6 +6880,7 @@ async function gdResolveLink(){
 async function gdSetScope(c, st = detailStore){
   if(!COUNTRIES[c] || !STORES[st] || !detailIds[st]) return;
   detailCountry = c; detailStore = st; detailPkg = detailIds[st];
+  navPanel('game', gdNavId(detailPkg, detailCurrentName, st, c), true);
   if(!(c === COUNTRY && st === STORE)){
     gdBusy(true, c, st);
     try{ await Promise.all([gdPkgLoad(detailPkg, st), gdCountryDates(c, st), gdGlobalData(st)]); }finally{ if(detailCountry === c && detailStore === st) gdBusy(false); }
@@ -6882,9 +7018,10 @@ function releaseMiniHtml(r, sub){
   </button>`;
 }
 
-function openReleaseDetail(key){
+function openReleaseDetail(key, same){
   const row = findNewReleaseRow(key);
   if(!row) return;
+  navPanel('new', encodeURIComponent(key), same);
   releaseCurrentKey = key;
   const date = String(row[0] || '').trim() || '-', name = String(row[1] || '').trim() || '-', platform = String(row[2] || '').trim() || '-';
   const publisher = String(row[3] || '').trim() || '-', releaseType = String(row[4] || '').trim() || '-';
@@ -6961,7 +7098,7 @@ function openReleaseDetail(key){
 }
 function releaseNav(d){
   const order = releaseOrder(), next = order[order.indexOf(releaseCurrentKey) + d];
-  if(next) openReleaseDetail(next);
+  if(next) openReleaseDetail(next, true);
 }
 
 /* 패널 키보드: Esc 닫기, 신작 패널은 ←/→ 이전·다음 (스크린샷 확대 중에는 그쪽이 우선) */
@@ -6969,7 +7106,7 @@ document.addEventListener('keydown', e => {
   if(!document.getElementById('shotLightbox')?.classList.contains('hidden')) return;
   const relOpen = !document.getElementById('releaseDetailPanel').classList.contains('translate-x-full');
   const detOpen = !document.getElementById('detailPanel').classList.contains('translate-x-full');
-  if(e.key === 'Escape'){ if(relOpen) closeReleaseDetail(); else if(detOpen) closeGameDetail(); }
+  if(e.key === 'Escape'){ if(relOpen) relClose(); else if(detOpen) gdClose(); }
   else if(relOpen && !e.target?.matches?.('input, select, textarea') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')){ e.preventDefault(); releaseNav(e.key === 'ArrowLeft' ? -1 : 1); }
 });
 
@@ -8136,7 +8273,7 @@ function mkRelType(t){ const s = String(t || '').replace(/\s+/g, ''); return MK_
 function mkRenderReleases(){
   const data = rawStore.newReleases;
   const mobileOnly = document.getElementById('mkRelMobileOnly')?.checked;
-  const rows = (data?.rows || []).map(r => ({ d: rowDate(r), name: String(r[1] || '').trim(), platform: String(r[2] || ''), publisher: String(r[3] || '').trim() || '미상', type: mkRelType(r[4]) }))
+  const rows = (data?.rows || []).filter(r => !isPopupType(r[4])).map(r => ({ d: rowDate(r), name: String(r[1] || '').trim(), platform: String(r[2] || ''), publisher: String(r[3] || '').trim() || '미상', type: mkRelType(r[4]) }))
     .filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x.d) && x.name && (!mobileOnly || x.platform.replace(/\s+/g, '').includes('모바일')));
   const today = kstTodayStr(), ym = today.slice(0, 7), [ty, tm] = ym.split('-').map(Number), prevYm = ymKey(addMonthsYM(ty, tm, -1).y, addMonthsYM(ty, tm, -1).m);
   setText('mkAsOf', `기준일 ${today}`);
@@ -8812,7 +8949,7 @@ function mkSetMode(mode){
   if(mode === 'weekly' && !mkMonthsReady) mkEnsureHistory();
 }
 function mkSetSection(section){
-  mkSection = section;
+  mkSection = section; navSet(navViewHash());
   scopePlace();
   mkSyncModeButtons();
   mkRender();
@@ -9070,7 +9207,7 @@ function rpLoadingStep(i, state){
 }
 async function openReportView(){
   const pages = document.getElementById('reportPages'), msg = document.getElementById('rpMsg');
-  const hw = new URLSearchParams(location.hash.split('?')[1] || '').get('w');
+  const hw = new URLSearchParams(navBase().split('?')[1] || '').get('w');
   if(!rpState.week && hw) rpState.week = hw;
   const needHist = !mkMonthsReady || !mkFirstSeenCache.sales || !mkFirstSeenCache.popular;
   if(!rawStore.sales || needHist){
@@ -9121,7 +9258,7 @@ async function openReportView(){
   }
   if(!mkWeekAgg(mkGetIndex('sales'), mon).dates.length){ pages.innerHTML = mkEmpty('데이터가 없는 주입니다.'); return; }
   setText('rpSub', `${rpWeekName(mon)} · ${rpWeekRange(mon)} · 전주 대비`);
-  history.replaceState(null, '', `#report?w=${mon}`);
+  navKeep(`#report?w=${mon}`);
   document.title = `주간리포트_${mon}`;
   try{ pages.innerHTML = rpRender(rpBuild(mon)); setText('rpSub', `${rpWeekName(mon)} · ${rpWeekRange(mon)} · 전주 대비 · A4 ${pages.querySelectorAll('.rp-page').length}쪽`); }
   catch(e){ console.error('리포트 생성 실패', e); pages.innerHTML = mkEmpty('리포트를 만들지 못했습니다.'); return; }
@@ -9301,7 +9438,7 @@ function rpBuild(mon){
      같은 날 안에서는 모바일 전용 → 모바일 포함 멀티 → PC 순 */
   const pfRank = pf => { const t = pf.replace(/\s+/g, ''); return t.includes('모바일') ? (t === '모바일' ? 0 : 1) : 2; };
   const rel = (rawStore.newReleases?.rows || []).map(r => ({ d: String(r[0] || '').trim(), n: String(r[1] || '').trim(), pf: String(r[2] || '').trim(), p: String(r[3] || '').trim(), t: String(r[4] || '').trim(), ic: String(r[6] || '').trim().replace(/^'/, '') }))
-    .filter(r => r.d && r.n && /모바일|pc/i.test(r.pf.replace(/\s+/g, '')))
+    .filter(r => r.d && r.n && !isPopupType(r.t) && /모바일|pc/i.test(r.pf.replace(/\s+/g, '')))
     .sort((x, y) => x.d.localeCompare(y.d) || pfRank(x.pf) - pfRank(y.pf) || x.n.localeCompare(y.n, 'ko'));
   const nmon = mkAddDays(mon, 7);
   return { mon, pmon, end, issue: nmon, S, upd: rpUpd(mon), mk: rpMk(mon, end), both: both.length, prevBoth, onlyS: only(cs, cp), onlyP: only(cp, cs),
@@ -9790,11 +9927,11 @@ async function fetchAllData(){
       }
     }
     const [sales, popular] = await rankP;
-    if(needNews) rawStore.newReleases = await newsP;
+    if(needNews) rawStore.newReleases = fixNews(await newsP);
     if(seq !== scopeSeq) return;   /* 그사이 나라·스토어가 바뀜 */
     applyRankData(sales, popular, ty, tm);
     rankCacheSet(COUNTRY + SSFX, { start: salesPopularStart, sales, popular, at: Date.now() });
-    if(!needNews) newsP.then(n => { rawStore.newReleases = n; onNewsLoaded(); }).catch(e => console.warn('신작 정보를 불러오지 못했습니다', e));
+    if(!needNews) newsP.then(n => { rawStore.newReleases = fixNews(n); onNewsLoaded(); }).catch(e => console.warn('신작 정보를 불러오지 못했습니다', e));
     lastSyncAt = Date.now();
     const syncTime = new Date(lastSyncAt).toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit' });
     /* 수집 파이프라인 지연 감지: 최신 데이터 날짜가 기대 수집일(KST 10시 기준)보다 이전이면 경고 표시 */
@@ -9824,13 +9961,12 @@ window.addEventListener('DOMContentLoaded', async () => {
   if(initial !== 'dashboard'){
     currentView = initial === 'monthly' ? 'business' : initial;
     if(initial === 'monthly') mkSection = 'monthly';
-    else if(initial === 'business'){ try{ const s = sessionStorage.getItem('gmi.mkSection'); if(s && s !== 'monthly' && MK_SECTION_EL[s]) mkSection = s; }catch(e){} }
+    else if(initial === 'business') mkSection = navBiz() || 'structure';
     document.getElementById('view-dashboard').classList.add('hidden');
     document.getElementById(`view-${['sales', 'popular', 'newReleases'].includes(currentView) ? 'database' : currentView}`)?.classList.remove('hidden');
     if(currentView === 'business') Object.entries(MK_SECTION_EL).forEach(([k, id]) => document.getElementById(id)?.classList.toggle('hidden', k !== mkSection));
     document.querySelectorAll('.sb-item').forEach(x => x.classList.toggle('active', x.dataset.view === currentView));
   }
-  try{ sessionStorage.removeItem('gmi.mkSection'); }catch(e){}
   document.documentElement.dataset.view = currentView;
   sbSync(); scopePlace(); vlPlace();   /* 첫 화면(일간 요약)은 switchView 를 거치지 않으므로 선택 줄을 여기서 놓음 */
   setTimeout(() => document.documentElement.classList.remove('no-anim'), 400);
@@ -9839,6 +9975,8 @@ window.addEventListener('DOMContentLoaded', async () => {
     bootReveal = null;
     if(initial !== 'dashboard' && initial !== 'global') switchView(initial);
     else if(initial === 'dashboard') viewBusy(false);
+    if(!history.state) history.replaceState({ d: 0 }, '', location.href);
+    navReady = true; navShowPanel();   /* 상세 링크로 들어왔으면 바로 염 */
   };
   await fetchAllData();
   if(bootReveal) bootReveal();
@@ -9864,7 +10002,7 @@ document.addEventListener('click', e => {
   tip.style.top = `${r.bottom + 6 + h > innerHeight ? r.top - h - 6 : r.bottom + 6}px`;
 }, true);
 window.addEventListener('scroll', () => document.querySelectorAll('.tap-tip').forEach(t => t.remove()), { passive: true });
-window.addEventListener('hashchange', () => { const v = viewFromHash(); if(v !== sbNavKey().replace(/^biz:.*/, 'business')) switchView(v); });
+window.addEventListener('popstate', navApply);   /* 뒤로 · 앞으로 · 주소의 # 을 직접 고침 */
 /* 탭을 오래 열어두었다가 돌아오면 30분 경과 시 자동 갱신 */
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState === 'visible' && !isPrinting() && lastSyncAt && Date.now() - lastSyncAt > AUTO_REFRESH_MS && !fetchBusy) fetchAllData();
