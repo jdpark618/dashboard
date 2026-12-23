@@ -48,6 +48,9 @@ HEX = {
     # 12/22: 흰 바탕에서 흐리던 글자 (안내 회색 · 사전예약/업데이트 보라 · 뉴스 플랫폼 태그 · 분홍)
     '#8b9297': '#64748b', '#8b9298': '#64748b', '#8b9196': '#64748b', '#8b80f9': '#5b4fe0', '#a99ffb': '#5b4fe0', '#7c6cf0': '#5b4fe0',
     '#2f9e8f': '#0f766e', '#e08a2f': '#b45309', '#f472b6': '#db2777', '#f9a8d4': '#be185d',
+    # 12/23: 라이트 값이 없어 흰 바탕에서 안 보이던 색 (순위표 '지금' 상승·하락 칸 · 업데이트 버전/버튼 보라 · 매체 색 · 정식 출시 초록)
+    '#fecaca': '#b91c1c', '#bfdbfe': '#1d4ed8', '#c7c2ff': '#4b40c8', '#a5b4fc': '#5b4fe0',
+    '#7c848a': '#a3a9b0', '#20c997': '#0b7f5c', '#2589e8': '#1a6fc4', '#5aa8f0': '#1a6fc4', '#22c55e': '#15803d',
     # 의미색 (매출·인기·상승·하락·신작 등): 흰 바탕에서 읽히는 진한 값
     '#fbbf24': '#d97706', '#2dd4bf': '#0d9488', '#f87171': '#dc2626', '#60a5fa': '#2563eb', '#a78bfa': '#7c3aed', '#fb7185': '#e11d48',
     '#34d399': '#059669', '#86efac': '#15803d', '#fcd34d': '#b45309', '#fde68a': '#92400e', '#93c5fd': '#1d4ed8', '#fca5a5': '#b91c1c',
@@ -126,8 +129,11 @@ body, main { background:#f6f7f9 !important; }
 .ev-cell:hover { background:#f7f8fa !important; } .ev-cell.sel { background:#f4f2ff !important; box-shadow:inset 0 0 0 1.5px #5046c8 !important; }
 .ev-cell.today .ev-dn span { background:#5046c8 !important; }
 .ev-dn, .ev-one .ev-it { color:#50575c !important; } .ev-cell.sat .ev-dn { color:#2563eb !important; } .ev-cell.sun .ev-dn { color:#dc2626 !important; } .ev-cell.out .ev-dn { color:#c4c9cd !important; }   /* 행사 달력 정리 (11/20) */
+.cal-chip b { opacity:1; }   /* 고르지 않은 단추의 개수: 흐림이 겹치면 흰 바탕에서 안 보임 (12/23) */
+.cal-cell.past .cal-items { opacity:.8; } .cal-cell.past .cal-date, .cal-day.past .cal-row { opacity:.82; }   /* 신작 달력 지난 날: 다크용 흐림(.55)이 흰 바탕에서는 너무 옅음 (12/23) */
 .nw-it .d { color:#64748b !important; }   /* 게임 뉴스 요약 (11/20: 다크는 한 단계 밝게 #929eaa) */
 .mka-mnav { background:#ffffff !important; border-color:#dfe3e9 !important; color:#1f2328 !important; box-shadow:0 2px 8px rgba(15,23,42,.12); }   /* 소재 크게 보기 좌우 버튼 (11/09) */
+.nw-pf { color:#5f5e5b; }   /* 뉴스 플랫폼 이름표: 회색 바탕 위 글자를 한 단계 진하게 (12/23) */
 .mka-rk-el { background:rgba(255,255,255,.92) !important; }   /* 광고 차트 진입 이름표: 어두운 바탕이 남아 안 읽힘 (12/22) */
 .gd-ctab2 thead tr:first-child th.gd-sh { border-bottom-color:#e3e5ea !important; }   /* 상세 표: 스토어 이름 줄 ↔ 매출·인기 줄 구분선 */
 .gs-tab.on { background:#5046c8 !important; color:#ffffff !important; }   /* 순위 비교 검색 드롭다운 탭: 다른 선택 버튼과 같은 진한 보라 + 흰 글자 (다크용 흰 글자가 연보라 위에서 안 보이던 것) */
