@@ -1011,6 +1011,7 @@ html.panel-lock { overflow: hidden; }
 .ev-cell.sel { background:rgba(98,87,232,.08); box-shadow:inset 0 0 0 1.5px rgba(98,87,232,.7); }
 .mka-mnav { position:fixed; top:50%; transform:translateY(-50%); width:44px; height:44px; border-radius:999px; background:rgba(32,36,40,.9); border:1px solid rgba(80,87,92,.6); color:#e6e8ea; z-index:57; }
 .mka-mnav:hover:not(:disabled) { border-color:#6257e8; } .mka-mnav:disabled { opacity:.25; cursor:default; }
+.mka-mx { width:32px; height:32px; } @media (max-width:767px){ #adsMediaPop .mka-mx { position:fixed; top:12px; right:12px; width:44px; height:44px; border-radius:999px; background:rgba(32,36,40,.9); border:1px solid rgba(80,87,92,.6); color:#e6e8ea; z-index:57; } }   /* 휴대폰: 닫기가 다음 화살표에 가려지지 않게 오른쪽 위로 */
 @media (min-width:768px){ .mka-mgrid { grid-template-columns:minmax(0,1fr) 300px; } }   /* 소재 크게 보기 2단 (11/10: 대괄호+쉼표 클래스는 미리 만든 CSS 에서 빠져서 직접 지정) */
 .mka-kv { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:12px; } .mka-kv dt { color:#8b9297; } .mka-kv dd { margin:0; font-weight:600; }
 .ev-dn { font-size:12px; font-weight:600; height:20px; display:flex; align-items:center; gap:4px; }
@@ -5318,7 +5319,7 @@ function adsMediaOpen(key, i){
       <div class="min-w-0 flex flex-col justify-center">${media}<div id="adsMediaNote" class="text-[12px] muted text-center mt-2">${note}</div></div>
       <div class="min-w-0 flex flex-col">
         <div class="flex items-center gap-2"><span class="text-[12px] muted"><i class="fa-brands fa-${k} mr-1 ${k === 'meta' ? 'text-sky-400' : 'text-emerald-400'}"></i>${LB} 소재 ${i + 1} / ${L.length}</span>
-          <button type="button" onclick="adsMediaClose()" class="ml-auto w-8 h-8 rounded-md hover:bg-slate-800 muted" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button></div>
+          <button type="button" onclick="adsMediaClose()" class="mka-mx ml-auto rounded-md hover:bg-slate-800 muted" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button></div>
         <div class="flex flex-wrap gap-1.5 mt-2">${adsTag(c, 'text-[12px] px-2')}<span class="text-[12px] font-semibold px-2 py-0.5 rounded ${c.live ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800 muted'}">${c.live ? '집행 중' : '관측 종료'}</span>${[c.fmtL, c.storeL].filter(Boolean).map(b => `<span class="text-[12px] px-2 py-0.5 rounded bg-slate-800/70">${b}</span>`).join('')}</div>
         ${c.copy.length ? `<div class="text-[15px] font-semibold rk-v leading-snug mt-4">${escapeHtml(c.copy[0])}</div>${c.copy.slice(1).map(t => `<div class="text-[13px] muted leading-relaxed mt-1 whitespace-pre-line">${escapeHtml(t)}</div>`).join('')}` : '<div class="text-[13px] muted mt-4">문구 없는 소재</div>'}
         <dl class="mka-kv mt-4">${kv('기간', `${adsDk(c.a0)} ~ ${c.live ? '집행 중' : adsDk(c.a1)} <span class="muted">(${c.dur}일)</span>`)}${kv('형식', c.fmtL)}</dl>
@@ -10160,7 +10161,7 @@ document.addEventListener('visibilitychange', async () => {
 <script>
 /* 챗봇 ChartDeck AI (12/24): 첫 화면이 끝나고 한가할 때 chat/ 을 불러옴. 답은 이 페이지의 자료와 함수로 만듦 (AI 연결 없음) */
 window.addEventListener('load', () => (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => {
-  const v = '6', css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `chat/widget.css?v=${v}`;
+  const v = '7', css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `chat/widget.css?v=${v}`;
   css.onload = () => ['deck', 'cards', 'brain', 'chat'].map(f => { const s = document.createElement('script'); s.src = `chat/${f}.js?v=${v}`; s.async = false; document.head.append(s); return s; }).at(-1).onload = () => Chat.mount();
   document.head.append(css);
 }, { timeout: 6000 }));

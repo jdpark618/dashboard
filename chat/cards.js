@@ -11,9 +11,10 @@ const Cards = (() => {
   function open(l) {
     if (l.game) { openGameDetail(l.game.name, { pkg: l.game.pkg, store: l.game.st, country: l.game.c }); if (l.tab) gdGo(l.tab); return; } mini();
     if (l.report != null) return COUNTRY === 'kr' && STORE === 'gp' ? openReport(l.report) : (rpState.week = l.report, setScope('kr', 'gp', 'report'));
-    if (l.steam) { switchView('steam'); if (l.steam !== true) STM.openGame(l.steam); return; }
+    if (l.steam) { switchView('steam'); if (l.steam === 'tag') { const tab = n => { const b = document.querySelector('#stmTabs [data-t="tag"]'); b ? b.click() : n && setTimeout(tab, 200, n - 1); }; tab(40); } else if (l.steam !== true) STM.openGame(l.steam); return; }
     if (l.ads) { adsSel = l.ads; adsMedia = null; return COUNTRY === 'kr' && STORE === 'gp' ? switchView('ads') : setScope('kr', 'gp', 'ads'); }
     const k = l.go, biz = k.startsWith('biz:'); if (l.pick) taSel = l.pick; if (l.date) Object.assign(mvState, { c: l.c, date: l.date });
+    if (k === 'global' && l.k) { glSetChart(l.k); if (l.st !== STORE) return setScope(l.st === 'gp' && COUNTRY === 'cn' ? 'kr' : COUNTRY, l.st, k); }
     if (l.c && (l.c !== COUNTRY || l.st !== STORE)) { const sec = biz ? k.slice(4) : k === 'monthly' ? k : ''; if (sec) mkSection = sec; return setScope(l.c, l.st, sec ? 'business' : k); }
     /^(biz:|ranking$|market$|monthly$)/.test(k) ? sbGo(k) : switchView(k); if (l.biz) setTimeout(() => document.querySelector('#nwSecs [data-s="biz"]')?.click(), 60);
   }
@@ -70,7 +71,7 @@ const Cards = (() => {
   }
   /* q 가 있으면 그 말을 다시 물음 (hint = 어느 게임인지), u 가 있으면 그 주소로 감 (지금 창에서. 돌아오면 대화는 chat.js 가 되살림) */
   function row(r) {
-    const u = /^https:\/\//.test(r.u || ''), b = el(r.q ? 'button' : u ? 'a' : 'div', 'cb-row' + (r.me ? ' me' : '')); if (r.q) { b.type = 'button'; b.onclick = () => ask(r.q, r.hint); } else if (u) { b.href = r.u; }
+    const u = /^https:\/\//.test(r.u || ''), b = el(r.q ? 'button' : u ? 'a' : 'div', 'cb-row' + (r.me ? ' me' : '') + (r.wrap ? ' wrap' : '')); if (r.q) { b.type = 'button'; b.onclick = () => ask(r.q, r.hint); } else if (u) { b.href = r.u; }
     b.title = r.name; if (r.ic !== undefined) b.append(icon(r.ic, r.name)); const t = el('span', 'cb-nm'), s = el('small'); t.append(el('b', '', r.name)); if (r.chip) s.append(el('i', 'cb-chip' + (r.hot ? ' hot' : ''), r.chip)); if (r.sub) s.append(document.createTextNode(r.sub)); if (s.childNodes.length) t.append(s); b.append(t);
     const v = el('span', 'cb-v'); if (r.val != null) v.append(el('b', '', r.val)); else if (r.rank) v.append(el('b', '', rk(r.rank))); if (r.note) v.append(el('small', '', r.note)); else if (r.chg != null) v.append(shift(r.chg)); if (v.childNodes.length) b.append(v); return b;
   }
@@ -81,6 +82,18 @@ const Cards = (() => {
   function bars(rows, tone) {
     const f = el('div', 'cb-bars' + (rows[0]?.n ? ' co' : '')), hi = Math.max(...rows.map(r => r.v), 1);
     return more(rows, r => { const e = el('div', 'cb-bar'), t = el('span', 't'), i = el('i', 's' + tone), nm = el('span', 'n', r.t); nm.title = r.t; i.style.width = Math.max(1.5, r.v / hi * 100) + '%'; t.append(i); e.append(nm, t, el('b', '', `${r.v.toFixed(r.v < 10 ? 1 : 0)}%`)); if (r.n) e.append(el('em', '', r.n)); else if (r.d != null) e.append(el('em', Math.abs(r.d) < .05 ? '' : r.d > 0 ? 'up' : 'dn', Math.abs(r.d) < .05 ? '±0' : `${r.d > 0 ? '+' : '-'}${Math.abs(r.d).toFixed(1)}`)); return e; }, { n: 8, box: f });
+  }
+
+  /* 광고 소재를 누르면 마케팅 추적과 같은 '크게 보기' 창. ← → 는 이 카드의 같은 매체 소재끼리 넘김. Ctrl · Shift 를 누른 채 누르면 원본 광고 */
+  async function zoom(items, x, e) {
+    if (e.classList.contains('wait')) return; e.classList.add('wait');
+    const k = x.m === 'Meta' ? 'meta' : 'google', L = items.filter(i => i.m === x.m && i.pkg), P = [...new Set(L.map(i => i.pkg))], file = u => String(u || '').split('/').pop(), M = new Map(await Promise.all(P.map(async p => [p, await Deck.creatives(p).then(b => b.P[k].items, () => [])])));
+    /* 같은 이미지를 여러 소재가 함께 쓰면 집행 일수가 가장 가까운 것 */
+    const T = L.map(i => { const A = M.get(i.pkg), far = c => Math.abs((c.dur || 0) - (i.days || 0)); return { i, c: i.url && A.find(c => c.url === i.url) || i.img && A.filter(c => file(c.thumb) === file(i.img)).sort((a, b) => far(a) - far(b))[0] }; }).filter(t => t.c), n = T.findIndex(t => t.i === x); e.classList.remove('wait');
+    if (n < 0) { if (x.url) location.href = x.url; else open({ ads: x.pkg }); return; } if (!e.isConnected) return;
+    ADS_MEDIA['cb-' + k] = { k, L: T.map(t => t.c) }; adsMediaOpen('cb-' + k, n); const pop = document.getElementById('adsMediaPop');
+    /* 여러 게임의 소재를 넘겨 볼 때는 어느 게임인지 함께. 닫으면 누른 소재로 돌아옴 */
+    const seen = () => { if (pop.classList.contains('hidden')) { ob.disconnect(); if (e.isConnected) e.focus({ preventScroll: true }); return; } const h = P.length > 1 && adsMediaCur && pop.querySelector('[role="dialog"] span.muted'), g = h && T[adsMediaCur.i]?.i.copy; if (g && !h.dataset.g) { h.dataset.g = '1'; h.append(` · ${g}`); } }, ob = new MutationObserver(seen); ob.observe(pop, { childList: true, attributes: true, attributeFilter: ['class'] }); seen();
   }
 
   const B = {
@@ -111,7 +124,8 @@ const Cards = (() => {
     ads(c) {
       const f = el('div', 'cb-cr'); f.tabIndex = 0; f.setAttribute('role', 'group'); f.setAttribute('aria-label', c.title);
       c.items.forEach(x => {
-        const ok = /^https:\/\//.test(x.url || ''), e = el(ok ? 'a' : 'div', 'cb-it'), p = el('span', 'im'), none = () => p.prepend(el('em', '', x.fmt || '소재')); if (ok) e.href = x.url;
+        const ok = /^https:\/\//.test(x.url || ''), e = el(ok ? 'a' : x.pkg ? 'button' : 'div', 'cb-it'), p = el('span', 'im'), none = () => p.prepend(el('em', '', x.fmt || '소재')); if (ok) e.href = x.url; else if (x.pkg) e.type = 'button';
+        if (x.pkg) { e.title = '소재 크게 보기'; e.onclick = v => { if (ok && (v.ctrlKey || v.metaKey || v.shiftKey)) return; v.preventDefault(); zoom(c.items, x, e); }; }
         if (/^https:\/\//.test(x.img || '')) { const i = new Image(); i.loading = 'lazy'; i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onerror = () => { i.remove(); none(); }; i.src = x.img; p.append(i); } else none();
         if (x.win) p.append(el('i', 'w', '위닝')); e.append(p, el('b', '', `${x.m} · ${x.days}일 집행`), el('small', '', x.copy || '')); f.append(e);
       }); return f;

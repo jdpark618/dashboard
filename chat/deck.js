@@ -36,7 +36,7 @@ const Deck = (() => {
   const NICK = { 뮤: '뮤 모나크2', 피파모바일: 'FC 모바일', 피파: 'FC 모바일', 포켓카드: '포켓몬 카드 게임 Pocket', 포케카: '포켓몬 카드 게임 Pocket', 롤체: '전략적 팀 전투', 롤토체스: '전략적 팀 전투', 와리: '와일드 리프트', 붕스: '붕괴: 스타레일', 스타레일: '붕괴: 스타레일', 젠존제: '젠레스 존 제로', 블아: '블루 아카이브', 림버스: 'Limbus Company', 페그오: 'Fate/Grand Order', 브더: '브라운더스트2', 브더2: '브라운더스트2', 세나리: '세븐나이츠 리버스', 세나리버스: '세븐나이츠 리버스', 리니지엠: '리니지M', 린엠: '리니지M', 린저씨: '리니지M', 운빨: '운빨존많겜', 냥코: '냥코 대전쟁', 메키: '메이플 키우기', 메이플키우기: '메이플 키우기', 메엠: '메이플스토리M', 로블: '로블록스', 배그모바일: '배틀그라운드', 배그: '배틀그라운드', 클로: '클래시 로얄', 클오클: '클래시 오브 클랜', 카러플: '카트라이더 러쉬플러스', 던파모바일: '던전앤파이터 모바일', 던파모: '던전앤파이터 모바일', 마비모바일: '마비노기 모바일', 마비모: '마비노기 모바일', 우마무스메: '우마무스메 프리티 더비', 컴프야: '컴투스프로야구', 모동숲: '동물의 숲', 화아: '화이트아웃 서바이벌', 화이트아웃: '화이트아웃 서바이벌', 포켓몬고: 'Pokémon GO', 포고: 'Pokémon GO', 포켓몬슬립: 'Pokémon Sleep', 포켓몬챔피언스: 'Pokémon Champions', 포켓: '포켓몬 카드 게임 Pocket', 포카포켓: '포켓몬 카드 게임 Pocket', 피크민: 'Pikmin Bloom', 피크민블룸: 'Pikmin Bloom', 이풋볼: 'eFootball', 유희왕: 'Yu-Gi-Oh! Master Duel', 마스터듀얼: 'Yu-Gi-Oh! Master Duel', 어몽어스: 'Among Us', 원피스: 'ONE PIECE', 바운티러쉬: 'ONE PIECE', 드래곤볼레전즈: 'DRAGON BALL LEGENDS', 디지몬: 'DIGIMON ALYSION', 아이온2: 'AION2', 아이온: 'AION2', 솔인챈트: 'SOL: enchant', 메탈슬러그: 'METAL SLUG RUSH', 블리치: 'BLEACH Mirrors High', 워프레임: 'Warframe', 홀로라이브: 'hololive Dreams', 구스구스덕: 'Goose Goose Duck', 위저드리: 'Wizardry Variants Daphne', 툰블라스트: 'Toon Blast', 우노: 'UNO!', 루미큐브: 'Rummikub', 몹컨트롤: 'Mob Control', 타이디하우스: 'Tidy House', 림버스컴퍼니: 'Limbus Company', 쿠오븐: '쿠키런: 오븐브레이크', 쿠킹덤: '쿠키런: 킹덤', 세나: '세븐나이츠 리버스', 나혼렙: '나 혼자만 레벨업:어라이즈', 명방: '명일방주', 던파: '던전앤파이터 모바일', 검사모: '검은사막 모바일', 캔크: '캔디크러쉬사가',
     몬스트: 'モンスターストライク', 몬스터스트라이크: 'モンスターストライク', 퍼드: 'パズル&ドラゴンズ', 퍼즐앤드래곤: 'パズル&ドラゴンズ', 도칸배틀: 'ドラゴンボールZ ドッカンバトル', 프로스피: 'プロ野球スピリッツA', 프로야구스피리츠: 'プロ野球スピリッツA', 학마스: '学園アイドルマスター', 학원아이돌마스터: '学園アイドルマスター', 프로세카: 'プロジェクトセカイ', 프로젝트세카이: 'プロジェクトセカイ', 드퀘워크: 'ドラゴンクエストウォーク', 드래곤퀘스트워크: 'ドラゴンクエストウォーク', 황야행동: '荒野行動', 방치소녀: '放置少女', 그랑블루판타지: 'グランブルーファンタジー', 주술회전: '呪術廻戦', 앙상블스타즈: 'あんさんぶるスターズ', 신장의야망: '信長の野望', 왕자영요: '王者荣耀', 화평정영: '和平精英', 몽환서유: '梦幻西游', 신마지탑: '神魔之塔', 전설대결: '傳說對決', 모노폴리고: 'MONOPOLY GO!', 코인마스터: 'Coin Master', 포트나이트: 'Fortnite', 프리파이어: 'Free Fire', 콜오브듀티: 'Call of Duty', 빙고블리츠: 'Bingo Blitz' };
   /* 나라마다 앱이 따로인 게임: 한국 이름 → 그 나라 이름 */
-  const AWAY = { 블루아카이브: { jp: 'ブルーアーカイブ' }, 우마무스메프리티더비: { jp: 'ウマ娘 プリティーダービー', us: 'Umamusume' }, 마비노기모바일: { jp: 'マビノギモバイル', tw: '瑪奇 Mobile' }, 명일방주: { jp: 'アークナイツ', tw: '明日方舟', cn: '明日方舟' }, 리니지m: { tw: '天堂M' }, 리니지w: { tw: '天堂W' }, 냥코대전쟁: { jp: 'にゃんこ大戦争', tw: '貓咪大戰爭' }, 오딘: { jp: 'オーディン', tw: '奧丁' }, 니케: { tw: '勝利女神', cn: '胜利女神' }, 승리의여신니케: { tw: '勝利女神', cn: '胜利女神' }, 배틀그라운드: { us: 'PUBG MOBILE', jp: 'PUBG MOBILE', tw: 'PUBG MOBILE', cn: '和平精英' }, 원신: { cn: '原神' }, 붕괴스타레일: { cn: '崩坏：星穹铁道' }, 명조: { cn: '鸣潮' }, 젠레스존제로: { cn: '绝区零' }, 화이트아웃서바이벌: { cn: '无尽冬日' }, 던전앤파이터모바일: { cn: '地下城与勇士' }, 전략적팀전투: { cn: '金铲铲之战' }, 와일드리프트: { cn: '英雄联盟手游', tw: '《英雄聯盟' }, 클래시로얄: { cn: '部落冲突:皇室战争' }, 클래시오브클랜: { cn: '部落冲突' }, 브롤스타즈: { cn: '荒野乱斗' }, 러브앤딥스페이스: { cn: '恋与深空', tw: '戀與深空', jp: '恋と深空' }, 벽람항로: { jp: 'アズールレーン', tw: '碧藍航線' }, 아주르프로밀리아: { jp: 'アズールプロミリア', tw: '藍色星原' }, 트릭컬리바이브: { jp: 'トリッカル' }, 리버스1999: { jp: 'リバース：1999' }, 몬스터헌터아웃랜더스: { jp: 'モンスターハンターアウトランダーズ' }, 몬스터헌터나우: { jp: 'モンスターハンターNow', tw: 'Monster Hunter Now' }, 일곱개의대죄: { jp: '七つの大罪', tw: '七大罪' }, 드래곤볼레전즈: { jp: 'ドラゴンボール レジェンズ' }, 메멘토모리: { jp: 'メメントモリ', tw: 'MementoMori' }, 삼국지전략판: { tw: '三國志・戰略版', cn: '三国志·战略版' }, 삼국지전기판: { jp: '三國志 戦棋版', tw: '三國志·戰棋版' }, 메이플스토리m: { tw: '楓之谷M' }, 실버팰리스: { cn: '白银之城' } };
+  const AWAY = { 블루아카이브: { jp: 'ブルーアーカイブ' }, 우마무스메프리티더비: { jp: 'ウマ娘 プリティーダービー', us: 'Umamusume' }, 마비노기모바일: { jp: 'マビノギモバイル', tw: '瑪奇 Mobile' }, 명일방주엔드필드: { us: 'Arknights: Endfield', jp: 'アークナイツ：エンドフィールド', tw: '明日方舟：終末地', cn: '明日方舟：终末地' }, 명일방주: { us: 'Arknights', jp: 'アークナイツ', tw: '明日方舟', cn: '明日方舟' }, 리니지m: { tw: '天堂M' }, 리니지w: { tw: '天堂W' }, 냥코대전쟁: { jp: 'にゃんこ大戦争', tw: '貓咪大戰爭' }, 오딘: { jp: 'オーディン', tw: '奧丁' }, 승리의여신니케: { tw: '勝利女神', cn: '胜利女神' }, 배틀그라운드: { us: 'PUBG MOBILE', jp: 'PUBG MOBILE', tw: 'PUBG MOBILE', cn: '和平精英' }, 원신: { cn: '原神' }, 붕괴스타레일: { cn: '崩坏：星穹铁道' }, 명조: { cn: '鸣潮' }, 젠레스존제로: { cn: '绝区零' }, 화이트아웃서바이벌: { cn: '无尽冬日' }, 던전앤파이터모바일: { cn: '地下城与勇士' }, 전략적팀전투: { cn: '金铲铲之战' }, 와일드리프트: { cn: '英雄联盟手游', tw: '《英雄聯盟' }, 클래시로얄: { cn: '部落冲突:皇室战争' }, 클래시오브클랜: { cn: '部落冲突' }, 브롤스타즈: { cn: '荒野乱斗' }, 러브앤딥스페이스: { cn: '恋与深空', tw: '戀與深空', jp: '恋と深空' }, 벽람항로: { jp: 'アズールレーン', tw: '碧藍航線' }, 아주르프로밀리아: { jp: 'アズールプロミリア', tw: '藍色星原' }, 트릭컬리바이브: { jp: 'トリッカル' }, 리버스1999: { jp: 'リバース：1999' }, 몬스터헌터아웃랜더스: { jp: 'モンスターハンターアウトランダーズ' }, 몬스터헌터나우: { jp: 'モンスターハンターNow', tw: 'Monster Hunter Now' }, 일곱개의대죄: { us: 'The Seven Deadly Sins', jp: '七つの大罪 光と闇の交戦', tw: '七大罪：光與暗之交戰' }, 드래곤볼레전즈: { jp: 'ドラゴンボール レジェンズ' }, 메멘토모리: { jp: 'メメントモリ', tw: 'MementoMori' }, 삼국지전략판: { tw: '三國志・戰略版', cn: '三国志·战略版' }, 삼국지전기판: { jp: '三國志 戦棋版', tw: '三國志·戰棋版' }, 메이플스토리m: { tw: '楓之谷M' }, 실버팰리스: { cn: '白银之城' } };
   const COMMON = new Set('게임 순위 매출 인기 신작 장르 시장 차트 한국 미국 일본 대만 중국 구글 애플 뉴스 업데이트 마케팅 광고 소재 스팀 퍼즐 전략 액션 카드 보드 스포츠 레이싱 시뮬레이션 롤플레잉 어드벤처 캐주얼 아케이드 비교 분석 요즘 이번 지난 오늘 어제 최근 상위권 하위권 성과 흥행 출시 예정 사전예약 행사 회사 퍼블리셔 방치형 키우기 서바이벌 온라인 모바일 비디오 콜라보 콜라보레이션 히어로 나이트 디펜스 드래곤 삼국지 고스톱 맞고 이벤트 신규 버전 시즌 rpg mmorpg tcg fps game world king hero the 합성 머지 매치 데이터 자료 정보 기준 추천 무료 유료'.split(' ').map(nz));
   const ALIAS = { 넷마블: 'netmarble', 넥슨: 'nexon', 엔씨소프트: '\\bnc(soft| corp)', 엔씨: '\\bnc(soft| corp)', nc: '\\bnc(soft| corp)', ncsoft: '\\bnc(soft| corp)', 카카오게임즈: 'kakao', 카카오: 'kakao', 컴투스: 'com2us', 크래프톤: 'krafton', 데브시스터즈: 'devsisters', 위메이드: 'wemade', 펄어비스: 'pearl ?abyss', 스마일게이트: 'smilegate', 호요버스: 'cognosphere|mihoyo|hoyoverse', hoyoverse: 'cognosphere|mihoyo|hoyoverse', 센추리게임즈: 'century games', 드림게임즈: 'dream games', 플레이릭스: 'playrix', 슈퍼셀: 'supercell', 텐센트: 'tencent|腾讯|level infinite|proxima', 네오위즈: 'neowiz', 그라비티: 'gravity', 시프트업: 'shift ?up', 반다이남코: 'bandai', 코나미: 'konami', 스퀘어에닉스: 'square enix', 넷이즈: 'netease|网易', 하비: 'habby', 킹: '^king\\b', 로블록스: 'roblox', 웹젠: 'webzen', 더블유게임즈: 'doubleu', '111퍼센트': '111', 쿠로게임즈: 'kuro', 엔에이치엔: '^nhn', nhn: '^nhn', 조이시티: 'joycity', 라인게임즈: 'line games', 그라비티게임즈: 'gravity', 릴리스: 'lilith', 유조이: 'ujoy', 퍼펙트월드: 'perfect world', 카겜: 'kakao', 세이게임즈: 'saygames', 포노스: 'ponos', 스코플리: 'scopely', 쿠카게임즈: 'qookka', ea: 'electronic arts', 요스타: 'yostar', 빌리빌리: 'bilibili', 사이게임즈: 'cygames', 애니플렉스: 'aniplex', 겅호: 'gungho', 코에이: 'koei', 페이퍼게임즈: 'paper games', 하이퍼그리프: 'hypergryph|gryph', 넵튠: 'neptune', 쿡앱스: 'cookapps', 블리자드: 'blizzard', 가레나: 'garena', 라이엇: 'riot games', 플레이티카: 'playtika', 유비소프트: 'ubisoft', 에픽게임즈: 'epic games' };
   const corp = q => { const k = nz(q); return new RegExp(ALIAS[k] || String(q).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'); };
@@ -47,6 +47,12 @@ const Deck = (() => {
       const k = id(e); pk.has(e.pkg) ? join(k, pk.get(e.pkg)) : pk.set(e.pkg, k);
       for (const c in e.C) { const x = e.C[c], n = c + ':' + getGameKey(x.name), p = pubKey(x.pub || e.pub), L = nm.get(n) || []; L.forEach(o => pubSame(o.p, p) && join(k, o.k)); L.push({ k, p }); nm.set(n, L); }
     });
+    /* 구글과 애플에 회사 이름을 다르게 올린 같은 게임 (라스트 어사일럼: 37GAMES ↔ WISENESS): 한쪽 마켓에만 있는 두 앱의 이름이 똑같거나, 이름 앞부분과 회사가 같을 때. 그런 앱이 마켓마다 하나씩일 때만 이음 */
+    const B = new Map(); E.forEach(e => { const r = root(id(e)), g = B.get(r) || B.set(r, { r, st: new Set(), n: new Set(), h: new Set(), p: new Set(), to: new Set() }).get(r); g.st.add(e.st); for (const c in e.C) { const x = e.C[c], p = pubKey(x.pub || e.pub); if (p) g.p.add(p); x.al.forEach(n => { g.n.add(nz(n)); g.h.add(nz(n.split(/[:：\-–—(]/)[0])); }); } });
+    const A = [...B.values()], one = (g, st) => g.st.size === 1 && g.st.has(st), kin = (a, b) => [...a.p].some(x => [...b.p].some(y => pubSame(x, y))), tie = (a, b) => { a.to.add(b); b.to.add(a); }, by = f => { const M = new Map(); A.forEach(g => g[f].forEach(k => k.length > 1 && push(M, k, g))); return [...M.values()].filter(L => L.length > 1); };
+    for (const L of by('n')) { const g = L.filter(x => one(x, 'gp')), a = L.filter(x => one(x, 'ios')); if (g.length === 1 && a.length === 1) tie(g[0], a[0]); }
+    for (const L of by('h')) for (const g of L.filter(x => one(x, 'gp'))) { const M = L.filter(x => x !== g && kin(g, x)); if (M.length === 1 && one(M[0], 'ios') && !L.some(x => x !== g && x !== M[0] && kin(M[0], x))) tie(g, M[0]); }
+    A.forEach(g => { const [a] = g.to; if (one(g, 'gp') && g.to.size === 1 && a.to.size === 1) join(a.r, g.r); });
     DB.games = new Map(); keyOf = new Map(); headOf = new Map(); entOf = new Map(); const old = add(DB.today, -14);
     E.forEach(e => { const r = root(id(e)); let G = DB.games.get(r); if (!G) DB.games.set(r, G = { id: r, ents: [], names: {}, all: new Set(), icon: '', genre: '', now: 999, last: '' }); G.ents.push(e); entOf.set(id(e), G); });
     for (const G of DB.games.values()) {
@@ -83,7 +89,7 @@ const Deck = (() => {
       for (const k of new Set([raw, raw.replace(JOSA, ''), raw.replace(JOSA, '').replace(JOSA, '')])) {
         if (k.length < 2 && !NICK[k] || COMMON.has(k) || ALIAS[k] && k !== '로블록스' || /^\d+$/.test(k)) continue;
         let L = NICK[k] ? find(NICK[k], 8, o.all).sort(here).slice(0, 1) : best(keyOf.get(k) || [], true), near = false; if (!L.length) L = best(headOf.get(k) || []);
-        if (!L.length && k.length > 2 && !(n > 1 && k.length < 5)) { L = best([...DB.games.values()].filter(G => (o.all || G.now < 400) && G.keys.some(x => x.startsWith(k)))); near = true; }
+        if (!L.length && k.length > 2 && !(n > 1 && k.length < 5) && !(n < 2 && COMMON.has(raw.replace(JOSA, '')))) { L = best([...DB.games.values()].filter(G => (o.all || G.now < 400) && G.keys.some(x => x.startsWith(k)))); near = true; }
         if (!L.length) continue; hit.set(L[0].id, L[0]); for (let j = 0; j < n; j++) used.add(i + j);
         if (near && !alt[L[0].id]) { const more = L.slice(1).filter(x => x.now < 260 && short(x.name) !== short(L[0].name)).slice(0, 2); if (more.length) alt[L[0].id] = more; } break;
       }
@@ -95,12 +101,17 @@ const Deck = (() => {
     for (const G of DB.games.values()) { if (!G.recent) continue; let b = 0; for (const k of [...G.keys, ...G.heads]) { const x = g2(k); let n = 0; a.forEach(v => { if (x.has(v)) n++; }); b = Math.max(b, 2 * n / (a.size + x.size)); } if (b >= .5) L.push([b, G]); }
     return L.sort((p, q) => q[0] - p[0] || p[1].now - q[1].now).slice(0, m);
   };
-  /* 그 나라에 다른 앱으로 나온 같은 게임 (블루 아카이브 ↔ ブルーアーカイブ). 없으면 그대로 */
-  function away(G, c) {
-    if (!c || G.names[c]) return G; const K = [...G.keys, ...G.heads], hit = n => K.some(k => k === nz(n) || k.startsWith(nz(n)));
-    for (const [kr, m] of Object.entries(AWAY)) if (hit(kr) || Object.values(m).some(hit)) { const n = c === 'kr' ? kr : m[c], H = n && find(n, 5, true).find(g => g.names[c]); if (H) return H; }
-    return G;
+  /* 그 나라에 다른 앱으로 나온 같은 게임 (블루 아카이브 ↔ ブルーアーカイブ). 없으면 그대로. 앞부분이 같은 다른 게임(명일방주 ↔ 명일방주: 엔드필드)과 섞이지 않게 가장 길게 맞는 이름의 짝만 봄 */
+  const PAIR = Object.entries(AWAY).map(([kr, m]) => ({ kr, ...m }));
+  function pair(G) {
+    const K = [...G.keys, ...G.heads]; let to = null, len = 0;
+    for (const m of PAIR) for (const n of Object.values(m)) { const w = nz(n); if (w.length > len && K.some(k => k.startsWith(w))) { to = m; len = w.length; } }
+    return to;
   }
+  /* 짝에 그 나라 이름이 없으면 한국 앱 (중국 原神 → 일본은 한국과 같은 앱) */
+  function away(G, c) { if (!c || G.names[c]) return G; const m = pair(G), at = n => n && find(n, 5, true).find(g => g.names[c] && pair(g) === m); return m && (at(m[c]) || at(m.kr)) || G; }
+  /* 나라마다 앱이 따로인 게임인데 최근 2주 목록에 그 나라 앱이 없음: 전체 기간을 불러와야 보임 */
+  const lost = (G, c) => !!c && !G.names[c] && !!pair(G) && away(G, c) === G;
   const nick = G => { const s = short(G.name); return spot(s + ' 순위')[0]?.id === G.id ? s : G.name; }, of = k => entOf.get(k), key = G => G.ents[0].st + ':' + G.ents[0].pkg;
   /* 그 나라 이름이 한자 · 가나면 한국 이름을 함께 */
   const local = (G, c) => { const n = G.names[c] || G.name, k = G.names.kr; return c !== 'kr' && k && /[\u3040-\u30ff\u4e00-\u9fff]/.test(n) && nz(short(k)) !== nz(short(n)) ? `${short(n)}(${short(k)})` : short(n); };
@@ -112,6 +123,23 @@ const Deck = (() => {
     if (!d || d === X?.date) { if (!X || X.err || !X.rows.length) throw new Error('순위표를 받지 못함'); return { date: X.date, rows: X.rows.map(r => row(r, c, st)) }; }
     const D = await mvDatesLoad(st, c); if (!D.includes(d)) return { date: d, rows: null, first: D[0], last: D.at(-1), dates: D };
     return { date: d, rows: (await mvRowsLoad(st, c, k, d) || []).map(r => row(r, c, st)) };
+  }
+  /* 일간 요약 메뉴의 '오늘의 시장 요약': 그 화면의 계산 함수에 그날과 바로 앞 수집일의 순위표를 넣음 */
+  async function daily(c, st, d) {
+    const L = (await latest(st))[c], D = await mvDatesLoad(st, c), a = d || L.sales.date; if (!D.length) throw new Error('수집 날짜를 받지 못함'); if (a !== L.sales.date && !D.includes(a)) return { miss: true, first: D[0], last: D.at(-1) };
+    const b = D.filter(x => x < a).at(-1) || '', day = async (k, x) => { if (x === L[k].date && !L[k].err) return L[k].rows; const R = await mvRowsLoad(st, c, k, x); if (!R?.length) { mvState.rows.delete(`${st}:${c}:${k}:${x}`); throw new Error(`${x} 순위표를 받지 못함`); } return R; };
+    const R = await Promise.all(KS.map(async k => ({ rows: (await Promise.all([b, a].filter(Boolean).map(x => day(k, x)))).flat() }))), S = buildSnapshotFallback(R[0], R[1]), pop = S.popularTop10[0], rise = S.salesRising[0], still = X => X.length > 0 && X.filter(x => /^(-|0)?$|유지/.test(String(x.change || '').trim())).length / X.length >= .9;
+    const own = (x, chg) => x && { rank: x.rank, name: x.name, pkg: strip(x.appId), genre: has(x.genre), pub: has(x.publisher), icon: http(x.iconUrl), c, st, chg: chg || x.change };
+    return { date: S.asOfDate, pop: own(pop), sales: own(S.salesTop10[0]), fresh: own(S.newEntries.find(x => x.name !== pop?.name) || S.newEntries[0], 'NEW'), up: rise && own(rise, `▲${rise.diff}`), still: [still(S.salesTop30) && KD.sales, still(S.popularTop30) && KD.popular].filter(Boolean) };
+  }
+  /* 순위표 여러 장에 함께 든 게임. 글로벌 순위의 '종합 상위권'과 같은 기준: 같은 앱, 많은 순위표에 든 순서, 같으면 평균 순위. 구글과 애플 사이만 게임 목록의 짝으로 이음
+     on · off = 순위표 칸 [{ c, st, k }], min = 몇 장 이상. off 에 든 게임은 뺌 (나라마다 앱이 따로인 게임까지) */
+  async function common(on, { off = [], min = on.length, top = 100, d, ok = () => true } = {}) {
+    const all = [...on, ...off], T = await Promise.all(all.map(x => chart(x.c, x.st, x.k, d))), miss = T.find(x => !x.rows); if (miss) return { miss: true, first: miss.first, last: miss.last };
+    const mix = new Set(all.map(x => x.st)).size > 1, id = r => mix && of(`${r.st}:${r.pkg}`)?.id || `${r.st}:${r.pkg}`, no = new Set(T.slice(on.length).flatMap(x => x.rows.map(id))), M = new Map(), avg = L => L.reduce((a, r) => a + r.rank, 0) / L.length;
+    on.forEach((x, i) => T[i].rows.forEach(r => { if (r.rank > top) return; const k = id(r), g = M.get(k) || []; if (!g.some(y => y.i === i)) g.push({ ...r, i, k: x.k }); M.set(k, g); }));
+    const apart = r => { const G = of(`${r.st}:${r.pkg}`); return !!G && off.some(x => { const H = away(G, x.c); return H !== G && H.ents.some(e => no.has(`${e.st}:${e.pkg}`) || no.has(H.id)); }); };
+    return { date: T[0].date, L: [...M].filter(([k, g]) => g.length >= min && g.some(ok) && !no.has(k) && !(off.length && apart(g[0]))).map(x => x[1]).sort((a, b) => b.length - a.length || avg(a) - avg(b)) };
   }
   async function ids(G, st, c) {
     const L = G.ents.filter(e => e.st === st).sort((a, b) => (b.C[c]?.last || '').localeCompare(a.C[c]?.last || '')); if (L.length) return L.slice(0, 3).map(e => e.pkg);
@@ -127,9 +155,9 @@ const Deck = (() => {
     const L = await latest(st); KS.forEach(k => { const d = L[c]?.[k]?.date || '', z = X.rows[k].at(-1); X.now[k] = z && z.d === d ? z : null; X.last[k] = z?.d || ''; if (d > X.date) X.date = d; });
     const A = [...X.rows.sales, ...X.rows.popular].sort((a, b) => a.d.localeCompare(b.d)), z = A.at(-1); if (z) Object.assign(X, { name: z.name, genre: z.genre || X.genre, pub: z.pub || X.pub, icon: z.icon || X.icon, rate: A.filter(r => +r.rate > 0).at(-1)?.rate || '' }); return X;
   }
-  /* 오늘 순위표에서 이 게임 자리: { gp: { kr: { sales: { rank, chg } | { out: 1 } (기록은 있으나 오늘은 밖) | {} (기록 없음) } } } */
+  /* 오늘 순위표에서 이 게임 자리: { gp: { kr: { sales: { rank, chg } | { out: 1 } (기록은 있으나 오늘은 밖) | {} (기록 없음) } } }. 나라마다 앱이 따로인 게임은 그 나라 앱의 자리 */
   async function today(G, sts) {
-    const O = {}; await Promise.all(sts.map(async st => { const L = await latest(st), E = G.ents.filter(e => e.st === st), P = new Set(E.map(e => e.pkg)); O[st] = {}; CO.forEach(c => { O[st][c] = {}; KS.forEach(k => { const r = (L[c]?.[k]?.rows || []).find(r => P.has(strip(r[4]))); O[st][c][k] = r ? { rank: rankOf(r), chg: strip(r[2]) } : E.some(e => e.C[c]) ? { out: 1 } : {}; }); }); })); return O;
+    const O = {}; await Promise.all(sts.map(async st => { const L = await latest(st); O[st] = {}; CO.forEach(c => { const E = away(G, c).ents.filter(e => e.st === st), P = new Set(E.map(e => e.pkg)); O[st][c] = {}; KS.forEach(k => { const r = (L[c]?.[k]?.rows || []).find(r => P.has(strip(r[4]))); O[st][c][k] = r ? { rank: rankOf(r), chg: strip(r[2]) } : E.some(e => e.C[c]) ? { out: 1 } : {}; }); }); })); return O;
   }
   /* 적혀 있는 출시일: 상위권 분석 → 신작 성과 → 출시일 파일 */
   async function born(G) { const p = G.ents.map(e => e.pkg), [T, M, D] = await Promise.all([taGet().catch(() => null), mtrGet().catch(() => null), dates().catch(() => ({}))]); return T?.games.find(x => p.includes(x.pkg))?.rel || M?.debut?.list.find(x => p.includes(x.pkg))?.rel || p.map(x => D[x]).find(Boolean) || ''; }
@@ -147,6 +175,8 @@ const Deck = (() => {
     await adsIndexLoad(); const x = adx(G); if (!x) return null;
     const R = adsCache[x.pkg] ||= await getJ(`ads/${encodeURIComponent(x.pkg)}.json`); return { x, R, B: adsBuild(R) };
   }
+  /* 소재 크게 보기에 쓸 그 게임의 소재 전부 */
+  const creatives = async p => adsBuild(adsCache[p] ||= await getJ(`ads/${encodeURIComponent(p)}.json`));
 
   /* ── 다른 나라 · 스토어의 넉 달 순위 (사이트 시장 분석과 같은 범위 · 같은 저장 칸) → 사이트의 계산 함수를 그 자료로 돌림 ── */
   const SC = new Map(), IX = new Map();
@@ -225,5 +255,5 @@ const Deck = (() => {
   /* 예시 질문에 쓸 이름: 오늘 한국 구글 매출 위에서부터, 짧게 부르는 이름이 있는 셋 */
   async function tops() { return (await chart('kr', 'gp', 'sales')).rows.slice(0, 10).map(r => of('gp:' + r.pkg)).filter(Boolean).map(nick).filter(n => n.length <= 10).slice(0, 3); }
 
-  return { DB, CN, CO, ST, SS, KD, KS, load, loadFull, latest, chart, cell, land, series, marks, today, born, updates, adx, ads, structure, position, holders, periodRank, report, releases, steam, events, dates, movers, tops, find, spot, like, away, nick, local, of, key, corp, ALIAS, NICK, COMMON, nz, toD, iso, md, cut, add, gap, monday, wd, short, tail, josa, be, dom, say, plain, block, has, http, strip, until };
+  return { DB, CN, CO, ST, SS, KD, KS, load, loadFull, latest, chart, daily, common, cell, land, series, marks, today, born, updates, adx, ads, creatives, structure, position, holders, periodRank, report, releases, steam, events, dates, movers, tops, find, spot, like, away, lost, nick, local, of, key, corp, ALIAS, NICK, COMMON, nz, toD, iso, md, cut, add, gap, monday, wd, short, tail, josa, be, dom, say, plain, block, has, http, strip, until };
 })();

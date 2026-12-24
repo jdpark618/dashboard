@@ -133,6 +133,7 @@ body, main { background:#f6f7f9 !important; }
 .cal-cell.past .cal-items { opacity:.8; } .cal-cell.past .cal-date, .cal-day.past .cal-row { opacity:.82; }   /* 신작 달력 지난 날: 다크용 흐림(.55)이 흰 바탕에서는 너무 옅음 (12/23) */
 .nw-it .d { color:#64748b !important; }   /* 게임 뉴스 요약 (11/20: 다크는 한 단계 밝게 #929eaa) */
 .mka-mnav { background:#ffffff !important; border-color:#dfe3e9 !important; color:#1f2328 !important; box-shadow:0 2px 8px rgba(15,23,42,.12); }   /* 소재 크게 보기 좌우 버튼 (11/09) */
+@media (max-width:767px){ .mka-mx { background:#ffffff !important; border-color:#dfe3e9 !important; color:#1f2328 !important; box-shadow:0 2px 8px rgba(15,23,42,.12); } }
 .nw-pf { color:#5f5e5b; }   /* 뉴스 플랫폼 이름표: 회색 바탕 위 글자를 한 단계 진하게 (12/23) */
 .mka-rk-el { background:rgba(255,255,255,.92) !important; }   /* 광고 차트 진입 이름표: 어두운 바탕이 남아 안 읽힘 (12/22) */
 .gd-ctab2 thead tr:first-child th.gd-sh { border-bottom-color:#e3e5ea !important; }   /* 상세 표: 스토어 이름 줄 ↔ 매출·인기 줄 구분선 */

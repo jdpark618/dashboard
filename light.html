@@ -1012,6 +1012,7 @@ html.panel-lock { overflow: hidden; }
 .ev-cell.sel { background:rgba(98,87,232,.08); box-shadow:inset 0 0 0 1.5px rgba(98,87,232,.7); }
 .mka-mnav { position:fixed; top:50%; transform:translateY(-50%); width:44px; height:44px; border-radius:999px; background:rgba(255,255,255,.9); border:1px solid rgba(203,213,225,.6); color:#e6e8ea; z-index:57; }
 .mka-mnav:hover:not(:disabled) { border-color:#6257e8; } .mka-mnav:disabled { opacity:.25; cursor:default; }
+.mka-mx { width:32px; height:32px; } @media (max-width:767px){ #adsMediaPop .mka-mx { position:fixed; top:12px; right:12px; width:44px; height:44px; border-radius:999px; background:rgba(255,255,255,.9); border:1px solid rgba(203,213,225,.6); color:#e6e8ea; z-index:57; } }   /* 휴대폰: 닫기가 다음 화살표에 가려지지 않게 오른쪽 위로 */
 @media (min-width:768px){ .mka-mgrid { grid-template-columns:minmax(0,1fr) 300px; } }   /* 소재 크게 보기 2단 (11/10: 대괄호+쉼표 클래스는 미리 만든 CSS 에서 빠져서 직접 지정) */
 .mka-kv { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:12px; } .mka-kv dt { color:#787774; } .mka-kv dd { margin:0; font-weight:600; }
 .ev-dn { font-size:12px; font-weight:600; height:20px; display:flex; align-items:center; gap:4px; }
@@ -1637,6 +1638,7 @@ body, main { background:#f6f7f9 !important; }
 .cal-cell.past .cal-items { opacity:.8; } .cal-cell.past .cal-date, .cal-day.past .cal-row { opacity:.82; }   /* 신작 달력 지난 날: 다크용 흐림(.55)이 흰 바탕에서는 너무 옅음 (12/23) */
 .nw-it .d { color:#64748b !important; }   /* 게임 뉴스 요약 (11/20: 다크는 한 단계 밝게 #929eaa) */
 .mka-mnav { background:#ffffff !important; border-color:#dfe3e9 !important; color:#1f2328 !important; box-shadow:0 2px 8px rgba(15,23,42,.12); }   /* 소재 크게 보기 좌우 버튼 (11/09) */
+@media (max-width:767px){ .mka-mx { background:#ffffff !important; border-color:#dfe3e9 !important; color:#1f2328 !important; box-shadow:0 2px 8px rgba(15,23,42,.12); } }
 .nw-pf { color:#5f5e5b; }   /* 뉴스 플랫폼 이름표: 회색 바탕 위 글자를 한 단계 진하게 (12/23) */
 .mka-rk-el { background:rgba(255,255,255,.92) !important; }   /* 광고 차트 진입 이름표: 어두운 바탕이 남아 안 읽힘 (12/22) */
 .gd-ctab2 thead tr:first-child th.gd-sh { border-bottom-color:#e3e5ea !important; }   /* 상세 표: 스토어 이름 줄 ↔ 매출·인기 줄 구분선 */
@@ -5381,7 +5383,7 @@ function adsMediaOpen(key, i){
       <div class="min-w-0 flex flex-col justify-center">${media}<div id="adsMediaNote" class="text-[12px] muted text-center mt-2">${note}</div></div>
       <div class="min-w-0 flex flex-col">
         <div class="flex items-center gap-2"><span class="text-[12px] muted"><i class="fa-brands fa-${k} mr-1 ${k === 'meta' ? 'text-sky-400' : 'text-emerald-400'}"></i>${LB} 소재 ${i + 1} / ${L.length}</span>
-          <button type="button" onclick="adsMediaClose()" class="ml-auto w-8 h-8 rounded-md hover:bg-slate-800 muted" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button></div>
+          <button type="button" onclick="adsMediaClose()" class="mka-mx ml-auto rounded-md hover:bg-slate-800 muted" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button></div>
         <div class="flex flex-wrap gap-1.5 mt-2">${adsTag(c, 'text-[12px] px-2')}<span class="text-[12px] font-semibold px-2 py-0.5 rounded ${c.live ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800 muted'}">${c.live ? '집행 중' : '관측 종료'}</span>${[c.fmtL, c.storeL].filter(Boolean).map(b => `<span class="text-[12px] px-2 py-0.5 rounded bg-slate-800/70">${b}</span>`).join('')}</div>
         ${c.copy.length ? `<div class="text-[15px] font-semibold rk-v leading-snug mt-4">${escapeHtml(c.copy[0])}</div>${c.copy.slice(1).map(t => `<div class="text-[13px] muted leading-relaxed mt-1 whitespace-pre-line">${escapeHtml(t)}</div>`).join('')}` : '<div class="text-[13px] muted mt-4">문구 없는 소재</div>'}
         <dl class="mka-kv mt-4">${kv('기간', `${adsDk(c.a0)} ~ ${c.live ? '집행 중' : adsDk(c.a1)} <span class="muted">(${c.dur}일)</span>`)}${kv('형식', c.fmtL)}</dl>
@@ -10223,7 +10225,7 @@ document.addEventListener('visibilitychange', async () => {
 <script>
 /* 챗봇 ChartDeck AI (12/24): 첫 화면이 끝나고 한가할 때 chat/ 을 불러옴. 답은 이 페이지의 자료와 함수로 만듦 (AI 연결 없음) */
 window.addEventListener('load', () => (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => {
-  const v = '6', css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `chat/widget.css?v=${v}`;
+  const v = '7', css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `chat/widget.css?v=${v}`;
   css.onload = () => ['deck', 'cards', 'brain', 'chat'].map(f => { const s = document.createElement('script'); s.src = `chat/${f}.js?v=${v}`; s.async = false; document.head.append(s); return s; }).at(-1).onload = () => Chat.mount();
   document.head.append(css);
 }, { timeout: 6000 }));
