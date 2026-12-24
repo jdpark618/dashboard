@@ -73,12 +73,12 @@ const Deck = (() => {
     for (const G of DB.games.values()) { if (!all && !G.recent) continue; const s = G.keys.includes(k) || G.ents.some(e => e.pkg.toLowerCase() === p) ? 0 : G.heads.includes(k) ? 1 : G.keys.some(x => x.startsWith(k)) ? 2 : k.length > 1 && G.keys.some(x => x.includes(k)) ? 3 : 9; if (s < 9) L.push([s, G]); }
     return L.sort((a, b) => a[0] - b[0] || a[1].now - b[1].now || b[1].last.localeCompare(a[1].last) || a[1].name.length - b[1].name.length).slice(0, max).map(x => x[1]);
   }
-  /* 문장 안의 게임 이름: 낱말 1~5개 묶음을 조사 떼고 이름과 맞춰 봄. rest = 이름에 쓰이지 않은 나머지 말
+  /* 문장 안의 게임 이름: 낱말 1~8개 묶음을 조사 떼고 이름과 맞춰 봄. rest = 이름에 쓰이지 않은 나머지 말
      나라 · 마켓을 말했으면(o.c, o.st) 그곳에 기록이 있는 앱부터, 이름까지 똑같으면 그곳 기록이 더 최근인 앱부터 */
   const seat = (G, o) => o.c || o.st ? G.ents.filter(e => !o.st || e.st === o.st).flatMap(e => o.c ? [e.C[o.c]?.last || ''] : Object.values(e.C).map(x => x.last)).sort().at(-1) || '' : '';
   function spot(text, o = {}) {
     const W = String(text).split(/[\s,?!~"'“”‘’]+|\.(?=\s|$)/).filter(Boolean), hit = new Map(), used = new Set(), alt = {}, here = (a, b) => !!seat(b, o) - !!seat(a, o), best = (L, same) => L.filter(G => o.all || G.recent).sort((a, b) => (same ? seat(b, o).localeCompare(seat(a, o)) : here(a, b)) || a.now - b.now || b.last.localeCompare(a.last));
-    for (let n = Math.min(5, W.length); n > 0; n--) for (let i = 0; i + n <= W.length; i++) {
+    for (let n = Math.min(8, W.length); n > 0; n--) for (let i = 0; i + n <= W.length; i++) {
       if ([...Array(n)].some((_, j) => used.has(i + j))) continue; const w = W.slice(i, i + n).join(' '), raw = nz(w);
       for (const k of new Set([raw, raw.replace(JOSA, ''), raw.replace(JOSA, '').replace(JOSA, '')])) {
         if (k.length < 2 || COMMON.has(k) || ALIAS[k] && k !== '로블록스' || /^\d+$/.test(k)) continue;
