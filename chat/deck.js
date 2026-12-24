@@ -222,5 +222,8 @@ const Deck = (() => {
   /* 말풍선: 오늘 한국 구글 매출에서 가장 많이 오른 게임 (시트의 변동 값) */
   async function movers() { return (await chart('kr', 'gp', 'sales')).rows.map(r => ({ ...r, up: +(r.chg.match(/▲\s*(\d+)/) || [])[1] || 0, G: of('gp:' + r.pkg) })).filter(r => r.up > 2 && r.G).sort((a, b) => b.up - a.up || a.rank - b.rank).slice(0, 3); }
 
-  return { DB, CN, CO, ST, SS, KD, KS, load, loadFull, latest, chart, cell, land, series, marks, today, born, updates, adx, ads, structure, position, holders, periodRank, report, releases, steam, events, dates, movers, find, spot, like, away, nick, local, of, key, corp, ALIAS, NICK, COMMON, nz, toD, iso, md, cut, add, gap, monday, wd, short, tail, josa, be, dom, say, plain, block, has, http, strip, until };
+  /* 예시 질문에 쓸 이름: 오늘 한국 구글 매출 위에서부터, 짧게 부르는 이름이 있는 셋 */
+  async function tops() { return (await chart('kr', 'gp', 'sales')).rows.slice(0, 10).map(r => of('gp:' + r.pkg)).filter(Boolean).map(nick).filter(n => n.length <= 10).slice(0, 3); }
+
+  return { DB, CN, CO, ST, SS, KD, KS, load, loadFull, latest, chart, cell, land, series, marks, today, born, updates, adx, ads, structure, position, holders, periodRank, report, releases, steam, events, dates, movers, tops, find, spot, like, away, nick, local, of, key, corp, ALIAS, NICK, COMMON, nz, toD, iso, md, cut, add, gap, monday, wd, short, tail, josa, be, dom, say, plain, block, has, http, strip, until };
 })();

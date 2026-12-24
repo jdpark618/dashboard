@@ -10210,7 +10210,7 @@ document.addEventListener('visibilitychange', () => {
 <script>
 /* 챗봇 ChartDeck AI (12/24): 첫 화면이 끝나고 한가할 때 chat/ 을 불러옴. 답은 이 페이지의 자료와 함수로 만듦 (AI 연결 없음) */
 window.addEventListener('load', () => (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => {
-  const v = '2', css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `chat/widget.css?v=${v}`;
+  const v = '4', css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `chat/widget.css?v=${v}`;
   css.onload = () => ['deck', 'cards', 'brain', 'chat'].map(f => { const s = document.createElement('script'); s.src = `chat/${f}.js?v=${v}`; s.async = false; document.head.append(s); return s; }).at(-1).onload = () => Chat.mount();
   document.head.append(css);
 }, { timeout: 6000 }));

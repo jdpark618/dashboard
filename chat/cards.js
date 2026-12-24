@@ -17,7 +17,7 @@ const Cards = (() => {
     if (l.c && (l.c !== COUNTRY || l.st !== STORE)) { const sec = biz ? k.slice(4) : k === 'monthly' ? k : ''; if (sec) mkSection = sec; return setScope(l.c, l.st, sec ? 'business' : k); }
     /^(biz:|ranking$|market$|monthly$)/.test(k) ? sbGo(k) : switchView(k); if (l.biz) setTimeout(() => document.querySelector('#nwSecs [data-s="biz"]')?.click(), 60);
   }
-  const go = l => { if (l.u) { const a = el('a', 'cb-go', l.t); a.href = l.u; a.target = '_blank'; a.rel = 'noopener'; return a; } const b = el('button', 'cb-go', l.t || '차트덱에서 보기'); b.type = 'button'; b.onclick = () => open(l); return b; };
+  const go = l => { if (l.u) { const a = el('a', 'cb-go', l.t); a.href = l.u; return a; } const b = el('button', 'cb-go', l.t || '차트덱에서 보기'); b.type = 'button'; b.onclick = () => open(l); return b; };
 
   function icon(url, name, px = 28) {
     const e = el('span', 'cb-ic'), none = () => { e.classList.add('none'); e.textContent = thumbCh(name); }; e.style.width = e.style.height = px + 'px'; e.setAttribute('aria-hidden', 'true'); if (!/^https?:/.test(url || '')) { none(); return e; }
@@ -65,12 +65,12 @@ const Cards = (() => {
   /* 줄 여러 개 → 처음 몇 개만, 나머지는 더 보기 */
   function more(list, mk, { n = MORE, box = el('div', 'cb-rows') } = {}) {
     const rest = list.length - n > 1 ? list.length - n : 0; list.forEach((r, i) => { const e = mk(r, i); if (rest && i >= n) e.hidden = true; box.append(e); });
-    if (rest) { const b = el('button', 'cb-more', `${rest}개 더 보기`); b.type = 'button'; b.onclick = () => { const on = b.dataset.open = b.dataset.open ? '' : '1'; [...box.children].forEach((e, i) => { if (e !== b && i >= n) e.hidden = !on; }); b.textContent = on ? '접기' : `${rest}개 더 보기`; }; box.append(b); }
+    if (rest) { const b = el('button', 'cb-more', `${rest}개 더 보기`); b.type = 'button'; b.onclick = () => { const on = b.dataset.open = b.dataset.open ? '' : '1'; [...box.children].forEach((e, i) => { if (e !== b && i >= n) e.hidden = !on; }); b.textContent = on ? '접기' : `${rest}개 더 보기`; const L = b.closest('.cb-log'); if (!on && L && b.getBoundingClientRect().top < L.getBoundingClientRect().top + 60) b.scrollIntoView({ block: 'end' }); }; box.append(b); }
     return box;
   }
-  /* q 가 있으면 그 말을 다시 물음 (hint = 어느 게임인지), u 가 있으면 새 창 */
+  /* q 가 있으면 그 말을 다시 물음 (hint = 어느 게임인지), u 가 있으면 그 주소로 감 (지금 창에서. 돌아오면 대화는 chat.js 가 되살림) */
   function row(r) {
-    const u = /^https:\/\//.test(r.u || ''), b = el(r.q ? 'button' : u ? 'a' : 'div', 'cb-row' + (r.me ? ' me' : '')); if (r.q) { b.type = 'button'; b.onclick = () => ask(r.q, r.hint); } else if (u) { b.href = r.u; b.target = '_blank'; b.rel = 'noopener'; }
+    const u = /^https:\/\//.test(r.u || ''), b = el(r.q ? 'button' : u ? 'a' : 'div', 'cb-row' + (r.me ? ' me' : '')); if (r.q) { b.type = 'button'; b.onclick = () => ask(r.q, r.hint); } else if (u) { b.href = r.u; }
     b.title = r.name; if (r.ic !== undefined) b.append(icon(r.ic, r.name)); const t = el('span', 'cb-nm'), s = el('small'); t.append(el('b', '', r.name)); if (r.chip) s.append(el('i', 'cb-chip' + (r.hot ? ' hot' : ''), r.chip)); if (r.sub) s.append(document.createTextNode(r.sub)); if (s.childNodes.length) t.append(s); b.append(t);
     const v = el('span', 'cb-v'); if (r.val != null) v.append(el('b', '', r.val)); else if (r.rank) v.append(el('b', '', rk(r.rank))); if (r.note) v.append(el('small', '', r.note)); else if (r.chg != null) v.append(shift(r.chg)); if (v.childNodes.length) b.append(v); return b;
   }
@@ -107,11 +107,11 @@ const Cards = (() => {
     bars(c) { return bars(c.rows, c.tone || 'sales'); },
     /* 업데이트 노트: 스토어에 올라온 글 그대로, 두 줄만 보이고 누르면 펼침 */
     notes(c) { return more(c.rows, r => { const e = el('button', 'cb-nt'), h = el('span', 'h'); e.type = 'button'; e.setAttribute('aria-expanded', 'false'); e.onclick = () => e.setAttribute('aria-expanded', e.getAttribute('aria-expanded') !== 'true'); h.append(el('time', '', md(r.d))); if (r.v) h.append(el('i', 'cb-chip', r.v)); if (r.x) h.append(el('i', 'cb-chip', '앱스토어')); e.append(h, el('p', '', r.n || '노트 없음')); return e; }, { n: 4 }); },
-    links(c) { return !c.rows.length ? el('p', 'cb-none', c.none || '해당하는 소식이 없어요') : more(c.rows, r => { const ok = /^https:\/\//.test(r.u || ''), e = el(ok ? 'a' : 'div', 'cb-ln'); if (ok) { e.href = r.u; e.target = '_blank'; e.rel = 'noopener'; } e.append(el('time', '', r.d ? md(r.d) : '미정'), el('p', '', r.t)); if (r.s) e.append(el('small', '', r.s)); return e; }, { n: c.n }); },
+    links(c) { return !c.rows.length ? el('p', 'cb-none', c.none || '해당하는 소식이 없어요') : more(c.rows, r => { const ok = /^https:\/\//.test(r.u || ''), e = el(ok ? 'a' : 'div', 'cb-ln'); if (ok) e.href = r.u; e.append(el('time', '', r.d ? md(r.d) : '미정'), el('p', '', r.t)); if (r.s) e.append(el('small', '', r.s)); return e; }, { n: c.n }); },
     ads(c) {
       const f = el('div', 'cb-cr'); f.tabIndex = 0; f.setAttribute('role', 'group'); f.setAttribute('aria-label', c.title);
       c.items.forEach(x => {
-        const ok = /^https:\/\//.test(x.url || ''), e = el(ok ? 'a' : 'div', 'cb-it'), p = el('span', 'im'), none = () => p.prepend(el('em', '', x.fmt || '소재')); if (ok) { e.href = x.url; e.target = '_blank'; e.rel = 'noopener'; }
+        const ok = /^https:\/\//.test(x.url || ''), e = el(ok ? 'a' : 'div', 'cb-it'), p = el('span', 'im'), none = () => p.prepend(el('em', '', x.fmt || '소재')); if (ok) e.href = x.url;
         if (/^https:\/\//.test(x.img || '')) { const i = new Image(); i.loading = 'lazy'; i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onerror = () => { i.remove(); none(); }; i.src = x.img; p.append(i); } else none();
         if (x.win) p.append(el('i', 'w', '위닝')); e.append(p, el('b', '', `${x.m} · ${x.days}일 집행`), el('small', '', x.copy || '')); f.append(e);
       }); return f;
