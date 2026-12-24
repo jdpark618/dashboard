@@ -815,8 +815,8 @@ select option { background-color: #202428; color: #e8eaed; }
 .mtr-tw { overflow-x:auto; } .mtr-t { width:100%; min-width:880px; border-collapse:collapse; font-size:13px; color:var(--mtr-tx); } .mtr-t th { padding:7px 8px; font-size:12px; font-weight:600; color:var(--mtr-mu); text-align:center; white-space:nowrap; border-bottom:1px solid var(--line); } .mtr-t td { padding:8px; text-align:center; white-space:nowrap; border-bottom:1px solid var(--line); } .mtr-t .l { text-align:left; } .mtr-t tbody tr { cursor:pointer; } .mtr-t tbody tr:hover { background:var(--mtr-in); }
 .mtr-g { display:flex; align-items:center; gap:9px; min-width:0; } .mtr-ic { width:32px; height:32px; border-radius:8px; object-fit:cover; background:var(--mtr-in); flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; font-weight:800; color:var(--mtr-mu); } .mtr-g b { display:block; font-weight:500; max-width:180px; overflow:hidden; text-overflow:ellipsis; } .mtr-g small { display:block; max-width:180px; overflow:hidden; text-overflow:ellipsis; color:var(--mtr-mu); font-size:12px; }
 .mtr-chip { display:inline-block; padding:2px 8px; border-radius:999px; border:1px solid var(--c); color:var(--c); font-size:12px; font-weight:700; white-space:nowrap; }
-.mtr-bar { display:flex; align-items:center; gap:8px; min-width:170px; } .mtr-bar .t { flex:1; height:7px; border-radius:99px; background:var(--mtr-in); overflow:hidden; } .mtr-bar .t i { display:block; height:100%; background:var(--mtr-pk); border-radius:99px; } .mtr-bar b { min-width:62px; text-align:right; font-weight:700; }
-.mtr-hm { overflow-x:auto; overflow-y:hidden; padding-bottom:5px; } .mtr-hg { display:grid; grid-template-columns:140px repeat(28,minmax(16px,1fr)); gap:3px; min-width:680px; align-items:center; } .mtr-hn { font-size:12px; color:var(--mtr-tx); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-right:8px; } .mtr-hd2 { font-size:12px; color:var(--mtr-mu); text-align:center; white-space:nowrap; } .mtr-c { position:relative; height:22px; border-radius:4px; background:var(--mtr-in); } .mtr-c.u::after { content:""; position:absolute; left:50%; bottom:-2px; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:var(--mtr-pu2); box-shadow:0 0 0 1.5px #202428; }
+.mtr-bar { display:flex; align-items:center; gap:8px; min-width:170px; } .mtr-bar .t { flex:1; height:7px; border-radius:99px; background:var(--mtr-in); overflow:hidden; } .mtr-bar .t i { display:block; height:100%; background:var(--mtr-pk); border-radius:99px; } .mtr-bar b { min-width:62px; text-align:right; font-weight:700; line-height:1.35; } .mtr-bar small { display:block; font-size:12px; font-weight:400; color:var(--mtr-mu); }
+.mtr-hm { overflow-x:auto; overflow-y:hidden; padding-bottom:5px; } .mtr-hg { display:grid; grid-template-columns:140px repeat(28,minmax(16px,1fr)); gap:3px; min-width:680px; align-items:center; } .mtr-hn { font-size:12px; color:var(--mtr-tx); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-right:8px; } .mtr-hd2 { font-size:12px; color:var(--mtr-mu); text-align:center; white-space:nowrap; } .mtr-c { position:relative; height:22px; border-radius:4px; background:var(--mtr-in); } .mtr-c.no { background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--mtr-mu) 38%,transparent) 0 1px,transparent 1px 5px); } .mtr-c.u::after { content:""; position:absolute; left:50%; bottom:-2px; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:var(--mtr-pu2); box-shadow:0 0 0 1.5px #202428; }
 .mtr-lg { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin-top:11px; font-size:12px; color:var(--mtr-mu); } .mtr-lg span { display:inline-flex; align-items:center; gap:4px; } .mtr-lg i { display:inline-block; width:13px; height:13px; border-radius:3px; }
 .mtr-two { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:16px; } .mtr-st { display:flex; height:12px; border-radius:99px; overflow:hidden; margin-bottom:12px; } .mtr-st i { display:block; } .mtr-fr { display:flex; justify-content:space-between; padding:5px 0; font-size:13px; color:var(--mtr-tx); border-bottom:1px solid var(--line); } .mtr-fr:last-child { border:0; } .mtr-fr span { display:inline-flex; align-items:center; gap:7px; } .mtr-fr i { width:9px; height:9px; border-radius:2px; }
 .mtr-kw { display:grid; grid-template-columns:96px minmax(0,1fr) 58px; gap:4px 10px; align-items:center; padding:6px 0; font-size:13px; color:var(--mtr-tx); } .mtr-kw .t { height:7px; border-radius:99px; background:var(--mtr-in); overflow:hidden; } .mtr-kw .t i { display:block; height:100%; background:var(--mtr-pu); } .mtr-kw b { text-align:right; font-weight:700; } .mtr-kw small { grid-column:2 / 4; color:var(--mtr-mu); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -3962,12 +3962,19 @@ async function nwLoad(){
   nwS.upd = J.map(j => j.updated || '').sort().at(-1) || '';
   return nwS.items = J.flatMap(j => j.items).sort((a, b) => b.ts.localeCompare(a.ts) || b.id - a.id);
 }
+/* 뉴스는 하루에도 여러 번 모으므로, 오래 열어 둔 탭으로 돌아오면 다시 받음 */
+async function nwFresh(){
+  const a = nwS.items, b = nwBiz.items; if(!a && !b) return;
+  nwS.items = nwBiz.items = null; if(currentView !== 'news') return;
+  const L = [a && nwLoad(), b && nwBizLoad()]; nwS.items = a; nwBiz.items = b;   /* 받는 동안, 그리고 못 받으면 지난 목록 그대로 */
+  await Promise.allSettled(L); if(a) nwRender(); if(b) nwBizRender();
+}
 async function openNewsView(){
   if(!nwS.items){
     document.getElementById('nwList').innerHTML = `<div class="card rounded-xl p-10 text-center text-xs muted" style="grid-column:1/-1"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i>뉴스를 불러오는 중...</div>`;
     try{ await nwLoad(); }catch(e){ document.getElementById('nwList').innerHTML = `<div class="card rounded-xl" style="grid-column:1/-1">${mkEmpty('뉴스를 불러오지 못했습니다.')}</div>`; return; }
   }
-  nwRender();
+  nwRender(); if(!nwBiz.items && !document.getElementById('nwBizBox').classList.contains('hidden')) nwBizOpen();
 }
 /* 업계 뉴스 (12/02): MTN 서정근 기자 기사 목록 (gchart mtn.py, 하루 한 번) · 제목 · 시각 · 썸네일만, 누르면 원문 */
 const nwBiz = { items: null, upd: '', who: '', cm: '', sel: '' };   /* cm = 달력에 보이는 달 · sel = 고른 날짜 */
@@ -8998,7 +9005,9 @@ async function mkRenderTop(){
 }
 /* ---------- 마케팅 동향 (11/18): 마케팅 추적 게임의 시장 단위 집행 흐름 ----------
    데이터 = 수집기가 매일 만드는 gchart data/market_trend.json. 한국 Google Play 기준이라 스토어 · 국가 선택과 무관. 소재 수는 집행 규모의 추정치 */
-const MTR_ST = { 시작: ['집행 시작', 'var(--mtr-tx)'], 급증: ['급증', 'var(--mtr-pk)'], 유지: ['유지', 'var(--mtr-mu)'], 감소: ['감소', 'var(--mtr-dn)'], 중단: ['중단', 'var(--mtr-mu)'], 소량: ['소량', 'var(--mtr-mu)'] };
+const MTR_ST = { 시작: ['집행 시작', 'var(--mtr-tx)'], 급증: ['급증', 'var(--mtr-pk)'], 유지: ['유지', 'var(--mtr-mu)'], 감소: ['감소', 'var(--mtr-dn)'], 중단: ['중단', 'var(--mtr-mu)'], 소량: ['소량', 'var(--mtr-mu)'], '비교 전': ['비교 전', 'var(--mtr-mu)'] };
+/* 세는 기간은 게임마다 마지막으로 읽은 날(seen)의 전날까지 7일 (12/24). same=false: 처음 읽었거나 오래 만에 읽어 직전 7일을 모르는 게임 → 늘었다고 하지 않고 '비교 전' */
+const mtrSt = r => r.same === false && r.st === '유지' ? '비교 전' : r.st, mtrPrev = r => r.same === false && r.st !== '감소' && r.st !== '중단' ? null : r.prev;
 const MTR_FC = { 영상: 'var(--mtr-pk)', 이미지: 'color-mix(in srgb, var(--mtr-pk) 60%, var(--mtr-in))', 카탈로그: 'color-mix(in srgb, var(--mtr-pk) 32%, var(--mtr-in))', '앱 광고': 'color-mix(in srgb, var(--mtr-mu) 55%, var(--mtr-in))' };   /* 마케팅 = 분홍 한 색의 단계 (12/23) */
 let mtrData = null, mtrLoad = null, mtrF = 'all', mtrAll = false;
 const mtrGet = () => mtrData ? Promise.resolve(mtrData) : (mtrLoad ||= fetch(`${DATA_BASE}market_trend.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { mtrData = j?.rows ? j : null; mtrLoad = null; return mtrData; }));
@@ -9014,17 +9023,17 @@ function mtrSummary(D){
     <ul class="mtr-ev">${up.length ? `<li><b>확대</b> ${line(up)}</li>` : ''}${dn.length ? `<li><b>축소</b> ${line(dn.slice(0, 3))}</li>` : ''}<li><b>Meta 새 소재</b> ${K.metaPrev}개 → ${K.meta}개 · 전체 소재의 ${pct}%가 영상</li></ul><p class="mtr-rd">→ ${rd}</p></section>`;
 }
 function mtrTable(){
-  const D = mtrData, L = D.rows.filter(r => mtrF === 'all' ? r.now || r.prev : mtrF === 'up' ? r.st === '시작' || r.st === '급증' : r.st === '감소' || r.st === '중단'), S = mtrAll ? L : L.slice(0, 8), mx = Math.max(1, ...D.rows.map(r => Math.max(r.now, r.prev)));
+  const D = mtrData, L = D.rows.filter(r => mtrF === 'all' ? r.now || mtrPrev(r) : mtrF === 'up' ? r.st === '시작' || r.st === '급증' : r.st === '감소' || r.st === '중단'), S = mtrAll ? L : L.slice(0, 8), mx = Math.max(1, ...D.rows.map(r => Math.max(r.now, r.prev)));
   document.getElementById('mtrFl').innerHTML = [['all', '전체'], ['up', '확대'], ['dn', '축소']].map(([k, t]) => `<button type="button" class="${mtrF === k ? 'on' : ''}" aria-pressed="${mtrF === k}" onclick="mtrSetF('${k}')">${t}</button>`).join('');
-  document.getElementById('mtrRows').innerHTML = S.map((r, i) => `<tr data-game="${escapeAttr(r.name)}"><td class="muted">${i + 1}</td><td class="l fx"><div class="mtr-g">${mtrIcon(r)}<div><b>${escapeHtml(r.name)}</b><small>${escapeHtml(r.pub)}</small></div></div></td><td><span class="mtr-chip" style="--c:${MTR_ST[r.st][1]}">${MTR_ST[r.st][0]}</span></td><td class="l"><div class="mtr-bar"><span class="t"><i style="width:${r.now / mx * 100}%"></i></span><b>${r.prev} → ${r.now}</b></div></td><td>${r.meta} · ${r.google}</td><td>${mtrRank(r.s7, r.s)}</td><td>${mtrRank(r.p7, r.p)}</td><td>${r.live}개</td></tr>`).join('') || '<tr><td colspan="8" class="muted">해당하는 게임이 없습니다</td></tr>';
+  document.getElementById('mtrRows').innerHTML = S.map((r, i) => `<tr data-game="${escapeAttr(r.name)}"><td class="muted">${i + 1}</td><td class="l fx"><div class="mtr-g">${mtrIcon(r)}<div><b>${escapeHtml(r.name)}</b><small>${escapeHtml(r.pub)}</small></div></div></td><td><span class="mtr-chip" style="--c:${MTR_ST[mtrSt(r)][1]}"${mtrSt(r) === '비교 전' ? ' title="직전 7일을 확인하지 못한 게임"' : ''}>${MTR_ST[mtrSt(r)][0]}</span></td><td class="l"><div class="mtr-bar"><span class="t"><i style="width:${r.now / mx * 100}%"></i></span><b>${mtrPrev(r) ?? '–'} → ${r.now}${r.seen < D.base ? `<small>${mtrDay(r.seen)} 확인</small>` : ''}</b></div></td><td>${r.meta} · ${r.google}</td><td>${mtrRank(r.s7, r.s)}</td><td>${mtrRank(r.p7, r.p)}</td><td>${r.live}개</td></tr>`).join('') || '<tr><td colspan="8" class="muted">해당하는 게임이 없습니다</td></tr>';
   const m = document.getElementById('mtrMore'); m.hidden = L.length <= 8; m.textContent = mtrAll ? '접기' : `전체 보기 (${L.length}개)`;
 }
 function mtrSetF(k){ mtrF = k; mtrAll = false; mtrTable(); }
 function mtrToggleAll(){ mtrAll = !mtrAll; mtrTable(); }
 function mtrHeat(D){
   const R = D.rows.slice().sort((a, b) => b.total28 - a.total28).slice(0, 10), lv = v => !v ? 0 : v <= 2 ? .28 : v <= 5 ? .48 : v <= 10 ? .72 : 1;
-  return `<div class="mtr-hm stk"><div class="mtr-hg"><span class="fx"></span>${D.cal.map((d, i, A) => `<span class="mtr-hd2"${i === A.length - 1 ? ' style="justify-self:end"' : ''}>${i % 7 === 6 ? mtrDay(d) : ''}</span>`).join('')}${R.map(r => `<span class="mtr-hn fx" title="${escapeAttr(r.name)}">${escapeHtml(mtrShort(r.name))}</span>${r.cal.map((v, i) => `<span class="mtr-c ${r.upd[i] ? 'u' : ''}" title="${mtrDay(D.cal[i])} · 새 소재 ${v}개${r.upd[i] ? ' · 업데이트' : ''}" style="${v ? `background:rgba(var(--mtr-h),${lv(v)})` : ''}"></span>`).join('')}`).join('')}</div></div>
-    <div class="mtr-lg"><span>새 소재</span>${[[.28, '1~2'], [.48, '3~5'], [.72, '6~10'], [1, '11+']].map(([a, t]) => `<span><i style="background:rgba(var(--mtr-h),${a})"></i>${t}</span>`).join('')}<span class="ml-2"><i style="width:7px;height:7px;border-radius:50%;background:var(--mtr-pu2)"></i>업데이트</span></div>`;
+  return `<div class="mtr-hm stk"><div class="mtr-hg"><span class="fx"></span>${D.cal.map((d, i, A) => `<span class="mtr-hd2"${i === A.length - 1 ? ' style="justify-self:end"' : ''}>${i % 7 === 6 ? mtrDay(d) : ''}</span>`).join('')}${R.map(r => `<span class="mtr-hn fx" title="${escapeAttr(r.name)}">${escapeHtml(mtrShort(r.name))}</span>${r.cal.map((v, i) => `<span class="mtr-c ${r.upd[i] ? 'u' : ''} ${D.cal[i] >= r.seen ? 'no' : ''}" title="${mtrDay(D.cal[i])} · ${D.cal[i] >= r.seen ? '확인 전' : `새 소재 ${v}개`}${r.upd[i] ? ' · 업데이트' : ''}" style="${v ? `background:rgba(var(--mtr-h),${lv(v)})` : ''}"></span>`).join('')}`).join('')}</div></div>
+    <div class="mtr-lg"><span>새 소재</span>${[[.28, '1~2'], [.48, '3~5'], [.72, '6~10'], [1, '11+']].map(([a, t]) => `<span><i style="background:rgba(var(--mtr-h),${a})"></i>${t}</span>`).join('')}<span class="ml-2"><i style="width:7px;height:7px;border-radius:50%;background:var(--mtr-pu2)"></i>업데이트</span><span><i class="mtr-c no"></i>확인 전</span></div>`;
 }
 async function mkRenderTrend(){
   const box = document.getElementById('mtrBody');
@@ -9040,7 +9049,7 @@ async function mkRenderTrend(){
     <div class="mtr-two"><section class="card rounded-xl mtr-card"><div class="mtr-hd"><h3>소재 형식</h3><span>최근 7일</span></div><div class="mtr-st">${D.fmt.map(f => `<i style="width:${f[1] / T * 100}%;background:${MTR_FC[f[0]]}"></i>`).join('')}</div>${D.fmt.map(f => `<div class="mtr-fr"><span><i style="background:${MTR_FC[f[0]]}"></i>${f[0]}</span><b>${f[1]}개 · ${Math.round(f[1] / T * 100)}%</b></div>`).join('')}</section>
       <section class="card rounded-xl mtr-card"><div class="mtr-hd"><h3>카피 키워드</h3><span>최근 14일 · 소재 문구 기준</span></div>${K.map(k => `<div class="mtr-kw"><span>${escapeHtml(k.k)}</span><span class="t"><i style="width:${k.games / mx * 100}%"></i></span><b>${k.games}개 게임</b><small>“${escapeHtml(k.ex)}”</small></div>`).join('') || mkEmpty('수집된 문구가 없습니다.')}</section></div>
     <section class="card rounded-xl mtr-card"><div class="mtr-hd"><h3>장기 집행 소재</h3><span>지금도 집행 중인 소재 중 게임별 최장기</span></div><div class="mtr-gal">${D.best.map(a => `<button type="button" class="mtr-cr" data-game="${escapeAttr(a.game)}"><span class="im"><img src="${escapeAttr(a.thumb)}" alt="" loading="lazy" onerror="this.remove()"><span class="dy">${a.days}일</span></span><span class="bd"><b>${escapeHtml(mtrShort(a.game))}</b><small>${a.media} · ${a.fmt}</small><em>${escapeHtml(a.text) || '문구 없는 소재'}</em></span></button>`).join('')}</div></section>
-    <p class="mtr-nt">소재 수는 집행 규모 추정치 (금액 아님) · 마케팅 추적 중인 게임 기준</p>`;
+    <p class="mtr-nt">소재 수는 집행 규모 추정치 (금액 아님) · 최근 7일 안에 확인한 게임 기준</p>`;
   mtrTable(); const hm = box.querySelector('.mtr-hm'); hm.scrollLeft = hm.scrollWidth;   /* 휴대폰: 집행 달력은 최근 날짜부터 보이게 */
 }
 /* 신작 동향 > 최근 출시 신작 성과: 출시 30일 안에 매출 TOP100에 든 게임 (Play 출시일 기준 · 신작 DB와 연결하지 않음) */
@@ -10138,16 +10147,20 @@ document.addEventListener('click', e => {
 }, true);
 window.addEventListener('scroll', () => document.querySelectorAll('.tap-tip').forEach(t => t.remove()), { passive: true });
 window.addEventListener('popstate', navApply);   /* 뒤로 · 앞으로 · 주소의 # 을 직접 고침 */
-/* 탭을 오래 열어두었다가 돌아오면 30분 경과 시 자동 갱신 */
-document.addEventListener('visibilitychange', () => {
-  if(document.visibilityState === 'visible' && !isPrinting() && lastSyncAt && Date.now() - lastSyncAt > AUTO_REFRESH_MS && !fetchBusy) fetchAllData();
+/* 탭을 오래 열어두었다가 돌아오면 30분 경과 시 자동 갱신. 그사이 새 수집이 올라왔으면(version.json 이 바뀜) 페이지를 새로 읽음:
+   시트 응답 저장본과 화면별 자료가 모두 처음 연 때의 것이라, 다시 조회해도 지난 순위가 나옴 (12/24). 나라 · 메뉴 · 열린 상세는 주소로 되살아남 */
+document.addEventListener('visibilitychange', async () => {
+  if(document.visibilityState !== 'visible' || isPrinting() || !lastSyncAt || Date.now() - lastSyncAt <= AUTO_REFRESH_MS || fetchBusy) return;
+  const old = await dataVersion, now = old && await fetch(DATA_BASE + 'version.json', { cache:'no-store' }).then(r => r.ok ? r.json() : null).then(j => j?.v).catch(() => null);
+  if(now && now !== old) return location.reload();
+  fetchAllData(); nwFresh();
 });
 </script>
 <div id="sbsList" class="sbs-pop thin-scroll" role="listbox" hidden></div>
 <script>
 /* 챗봇 ChartDeck AI (12/24): 첫 화면이 끝나고 한가할 때 chat/ 을 불러옴. 답은 이 페이지의 자료와 함수로 만듦 (AI 연결 없음) */
 window.addEventListener('load', () => (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => {
-  const v = '4', css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `chat/widget.css?v=${v}`;
+  const v = '5', css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `chat/widget.css?v=${v}`;
   css.onload = () => ['deck', 'cards', 'brain', 'chat'].map(f => { const s = document.createElement('script'); s.src = `chat/${f}.js?v=${v}`; s.async = false; document.head.append(s); return s; }).at(-1).onload = () => Chat.mount();
   document.head.append(css);
 }, { timeout: 6000 }));

@@ -51,6 +51,8 @@
 @keyframes cb-out{0%{transform:none;animation-timing-function:ease-in}50%{transform:var(--off)}50.1%{transform:var(--off) scaleX(-1);animation-timing-function:ease-out}}
 @keyframes cb-back{0%{transform:var(--peek);animation-timing-function:ease-in}50%{transform:var(--off) scaleX(-1)}50.1%{transform:var(--off);animation-timing-function:ease-out}}
 .cb[data-view="mini"] .cb-launch{transform:var(--off) scaleX(-1);animation:none;transition:transform .16s ease-in,visibility 0s .16s} .cb[data-side="out"][data-view="mini"][data-mood="idle"] .cb-launch{opacity:1;visibility:visible;transform:var(--peek);transition:transform .17s ease-out .14s,visibility 0s}
+/* 비켜 있을 때는 보이는 만큼 모두 눌림: 둥근 모서리를 펴고 옆 · 아래로 조금 넓힘 */
+.cb[data-side="out"] .cb-launch{border-radius:0} .cb[data-side="out"] .cb-launch::after{content:"";position:absolute;inset:0 -8px -20px}
 .cb[data-side="out"] .cb-launch:focus-visible{transform:none;animation:none} .cb[data-side="out"] .cb-nudge{opacity:0;visibility:hidden}
 /* 호출 유도 말풍선 */
 .cb-nudge{position:absolute;right:105px;bottom:54px;width:max-content;max-width:min(250px,calc(var(--vw,100vw) - 146px));padding:10px 16px;border-radius:19px;background:var(--cb-bg);border:1.5px solid var(--cb-line);box-shadow:var(--cb-sh2);font-size:14px;line-height:1.5;color:var(--cb-body);white-space:pre-line;animation:cb-in .22s ease-out}
@@ -159,7 +161,9 @@
 /* 움직임을 줄여 달라고 한 사람에게는 상태 그림만 바뀜 (프레임은 chat.js 가 멈춤) */
 @media (prefers-reduced-motion:reduce){ .cb *,.cb *::before,.cb *::after{animation:none!important;transition:none!important} }
 @media print{ .cb{display:none!important} }
+/* 사이트의 상세 패널이 다 열리면 그 뒤의 창은 감춤 (위쪽으로 캐릭터 머리만 남지 않게) */
+html.panel-lock .cb{opacity:0;transition:opacity 0s .3s}
 /* 사이트 쪽 자리: 화면 맨 끝 줄이 캐릭터에 가리지 않게 여백을 두고, 휴대폰의 위로 가기 단추는 캐릭터 위로 */
 @media screen{ main{padding-bottom:112px} }
 @media screen and (min-width:1024px){ main:has(:is(#view-news,#view-calendar,#view-events):not(.hidden)){padding-bottom:0} }      /* 창 높이에 딱 맞춘 화면은 그대로 */
-@media screen and (max-width:1023px){ #toTopBtn{bottom:150px!important} }
+@media screen and (max-width:1023px){ #toTopBtn{bottom:150px!important} body:has(.cb[data-view="open"]) #toTopBtn{visibility:hidden} }      /* 창이 열려 있는 동안은 창 옆으로 삐져나오므로 감춤 */

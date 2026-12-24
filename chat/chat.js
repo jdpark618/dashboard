@@ -85,7 +85,7 @@ const Chat = (() => {
 
   /* ══ 자료 불러오기 · 첫 질문 고르기 ══ */
   const boot = () => pack ||= Deck.load().then(async () => { asked = await Deck.movers().catch(() => []); tops = await Deck.tops().catch(() => []); return true; }).catch(e => { pack = null; throw e; });
-  const chip = (q, from) => { const b = el('button', 'cb-chipq', q); b.type = 'button'; b.onclick = () => send(q, null, true, from); return b; };      // 추천 질문은 그 자체로 완결된 말이라 앞 대화를 이어받지 않음
+  const chip = (q, from, redo) => { const b = el('button', 'cb-chipq', redo ? Deck.cut(q, 36) : q); b.type = 'button'; b.onclick = redo || (() => send(q, null, true, from)); return b; };      // 추천 질문은 그 자체로 완결된 말이라 앞 대화를 이어받지 않음. redo = 실패한 질문을 그때 그대로 다시
   const FIRST = ['요즘 인기 있는 장르는?', '이번 달 신작 성과는?', '한국 구글 매출 차트'], chips = () => U.chips.replaceChildren(...FIRST.map(q => chip(q)));
   /* 빈 입력칸을 누르면 나오는 예시. 게임 이름은 오늘 한국 구글 매출 상위권에서 */
   const EG = () => { const [a, b = a, c = b] = tops; return [
@@ -124,7 +124,7 @@ const Chat = (() => {
     X.segs.forEach((s, i) => { const b = t.segs[i] ||= el('div', 'cb-b'); if (s) { if (b.dataset.s !== s) { b.dataset.s = s; b.classList.remove('wait'); b.replaceChildren(rich(s)); } want.push(b); } else if (!i && t.live) { if (!b.classList.contains('wait')) { b.classList.add('wait'); b.append(html('span', '', I.dots), el('span')); } b.lastChild.textContent = t.step || '질문 읽는 중'; want.push(b); } if (X.ids[i]) put(X.ids[i]); });
     if (!t.live) { if (t.note) want.push(t.noteE ||= el('p', 'cb-note', t.note)); if (t.src) want.push(t.srcE ||= el('p', 'cb-src', t.src)); }
     want.forEach((w, i) => { if (t.P.children[i] !== w) t.P.insertBefore(w, t.P.children[i] || null); }); while (t.P.children.length > want.length) t.P.lastChild.remove();
-    if (!t.live && X.next.length && !t.nextE) { t.nextE = el('div', 'cb-next'); t.nextE.append(...X.next.map(q => chip(q, t.from))); t.e.append(t.nextE); }
+    if (!t.live && (X.next.length || t.redo) && !t.nextE) { t.nextE = el('div', 'cb-next'); t.nextE.append(...(t.redo ? [chip(t.q, null, t.redo)] : X.next.map(q => chip(q, t.from)))); t.e.append(t.nextE); }
   }
   /* 목록에서 게임을 누른 자리: 그 줄과, 누를 때 화면에서의 높이. 돌아가면 그 줄이 같은 높이에 옴 */
   const spot = () => tap && { el: tap, card: tap.closest('.cb-card'), dy: tap.getBoundingClientRect().top - U.log.getBoundingClientRect().top };
@@ -144,13 +144,13 @@ const Chat = (() => {
       const used = r.box.used; Object.assign(t, { text: r.text, box: r.box, route: r.route, live: false }); if (used.length) t.src = `${Deck.md(r.box.date || Deck.DB.today)} 자료 기준 · ${used.slice(0, 2).join(', ')}${used.length > 2 ? ` 외 ${used.length - 2}` : ''}`;
       paint(t); end(); if (view !== 'open') R.dataset.unread = '1'; if (r.lost) feel('idle', 0, '조금만 더 알려 주세요!'); else feel('done', 5200); if (view === 'closed') { aside(false); nudge(T.done, '', true); }
     } catch (e) {
-      if (!mine() && !ac.signal.aborted) return; t.live = false; const cut = ac.signal.aborted || e?.code === 'cancelled'; if (cut) t.note = '여기서 멈췄어요'; else { t.text = '앗, 자료를 불러오지 못했어요. 잠시 뒤 다시 물어봐 주세요.\n>> ' + q; console.error('[chat]', e); }
+      if (!mine() && !ac.signal.aborted) return; t.live = false; const cut = ac.signal.aborted || e?.code === 'cancelled'; if (cut) t.note = '여기서 멈췄어요'; else { t.text = '앗, 자료를 불러오지 못했어요. 잠시 뒤 다시 물어봐 주세요.'; t.redo = () => send(q, hint, alone, from); console.error('[chat]', e); }
       paint(t); if (mine()) { end(); feel('idle', 0, cut ? '알겠어요, 멈췄어요' : '연결이 잠깐 끊겼어요'); }
     } finally { clearTimeout(slow); }
   }
   function end() { busy = null; delete R.dataset.busy; U.log.setAttribute('aria-busy', 'false'); U.send.setAttribute('aria-label', '보내기'); room(); }
   function stop() { const b = busy; if (!b) return; b.abort(); const t = turns.at(-1); if (t?.live) { t.live = false; t.note = '여기서 멈췄어요'; paint(t); } end(); feel('idle', 0, '알겠어요, 멈췄어요'); }
-  function reset() { if (busy) stop(); tips(false); turns = []; U.log.replaceChildren(); delete R.dataset.talk; feel('idle'); chips(); U.ta.focus({ preventScroll: true }); }
+  function reset() { if (busy) stop(); tips(false); turns = []; U.log.replaceChildren(); delete R.dataset.talk; feel('idle'); chips(); if (!touch.matches) U.ta.focus({ preventScroll: true }); }      // 휴대폰에서는 자판이 올라오지 않게
   const size = () => { const a = U.ta; a.style.height = 'auto'; a.style.height = Math.min(a.scrollHeight, 112) + 'px'; const on = !!a.value.trim(); if (on !== R.classList.contains('has')) { R.classList.toggle('has', on); if (on) { bye(); tips(false); } face(); } };
 
   /* ══ 만들기 ══ */
@@ -172,18 +172,18 @@ const Chat = (() => {
     const fit = () => { const v = window.visualViewport, k = v ? Math.max(0, innerHeight - v.height - v.offsetTop) : 0; R.style.setProperty('--vh', (v ? v.height : innerHeight) + 'px'); R.style.setProperty('--vw', document.documentElement.clientWidth + 'px'); R.style.setProperty('--kb', (k > 60 ? k : 0) + 'px'); size(); room(); }; addEventListener('resize', fit); window.visualViewport?.addEventListener('resize', fit); fit(); y0 = scrollY; addEventListener('scroll', scrolled, { passive: true }); narrow.addEventListener('change', () => aside(false)); U.log.addEventListener('transitionend', e => { if (e.target === U.log) room(); });
     show('closed'); chips(); feel('idle'); back(); addEventListener('pagehide', keep); document.addEventListener('visibilitychange', () => document.hidden && keep()); if (o.nudge !== false) { setTimeout(() => boot().catch(() => { }), 600); setTimeout(async function hey() { if (seen || marked('seen') || view !== 'closed') return; await boot().catch(() => { }); if (gone()) return setTimeout(hey, 2000); if (!seen && view === 'closed') { mark('seen'); nudge(...hail()); } }, o.nudgeAfter || 3500); } return api;
   }
-  /* ══ 이어 보기: 링크로 다른 페이지에 다녀오거나 새로고침하거나 밝기를 바꿔도, 같은 탭에서는 대화가 그대로. 탭을 닫거나 날이 바뀌면 새로 시작 ══
+  /* ══ 이어 보기: 링크로 다른 페이지에 다녀오거나 새로고침하거나 밝기를 바꿔도, 같은 탭에서는 대화와 쓰다 만 글이 그대로. 탭을 닫거나 날이 바뀌면 새로 시작 ══
      답은 카드 자료째 담아 두고 다시 그림. ui = 고른 탭 · 펼친 목록 · 펼친 노트, from = 돌아갈 [답, 카드, 줄, 높이] */
   const TALK = 'gmi.chat.talk', all = (t, s) => [...t.e.querySelectorAll(s)], lines = c => [...c.querySelectorAll('.cb-row,.x')];
   function keep() {
     try {
       const K = turns.filter(t => !t.live && t.box).slice(-12), at = f => { const i = K.findIndex(t => t.e.contains(f.card)); return i < 0 ? undefined : [i, all(K[i], '.cb-card').indexOf(f.card), lines(f.card).indexOf(f.el), Math.round(f.dy)]; };
       const L = K.map(t => ({ q: t.q, text: t.text, src: t.src, route: t.route, cards: [...t.box.cards], from: t.from && at(t.from), ui: [all(t, '.cb-seg').map(s => [...s.children].findIndex(b => b.getAttribute('aria-pressed') === 'true')), all(t, '.cb-more').map(b => +!!b.dataset.open), all(t, '.cb-nt').map(b => +(b.getAttribute('aria-expanded') === 'true'))] }));
-      if (L.length) sessionStorage.setItem(TALK, JSON.stringify({ day: kstTodayStr(), view, top: U.log.scrollTop - K.at(-1).e.offsetTop, L })); else sessionStorage.removeItem(TALK);
+      const draft = U.ta.value.trim(); if (L.length || draft) sessionStorage.setItem(TALK, JSON.stringify({ day: kstTodayStr(), view, draft, top: L.length ? U.log.scrollTop - K.at(-1).e.offsetTop : 0, L })); else sessionStorage.removeItem(TALK);
     } catch { try { sessionStorage.removeItem(TALK); } catch { } }
   }
   function back() {
-    let S; try { S = JSON.parse(sessionStorage.getItem(TALK)); } catch { } if (S?.day !== kstTodayStr() || !S.L?.length) return; seen = true; R.dataset.back = R.dataset.talk = '1';
+    let S; try { S = JSON.parse(sessionStorage.getItem(TALK)); } catch { } if (S?.day !== kstTodayStr()) return; if (S.draft) { U.ta.value = S.draft; size(); } if (!S.L?.length) return; seen = true; R.dataset.back = R.dataset.talk = '1';
     for (const x of S.L) {
       const w = x.from, c = w && turns[w[0]] && all(turns[w[0]], '.cb-card')[w[1]], t = Object.assign(turnOf(x.q, c && { card: c, el: lines(c)[w[2]], dy: w[3] }), { text: x.text, src: x.src, route: x.route, box: { cards: new Map(x.cards) }, live: false }); t.e.classList.add('old'); turns.push(t); paint(t);
       all(t, '.cb-seg').forEach((s, i) => s.children[x.ui[0][i]]?.click()); ['.cb-more', '.cb-nt'].forEach((s, j) => all(t, s).forEach((b, i) => x.ui[j + 1][i] && b.click()));
