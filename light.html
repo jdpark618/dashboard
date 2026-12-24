@@ -3889,10 +3889,11 @@ const PR_F = [['', '전체'], ['new', '사전예약'], ['server', '신서버'], 
 function prF(f){ PR.f = f; prRender(); }
 const PR_PF = { mobile: '모바일', pc: 'PC', console: '콘솔' };
 const PR_K = { new: ['신작', '#5b4fe0', '출시'], server: ['신서버', '#787774', '오픈'] };
+async function prLoad(){ return PR.data ||= await (await fetch(`${DATA_BASE}prereg.json`, { cache: 'no-cache' })).json(); }
 async function prOpen(){
   if(!PR.data){
     document.getElementById('prList').innerHTML = `<div class="card rounded-xl p-10 text-center text-xs muted"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i>사전예약 일정을 불러오는 중...</div>`;
-    try{ PR.data = await (await fetch(`${DATA_BASE}prereg.json`, { cache: 'no-cache' })).json(); }
+    try{ await prLoad(); }
     catch(err){ document.getElementById('prList').innerHTML = `<div class="card rounded-xl">${mkEmpty('사전예약 일정을 불러오지 못했습니다.')}</div>`; return; }
   }
   prRender();
@@ -3942,13 +3943,19 @@ const EV_CATS = [['행사', '#5b4fe0', ['행사', '쇼']], ['e스포츠', '#e056
 const evS = { data: null, ym: null, sel: null, off: new Set() };
 const evD = s => new Date(s + 'T00:00:00Z'), evF = d => d.toISOString().slice(0, 10), evAdd = (s, n) => evF(new Date(evD(s).getTime() + n * 864e5));
 const evMD = s => `${+s.slice(5, 7)}/${+s.slice(8)}`;
+async function evLoad(){
+  if(evS.data) return evS.data;
+  const j = await (await fetch(`${DATA_BASE}events.json`)).json();
+  if(evS.data) return evS.data;
+  j.events.forEach(e => { const m = e.t.match(/^\[([^\]]+)\]\s*/), k = m ? m[1] : '', c = EV_CATS.find(c => c[2].includes(k)) || EV_CATS.at(-1);
+    e.cat = c[0]; e.col = c[1]; e.title = m ? e.t.slice(m[0].length) : e.t; e.multi = e.e > e.s;
+    e.st = e.title.replace(/\s*\([^)]*\)\s*$/, '').replace(/(^|\s)20\d\d(?=\s|$)/g, ' ').replace(/\s{2,}/g, ' ').trim() || e.title; e.en = (e.title.match(/\(([^)]*)\)\s*$/) || [])[1] || ''; });   /* 11/20: 짧은 제목 (영문 병기 · 연도 뺌) */
+  return evS.data = j;
+}
 async function openEventsView(){
   if(!evS.data){
     document.getElementById('evCal').innerHTML = `<div class="p-10 text-center text-xs muted"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i>행사 일정을 불러오는 중...</div>`;
-    try{ const j = await (await fetch(`${DATA_BASE}events.json`)).json(); evS.data = j;
-      j.events.forEach(e => { const m = e.t.match(/^\[([^\]]+)\]\s*/), k = m ? m[1] : '', c = EV_CATS.find(c => c[2].includes(k)) || EV_CATS.at(-1);
-        e.cat = c[0]; e.col = c[1]; e.title = m ? e.t.slice(m[0].length) : e.t; e.multi = e.e > e.s;
-        e.st = e.title.replace(/\s*\([^)]*\)\s*$/, '').replace(/(^|\s)20\d\d(?=\s|$)/g, ' ').replace(/\s{2,}/g, ' ').trim() || e.title; e.en = (e.title.match(/\(([^)]*)\)\s*$/) || [])[1] || ''; }); }   /* 11/20: 짧은 제목 (영문 병기 · 연도 뺌) */
+    try{ await evLoad(); }
     catch(err){ document.getElementById('evCal').innerHTML = mkEmpty('행사 일정을 불러오지 못했습니다.'); return; }
   }
   if(!evS.ym){ const t = kstTodayStr(); evS.ym = t.slice(0, 7); evS.sel = t; }
@@ -4011,15 +4018,17 @@ const NW_COLS = [['l', '모바일 · PC', ['m', 'pc']], ['r', '콘솔', ['cs']]]
 /* 검색용: 제목의 ‘…’ 안 = 게임명, 첫 ‘ 또는 쉼표 앞 = 회사 (보도자료 제목 형식) */
 const nwGame = t => [...t.matchAll(/[‘'"“]([^’'"”]{2,})[’'"”]/g)].map(m => m[1]).join(' ');
 const nwCo = t => { const m = t.match(/^(?:\[[^\]]+\]\s*)?([^‘'",]{2,40}?)(?:\s*[‘'"]|,)/); return m ? m[1].replace(/㈜|\(주\)|주식회사/g, '').trim() : ''; };
+async function nwLoad(){
+  if(nwS.items) return nwS.items;
+  const idx = await (await fetch(`${NEWS_BASE}index.json`, { cache: 'no-cache' })).json();
+  const J = await Promise.all((idx.months || []).slice(-2).map(m => fetch(`${NEWS_BASE}${m}.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : { items: [] })));
+  nwS.upd = J.map(j => j.updated || '').sort().at(-1) || '';
+  return nwS.items = J.flatMap(j => j.items).sort((a, b) => b.ts.localeCompare(a.ts) || b.id - a.id);
+}
 async function openNewsView(){
   if(!nwS.items){
     document.getElementById('nwList').innerHTML = `<div class="card rounded-xl p-10 text-center text-xs muted" style="grid-column:1/-1"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i>뉴스를 불러오는 중...</div>`;
-    try{
-      const idx = await (await fetch(`${NEWS_BASE}index.json`, { cache: 'no-cache' })).json();
-      const J = await Promise.all((idx.months || []).slice(-2).map(m => fetch(`${NEWS_BASE}${m}.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : { items: [] })));
-      nwS.items = J.flatMap(j => j.items).sort((a, b) => b.ts.localeCompare(a.ts) || b.id - a.id);
-      nwS.upd = J.map(j => j.updated || '').sort().at(-1) || '';
-    }catch(e){ document.getElementById('nwList').innerHTML = `<div class="card rounded-xl" style="grid-column:1/-1">${mkEmpty('뉴스를 불러오지 못했습니다.')}</div>`; return; }
+    try{ await nwLoad(); }catch(e){ document.getElementById('nwList').innerHTML = `<div class="card rounded-xl" style="grid-column:1/-1">${mkEmpty('뉴스를 불러오지 못했습니다.')}</div>`; return; }
   }
   nwRender();
 }
@@ -4032,11 +4041,16 @@ function nwSec(e){
   document.getElementById('nwGameBox').classList.toggle('hidden', biz); document.getElementById('nwBizBox').classList.toggle('hidden', !biz);
   if(biz) nwBizOpen(); else nwRender();
 }
+async function nwBizLoad(){
+  if(nwBiz.items) return nwBiz.items;
+  const j = await (await fetch(`${NEWS_BASE}mtn.json`, { cache: 'no-cache' })).json(); nwBiz.upd = j.updated || ''; nwBiz.who = j.reporter || '';
+  return nwBiz.items = j.items || [];
+}
 async function nwBizOpen(){
   const box = document.getElementById('nwBiz');
   if(!nwBiz.items){
     box.innerHTML = `<div class="p-10 text-center text-xs muted"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i>업계 뉴스를 불러오는 중...</div>`;
-    try{ const j = await (await fetch(`${NEWS_BASE}mtn.json`, { cache: 'no-cache' })).json(); nwBiz.items = j.items || []; nwBiz.upd = j.updated || ''; nwBiz.who = j.reporter || ''; }
+    try{ await nwBizLoad(); }
     catch(e){ box.innerHTML = mkEmpty('업계 뉴스를 불러오지 못했습니다.'); return; }
   }
   nwBizRender();
@@ -6958,7 +6972,7 @@ function gdPkgLoad(pkg, st = detailStore){
         const { cols, rows } = parseGviz(await gvizText(gvizUrl(rkSheet(base, c, st), 1, `E = '${pkg}'`)));
         /* 조건 조회는 머리글 없이 올 수 있어 첫 줄도 함께 보고, 이 패키지 줄만 */
         (out[c] ||= {})[k] = [cols, ...rows].filter(r => Array.isArray(r) && String(r[4] || '').replace(/^'/, '').trim() === pkg).sort((a, b) => String(a[0]).localeCompare(String(b[0])));
-      }catch(e){ (out[c] ||= {})[k] = []; }
+      }catch(e){ (out[c] ||= {})[k] = Object.assign([], { err: 1 }); }
     })));
     gdPkgData.set(key, out);
     return out;
@@ -8170,6 +8184,32 @@ function mkMoversHeadline(id, pairs, fmt){
     dn && `가장 많이 내린 <b>${escapeHtml(mkCut(dn.name))}</b> <span class="dn">▼${-dn.delta}</span>`].filter(Boolean).join(' · '));
 }
 let mkGenreView = 'trend';   /* 장르 비중 카드: trend(추이 막대) / heat(주차별 변화 히트맵) */
+/* 시장 구조의 계산과 결론 문장 (화면 · 챗봇이 같이 씀) */
+function mkGenreWeeks(gIdx, mon){
+  const weeks = Array.from({ length: 8 }, (_, i) => mkAddDays(mon, -7 * (7 - i)));
+  const weekShares = weeks.map(wm => {
+    const w = mkWeekAgg(gIdx, wm), counts = new Map(); let total = 0;
+    w.dates.forEach(d => gIdx.byDate.get(d).forEach(v => { counts.set(v.genre, (counts.get(v.genre) || 0) + 1); total++; }));
+    const uniq = new Map(); w.games.forEach(g => uniq.set(g.genre, (uniq.get(g.genre) || 0) + 1));
+    return { wm, counts, total, uniq };
+  });
+  const lastShare = weekShares.at(-1);
+  const topGenres = [...lastShare.counts.entries()].filter(([g]) => !bizIsMiscGenre(g)).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([g]) => g);
+  return { weekShares, lastShare, topGenres, prevShare: weekShares.at(-2), shown: weekShares.slice(Math.max(0, weekShares.findIndex(ws => ws.total > 0))) };
+}
+const mkGenrePct = (ws, g) => ws.total ? (ws.counts.get(g) || 0) / ws.total * 100 : null;
+/* 요약: 1위 장르 비중·연속 1위·첫 주 대비, 그리고 가장 크게 줄거나 는 장르 */
+function mkGenreLine({ lastShare, topGenres, shown }){
+  if(!(lastShare.total && topGenres.length && shown.length > 1)) return '';
+  const top = topGenres[0], first = shown[0];
+  let streak = 0;
+  for(let i = shown.length - 1; i >= 0; i--){ const best = [...shown[i].counts.entries()].filter(([g]) => !bizIsMiscGenre(g)).sort((a, b) => b[1] - a[1])[0]?.[0]; if(best === top) streak++; else break; }
+  const chg = g => (mkGenrePct(lastShare, g) ?? 0) - (mkGenrePct(first, g) ?? 0);
+  const mover = topGenres.slice(1).sort((a, b) => Math.abs(chg(b)) - Math.abs(chg(a)))[0];
+  return `<b>${escapeHtml(top)}</b> ${Math.round(mkGenrePct(lastShare, top))}%로 ${streak > 1 ? `${streak}주 연속 ` : ''}1위 · ${shown.length}주 전보다 <span class="${chg(top) >= 0 ? 'up' : 'dn'}">${mkPp(chg(top))}</span>`
+    + (mover && Math.abs(chg(mover)) >= 1 ? ` · <b>${escapeHtml(mover)}</b> <span class="${chg(mover) >= 0 ? 'up' : 'dn'}">${mkPp(chg(mover))}</span>` : '');
+}
+const mkPubLine = pub => pub.arr.length && pub.total ? `1위 <b>${escapeHtml(mkCut(pub.arr[0].publisher, 18))}</b> ${Math.round(pub.arr[0].score / pub.total * 100)}% · 상위 5개사 합계 ${Math.round(pub.arr.slice(0, 5).reduce((t, x) => t + x.score, 0) / pub.total * 100)}%` : '';
 function mkRenderStructure(){
   const mon = mkTargetWeekMonday();
   const I = { sales: mkGetIndex('sales'), popular: mkGetIndex('popular') };
@@ -8180,15 +8220,7 @@ function mkRenderStructure(){
 
   /* 장르 비중 8주 */
   const gIdx = I[mkTabs.wGenre];
-  const weeks = Array.from({ length: 8 }, (_, i) => mkAddDays(mon, -7 * (7 - i)));
-  const weekShares = weeks.map(wm => {
-    const w = mkWeekAgg(gIdx, wm), counts = new Map(); let total = 0;
-    w.dates.forEach(d => gIdx.byDate.get(d).forEach(v => { counts.set(v.genre, (counts.get(v.genre) || 0) + 1); total++; }));
-    const uniq = new Map(); w.games.forEach(g => uniq.set(g.genre, (uniq.get(g.genre) || 0) + 1));
-    return { wm, counts, total, uniq };
-  });
-  const lastShare = weekShares.at(-1);
-  const topGenres = [...lastShare.counts.entries()].filter(([g]) => !bizIsMiscGenre(g)).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([g]) => g);
+  const W = mkGenreWeeks(gIdx, mon), { lastShare, prevShare, topGenres, shown } = W, pctOf = mkGenrePct;
   const segs = ws => {
     if(!ws.total) return [];
     let rest = ws.total;
@@ -8196,19 +8228,7 @@ function mkRenderStructure(){
     out.push({ g: '기타', pct: rest / ws.total * 100, color: '#cbd5e1' });
     return out;
   };
-  const prevShare = weekShares.at(-2);
-  const pctOf = (ws, g) => ws.total ? (ws.counts.get(g) || 0) / ws.total * 100 : null;
-  const shown = weekShares.slice(Math.max(0, weekShares.findIndex(ws => ws.total > 0)));
-  /* 요약: 1위 장르 비중·연속 1위·첫 주 대비, 그리고 가장 크게 줄거나 는 장르 */
-  if(lastShare.total && topGenres.length && shown.length > 1){
-    const top = topGenres[0], first = shown[0];
-    let streak = 0;
-    for(let i = shown.length - 1; i >= 0; i--){ const best = [...shown[i].counts.entries()].filter(([g]) => !bizIsMiscGenre(g)).sort((a, b) => b[1] - a[1])[0]?.[0]; if(best === top) streak++; else break; }
-    const chg = g => (pctOf(lastShare, g) ?? 0) - (pctOf(first, g) ?? 0);
-    const mover = topGenres.slice(1).sort((a, b) => Math.abs(chg(b)) - Math.abs(chg(a)))[0];
-    mkHeadline('mkHlWGenre', `<b>${escapeHtml(top)}</b> ${Math.round(pctOf(lastShare, top))}%로 ${streak > 1 ? `${streak}주 연속 ` : ''}1위 · ${shown.length}주 전보다 <span class="${chg(top) >= 0 ? 'up' : 'dn'}">${mkPp(chg(top))}</span>`
-      + (mover && Math.abs(chg(mover)) >= 1 ? ` · <b>${escapeHtml(mover)}</b> <span class="${chg(mover) >= 0 ? 'up' : 'dn'}">${mkPp(chg(mover))}</span>` : ''));
-  }else mkHeadline('mkHlWGenre', '');
+  mkHeadline('mkHlWGenre', mkGenreLine(W));
   const viewSeg = `<div class="mk-seg mb-3" data-nosnap>${[['trend', '추이'], ['heat', '주차별 변화']].map(([v, l]) => `<button type="button" class="${mkGenreView === v ? 'on' : ''}" onclick="mkGenreView = '${v}'; mkRender()">${l}</button>`).join('')}</div>`;
   /* 히트맵: 장르 × 주차, 전주 대비 비중 변화(%p) */
   const heat = () => {
@@ -8244,7 +8264,7 @@ function mkRenderStructure(){
   /* 퍼블리셔 점유 */
   const pub = mkPubScores(I[mkTabs.wPub], mon);
   const pubTop = pub.arr.slice(0, 10), maxScore = pubTop[0]?.score || 1;
-  mkHeadline('mkHlWPub', pubTop.length && pub.total ? `1위 <b>${escapeHtml(mkCut(pubTop[0].publisher, 18))}</b> ${Math.round(pubTop[0].score / pub.total * 100)}% · 상위 5개사 합계 ${Math.round(pubTop.slice(0, 5).reduce((t, x) => t + x.score, 0) / pub.total * 100)}%` : '');
+  mkHeadline('mkHlWPub', mkPubLine(pub));
   document.getElementById('mkWPub').innerHTML = pubTop.length ? `<div class="space-y-3">${pubTop.map((x, i) => `
     <div class="flex items-center gap-2 text-xs">
       <span class="w-4 text-right text-[12px] muted">${i + 1}</span>
@@ -8441,11 +8461,24 @@ const MK_REL_TYPES = [
 ];
 let mkRelChartInst = null;
 function mkRelType(t){ const s = String(t || '').replace(/\s+/g, ''); return MK_REL_TYPES.find(x => x.test(s)).key; }
-function mkRenderReleases(){
-  const data = rawStore.newReleases;
-  const mobileOnly = document.getElementById('mkRelMobileOnly')?.checked;
-  const rows = (data?.rows || []).filter(r => !isPopupType(r[4])).map(r => ({ d: rowDate(r), name: String(r[1] || '').trim(), platform: String(r[2] || ''), publisher: String(r[3] || '').trim() || '미상', type: mkRelType(r[4]) }))
+const MK_DOW = ['월', '화', '수', '목', '금', '토', '일'];
+const mkRelRows = mobileOnly => (rawStore.newReleases?.rows || []).filter(r => !isPopupType(r[4])).map(r => ({ d: rowDate(r), name: String(r[1] || '').trim(), platform: String(r[2] || ''), publisher: String(r[3] || '').trim() || '미상', type: mkRelType(r[4]) }))
     .filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x.d) && x.name && (!mobileOnly || x.platform.replace(/\s+/g, '').includes('모바일')));
+/* 신작 동향의 결론 문장 셋: 주차별 · 퍼블리셔별 · 요일 (화면 · 챗봇이 같이 씀) */
+function mkRelLines(rows){
+  const today = kstTodayStr(), ym = today.slice(0, 7), [ty, tm] = ym.split('-').map(Number), prev = addMonthsYM(ty, tm, -1), prevYm = ymKey(prev.y, prev.m), curMon = mkMonday(today);
+  const wkCount = m => rows.filter(x => mkMonday(x.d) === m).length, cw = wkCount(curMon), pw = wkCount(mkAddDays(curMon, -7)), nw = wkCount(mkAddDays(curMon, 7));
+  const countBy = k => rows.reduce((m, x) => x.d.startsWith(k) ? m.set(x.publisher, (m.get(x.publisher) || 0) + 1) : m, new Map()), cT = countBy(ym), cP = countBy(prevYm);
+  const pubs = [...cT.entries()].filter(([p]) => p !== '미상').sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8);
+  const dow = Array(7).fill(0); rows.forEach(x => { dow[(mkToDate(x.d).getDay() + 6) % 7]++; });
+  const dMax = Math.max(1, ...dow), dTop = dow.indexOf(dMax);
+  return { cP, pubs, dow, dMax, dTop,
+    week: `이번 주 <b>${cw}개</b> (지난주 ${pw}개${cw !== pw ? `, <span class="${cw > pw ? 'up' : 'dn'}">${cw > pw ? '+' : '−'}${Math.abs(cw - pw)}</span>` : ''}) · 다음 주 예정 ${nw}개`,
+    pub: pubs.length ? `${tm}월 가장 많이 내는 곳 <b>${escapeHtml(mkCut(pubs[0][0], 18))}</b> ${pubs[0][1]}개${pubs[1] && pubs[1][1] === pubs[0][1] ? ` (공동 1위 ${pubs.filter(x => x[1] === pubs[0][1]).length}곳)` : ''} · 지난달 ${cP.get(pubs[0][0]) || 0}개` : '',
+    day: `<b>${MK_DOW[dTop]}요일</b> 출시가 가장 많음 (${Math.round(dMax / rows.length * 100)}%) · 주말은 ${Math.round((dow[5] + dow[6]) / rows.length * 100)}%` };
+}
+function mkRenderReleases(){
+  const rows = mkRelRows(document.getElementById('mkRelMobileOnly')?.checked);
   const today = kstTodayStr(), ym = today.slice(0, 7), [ty, tm] = ym.split('-').map(Number), prevYm = ymKey(addMonthsYM(ty, tm, -1).y, addMonthsYM(ty, tm, -1).m);
   setText('mkAsOf', `기준일 ${today}`);
   if(!rows.length){ ['mkRelKpis', 'mkRelPub', 'mkRelDow'].forEach(id => { document.getElementById(id).innerHTML = mkEmpty('신작 데이터가 없습니다.'); }); ['mkHlRelWeek', 'mkHlRelPub', 'mkHlRelDow'].forEach(id => mkHeadline(id, '')); return; }
@@ -8464,8 +8497,8 @@ function mkRenderReleases(){
   const mons = [...new Set(rows.map(x => mkMonday(x.d)))].sort();
   const allMons = []; for(let m = mons[0]; m <= mons.at(-1); m = mkAddDays(m, 7)) allMons.push(m);
   const curMon = mkMonday(today);
-  const wkCount = m => rows.filter(x => mkMonday(x.d) === m).length, cw = wkCount(curMon), pw = wkCount(mkAddDays(curMon, -7)), nw = wkCount(mkAddDays(curMon, 7));
-  mkHeadline('mkHlRelWeek', `이번 주 <b>${cw}개</b> (지난주 ${pw}개${cw !== pw ? `, <span class="${cw > pw ? 'up' : 'dn'}">${cw > pw ? '+' : '−'}${Math.abs(cw - pw)}</span>` : ''}) · 다음 주 예정 ${nw}개`);
+  const RL = mkRelLines(rows), { cP, pubs, dow, dMax, dTop } = RL;
+  mkHeadline('mkHlRelWeek', RL.week);
   const canvas = document.getElementById('mkRelWeekChart');
   if(mkRelChartInst){ mkRelChartInst.destroy(); mkRelChartInst = null; }
   if(canvas){
@@ -8483,10 +8516,8 @@ function mkRenderReleases(){
   }
 
   /* 퍼블리셔별: 이번 달 상위 8곳, 지난달 개수와 비교 */
-  const countBy = list => list.reduce((m, x) => m.set(x.publisher, (m.get(x.publisher) || 0) + 1), new Map());
-  const cT = countBy(thisM), cP = countBy(prevM);
-  const pubs = [...cT.entries()].filter(([p]) => p !== '미상').sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8), pMax = Math.max(1, ...pubs.map(x => x[1]));
-  mkHeadline('mkHlRelPub', pubs.length ? `${tm}월 가장 많이 내는 곳 <b>${escapeHtml(mkCut(pubs[0][0], 18))}</b> ${pubs[0][1]}개${pubs[1] && pubs[1][1] === pubs[0][1] ? ` (공동 1위 ${pubs.filter(x => x[1] === pubs[0][1]).length}곳)` : ''} · 지난달 ${cP.get(pubs[0][0]) || 0}개` : '');
+  const pMax = Math.max(1, ...pubs.map(x => x[1]));
+  mkHeadline('mkHlRelPub', RL.pub);
   document.getElementById('mkRelPub').innerHTML = pubs.length ? `<div class="space-y-2">${pubs.map(([p, c]) => `
     <div class="flex items-center gap-2 text-xs">
       <span class="w-[130px] shrink-0 truncate text-slate-200" title="${escapeAttr(p)}">${escapeHtml(p)}</span>
@@ -8496,16 +8527,13 @@ function mkRenderReleases(){
     </div>`).join('')}</div>` : mkEmpty(`${tm}월 신작이 없습니다.`);
 
   /* 출시 요일 (전체 기간) */
-  const dowNames = ['월', '화', '수', '목', '금', '토', '일'], dow = Array(7).fill(0);
-  rows.forEach(x => { dow[(mkToDate(x.d).getDay() + 6) % 7]++; });
-  const dMax = Math.max(1, ...dow), dTop = dow.indexOf(dMax);
   document.getElementById('mkRelDow').innerHTML = `<div class="flex items-end gap-2 h-36">${dow.map((c, i) => `
-    <div class="flex-1 flex flex-col items-center justify-end h-full gap-1" title="${dowNames[i]}요일 ${c}개 (${Math.round(c / rows.length * 100)}%)">
+    <div class="flex-1 flex flex-col items-center justify-end h-full gap-1" title="${MK_DOW[i]}요일 ${c}개 (${Math.round(c / rows.length * 100)}%)">
       <span class="text-[12px] ${i === dTop ? 't-new font-semibold' : 'muted'}">${c}</span>
       <div class="w-full rounded-t ${i === dTop ? 'bg-new' : 'bg-slate-600'}" style="height:${Math.max(3, Math.round(c / dMax * 100))}%"></div>
-      <span class="text-[12px] ${i >= 5 ? 'text-rose-300/80' : 'text-slate-300'}">${dowNames[i]}</span>
+      <span class="text-[12px] ${i >= 5 ? 'text-rose-300/80' : 'text-slate-300'}">${MK_DOW[i]}</span>
     </div>`).join('')}</div>`;
-  mkHeadline('mkHlRelDow', `<b>${dowNames[dTop]}요일</b> 출시가 가장 많음 (${Math.round(dMax / rows.length * 100)}%) · 주말은 ${Math.round((dow[5] + dow[6]) / rows.length * 100)}%`);
+  mkHeadline('mkHlRelDow', RL.day);
 }
 
 /* ---------- 평점 변화 (기준일 vs 7일 전 수집일, 순위 데이터의 평점 컬럼) ---------- */
@@ -9018,15 +9046,12 @@ function taFitChart(g){
 let taFitT = 0;   /* 창 크기가 바뀌면 다시 맞춤 */
 addEventListener('resize', () => { clearTimeout(taFitT); taFitT = setTimeout(() => { const w = document.getElementById('taChW'), g = w && taData?.games.find(x => x.pkg === taSel); if(!g || !w.offsetParent) return; w.innerHTML = taChart(g); taFitChart(g); taBindChart(g); }, 200); });
 function taToggleSum(btn){ const el = document.getElementById('taSum'); el.hidden = !el.hidden; btn.textContent = el.hidden ? '요약 펼치기' : '요약 접기'; btn.setAttribute('aria-expanded', !el.hidden); }
+const taGet = () => taData ? Promise.resolve(taData) : (taLoad ||= fetch(`${DATA_BASE}top_analysis.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
+  .then(j => { j?.games?.forEach(x => { if(x.gap) x.gap = Math.round(x.gap); }); taData = j?.games?.length ? j : null; taLoad = null; return taData; }));   /* 11/20: 주기는 정수 일 (13.5일 X) */
 async function mkRenderTop(){
   const box = document.getElementById('taBody');
-  if(!taData){
-    box.innerHTML = skBlocks(8);
-    taLoad ||= fetch(`${DATA_BASE}top_analysis.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
-    taData = await taLoad; taLoad = null;
-    taData?.games?.forEach(x => { if(x.gap) x.gap = Math.round(x.gap); });   /* 11/20: 주기는 정수 일 (13.5일 X) */
-    if(!taData?.games?.length){ taData = null; box.innerHTML = mkEmpty('상위권 분석 데이터를 불러오지 못했습니다.'); return; }
-  }
+  if(!taData) box.innerHTML = skBlocks(8);
+  if(!await taGet()){ box.innerHTML = mkEmpty('상위권 분석 데이터를 불러오지 못했습니다.'); return; }
   if(currentView !== 'business' || mkSection !== 'change') return;
   setText('taAsof', `기준일 ${taData.base}`);
   const S = taSummary(taData.games);
@@ -9084,6 +9109,7 @@ async function mkRenderTrend(){
 /* 신작 동향 > 최근 출시 신작 성과: 출시 30일 안에 매출 TOP100에 든 게임 (Play 출시일 기준 · 신작 DB와 연결하지 않음) */
 const MTR_PERF = { '상위 안착': 'var(--mtr-tx)', '중위 안착': 'var(--mtr-tx2)', '관찰 중': 'var(--mtr-mu)', '진입 후 이탈': 'var(--mtr-mu)', '즉시 이탈': 'var(--mtr-mu)' };
 function mtrSpark(s){ const w = 180, h = 46, x = i => 2 + i / 29 * (w - 4), y = r => 2 + (Math.sqrt(r) - 1) / 9 * (h - 4); let d = '', on = false; s.forEach((r, i) => { if(r){ d += `${on ? 'L' : 'M'}${x(i).toFixed(1)} ${y(r).toFixed(1)}`; on = true; } else on = false; }); return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${w}" y1="${y(30)}" y2="${y(30)}" stroke="var(--line)" stroke-dasharray="3 3"/><path d="${d}" fill="none" stroke="var(--mtr-pu2)" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>`; }
+const mkRelPerfLine = P => `→ 인기 TOP10에 오른 신작 ${P.pop10.n}개 중 ${P.pop10.top30}개가 매출 TOP30에 도달${P.other.n ? `, 오르지 못한 ${P.other.n}개는 ${P.other.top30}개` : ''}`;
 async function mkRenderRelPerf(){
   const box = document.getElementById('relPerf'), D = await mtrGet(), P = D?.debut;
   if(!box || !P?.list?.length){ box?.classList.add('hidden'); return; }
@@ -9091,7 +9117,7 @@ async function mkRenderRelPerf(){
   const c = Object.keys(MTR_PERF).map(k => [k, P.list.filter(x => x.st === k).length]).filter(x => x[1]);
   box.innerHTML = `<div class="mtr-hd"><h3>최근 출시 신작 성과</h3><span>최근 8주 · 출시 30일 안에 매출 TOP100 진입 ${P.list.length}개 · Google Play 한국</span></div>
     <div class="mtr-cnt">${c.map(([k, n]) => `<span class="mtr-chip" style="--c:${MTR_PERF[k]}">${k} ${n}</span>`).join('')}</div>
-    <p class="mtr-rd" style="margin:0 0 12px">→ 인기 TOP10에 오른 신작 ${P.pop10.n}개 중 ${P.pop10.top30}개가 매출 TOP30에 도달${P.other.n ? `, 오르지 못한 ${P.other.n}개는 ${P.other.top30}개` : ''}</p>
+    <p class="mtr-rd" style="margin:0 0 12px">${mkRelPerfLine(P)}</p>
     <div class="mtr-pf">${P.list.map(x => `<div class="mtr-pc" data-game="${escapeAttr(x.name)}"><div class="h">${mtrIcon(x)}<b title="${escapeAttr(x.name)}">${escapeHtml(x.name)}</b></div><div class="ln"><span class="mtr-chip" style="--c:${MTR_PERF[x.st]}">${x.st}</span><span>출시 ${x.age}일 차 진입</span></div><div class="st3"><span>매출 최고<b>${x.best}위</b></span><span>현재<b>${x.now ? `${x.now}위` : '밖'}</b></span><span>인기 최고<b>${x.pop ? `${x.pop}위` : '밖'}</b></span></div>${mtrSpark(x.ser)}</div>`).join('')}</div>`;
 }
 function mkRender(){
@@ -9983,7 +10009,7 @@ const SBS = (() => {
     /* '/' 로 바로 검색 (입력 중이면 무시 · 접힌 메뉴에서는 검색칸이 떠서 열림 · 좁은 화면은 서랍부터 열림) */
     document.addEventListener('keydown', e => { if(e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target; if(t.closest?.('input,textarea,select,[contenteditable]')) return; e.preventDefault(); if(mini()) float(true); if(innerWidth < 1024) sbDrawer(true); inp.focus(); });
   }
-  return { init };
+  return { init, get index(){ return E; }, loadSnap, loadAll: () => Ap ||= loadSnap().then(loadAll), loadSteam, searchSteam };
 })();
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', SBS.init); else SBS.init();
 /* 신작DB가 늦게 도착했을 때, 그걸 쓰는 화면이면 다시 그림 */
@@ -10181,5 +10207,13 @@ document.addEventListener('visibilitychange', () => {
 });
 </script>
 <div id="sbsList" class="sbs-pop thin-scroll" role="listbox" hidden></div>
+<script>
+/* 챗봇 ChartDeck AI (12/24): 첫 화면이 끝나고 한가할 때 chat/ 을 불러옴. 답은 이 페이지의 자료와 함수로 만듦 (AI 연결 없음) */
+window.addEventListener('load', () => (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => {
+  const v = '1', css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `chat/widget.css?v=${v}`;
+  css.onload = () => ['deck', 'cards', 'brain', 'chat'].map(f => { const s = document.createElement('script'); s.src = `chat/${f}.js?v=${v}`; s.async = false; document.head.append(s); return s; }).at(-1).onload = () => Chat.mount();
+  document.head.append(css);
+}, { timeout: 6000 }));
+</script>
 </body>
 </html>
