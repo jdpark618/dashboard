@@ -97,7 +97,7 @@ const Chat = (() => {
     U.eg.firstChild.replaceChildren(...EG().map(([k, L]) => { const r = el('div', 'r'), w = el('div', 'w'); w.append(...L.filter(q => !skip.includes(q)).map(q => chip(q))); r.append(el('b', '', k), w); return r; }).filter(r => r.lastChild.children.length)); U.eg.firstChild.scrollTop = 0; R.dataset.eg = '1'; egAt = performance.now();
   }
   /* 말풍선: 오늘 한국 구글 매출에서 가장 많이 오른 게임 (순위표에 적힌 변동) */
-  function hail() { const r = asked[0]; if (!r) return ['궁금한 게임이 있으면 물어보세요!', '']; const n = Deck.nick(r.G); return [`**${Deck.cut(n, 14)}** 오늘 매출 ▲${r.up} · ${r.rank}위!\n순위 흐름을 볼까요?`, `${n} 한국 구글 순위`]; }
+  function hail() { const r = asked[0]; if (!r) return ['궁금한 게임이 있으면 물어보세요!', '']; const n = Deck.nick(r.G); return [`**${Deck.cut(n, 14)}** ${Deck.DB.today === kstTodayStr() ? '오늘 ' : ''}매출 ▲${r.up} · ${r.rank}위!\n순위 흐름을 볼까요?`, `${n} 한국 구글 순위`]; }
 
   /* ══ 글 → 화면 (굵게 · 목록 · 해석 줄만) ══ */
   function rich(text) {
