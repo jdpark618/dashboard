@@ -52,6 +52,9 @@ HEX = {
     '#fecaca': '#b91c1c', '#bfdbfe': '#1d4ed8', '#c7c2ff': '#4b40c8', '#a5b4fc': '#5b4fe0',
     # 12/25: 메뉴 NEW · UPDATE 이름표 (옅은 바탕 + 진한 글자)
     '#412c2f': '#fde4e4', '#1d3a33': '#dcf5ea', '#6ee7b7': '#047857',
+    '#3a4147': '#cbd5e1',   # 12/25: 업데이트 히스토리 점선 · 빈 상자 (라이트 값이 없어 검게 보이던 것)
+    # 12/25: 상위권 분석 업데이트 분류 (보라 3단계 · 회색 3단계, 흰 바탕에서는 진한 쪽이 먼저)
+    '#b0a6ff': '#4a3fd0', '#7a6ef0': '#7f73ee', '#554aac': '#ada3fb', '#d0d5d9': '#555c63', '#596167': '#c3c9cf',
     '#7c848a': '#a3a9b0', '#20c997': '#0b7f5c', '#2589e8': '#1a6fc4', '#5aa8f0': '#1a6fc4', '#22c55e': '#15803d',
     # 의미색 (매출·인기·상승·하락·신작 등): 흰 바탕에서 읽히는 진한 값
     '#fbbf24': '#d97706', '#2dd4bf': '#0d9488', '#f87171': '#dc2626', '#60a5fa': '#2563eb', '#a78bfa': '#7c3aed', '#fb7185': '#e11d48',
@@ -66,6 +69,12 @@ RGBA = {
     '165,154,255': '91,79,224', '189,181,255': '91,79,224', '245,158,11': '217,119,6',
 }
 s = re.sub(r'rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)', lambda m: 'rgba(' + RGBA.get(f'{m.group(1)},{m.group(2)},{m.group(3)}', f'{m.group(1)},{m.group(2)},{m.group(3)}'), s)
+
+# 매체 색: 스크립트 안에 숫자로만 적혀 있어 위 표에 안 걸리는 것 (Meta · Google, 12/25)
+s = s.replace("'37,137,232'", "'26,111,196'").replace("'32,201,151'", "'11,127,92'")
+# 순위 비교 선: 흰 바탕에서 흐린 보라 · 주황만 진하게 (같은 보라를 장르 색에도 써서 이 줄만, 12/25)
+s, n = re.subn(r"(const SEARCH_CHIP_PALETTE = \[)([^\]]*)", lambda m: m.group(1) + m.group(2).replace('#c084fc', '#9333ea').replace('#fb923c', '#c2410c'), s)
+assert n == 1, 'build_light: 순위 비교 선 색을 찾을 수 없음'
 
 # 2-0) 그림자: 다크용 진한 검정 그림자(rgba(0,0,0,.3~.6))는 흰 바탕에서 얼룩처럼 보이므로 남색 계열로 1/5 세기
 def soft(m):
@@ -112,9 +121,9 @@ once('</head>', """<style>/* 라이트 보정 (tools/build_light.py) */
 </style>
 </head>""")
 # 4) 글자만 따뜻한 회색 (11/04 노션풍에서 유지) — 바탕·선은 1안 무채색(쿨 그레이) 그대로 둠 (11/05)
-WARM = {'#0f172a': '#37352f', '#1e293b': '#37352f', '#273449': '#45433d', '#334155': '#55534e', '#64748b': '#787774', '#94a3b8': '#a5a4a0'}
+WARM = {'#0f172a': '#37352f', '#1e293b': '#37352f', '#273449': '#45433d', '#334155': '#55534e', '#64748b': '#686764', '#94a3b8': '#a5a4a0'}   # 보조 글자 #787774 → #686764 (12/25): 회색 띠·연보라 줄 위에서도 읽히게
 s = re.sub(r'#[0-9a-fA-F]{6}\b', lambda m: WARM.get(m.group(0).lower(), m.group(0)), s)
-WARM_RGBA = {'100,116,139': '120,119,116', '148,163,184': '165,164,160'}
+WARM_RGBA = {'100,116,139': '104,103,100', '148,163,184': '165,164,160'}
 s = re.sub(r'rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)', lambda m: 'rgba(' + WARM_RGBA.get(f'{m.group(1)},{m.group(2)},{m.group(3)}', f'{m.group(1)},{m.group(2)},{m.group(3)}'), s)
 s = s.replace('border-bottom:1px solid rgba(241,245,249,.8)', 'border-bottom:1px solid #eceef1')   # 카드 머리·달력 행 구분선: 흰 카드 위에서도 보이게
 once('</head>', """<style>/* 프레임 (tools/build_light.py, 11/05 1안) — 본문 바탕 아주 연한 회색 + 카드 흰색 + 얇은 테두리, 글자는 따뜻한 회색 유지 */
@@ -133,7 +142,9 @@ body, main { background:#f6f7f9 !important; }
 .ev-dn, .ev-one .ev-it { color:#50575c !important; } .ev-cell.sat .ev-dn { color:#2563eb !important; } .ev-cell.sun .ev-dn { color:#dc2626 !important; } .ev-cell.out .ev-dn { color:#c4c9cd !important; }   /* 행사 달력 정리 (11/20) */
 .cal-chip b { opacity:1; }   /* 고르지 않은 단추의 개수: 흐림이 겹치면 흰 바탕에서 안 보임 (12/23) */
 .cal-cell.past .cal-items { opacity:.8; } .cal-cell.past .cal-date, .cal-day.past .cal-row { opacity:.82; }   /* 신작 달력 지난 날: 다크용 흐림(.55)이 흰 바탕에서는 너무 옅음 (12/23) */
-.nw-it .d { color:#64748b !important; }   /* 게임 뉴스 요약 (11/20: 다크는 한 단계 밝게 #929eaa) */
+/* 매출 · 인기 색 글자와 스팀 평가 % 글자: 흰 바탕에서 한 단계 진하게, 선 · 막대는 그대로 (12/25) */
+.t-sales, .stm-c .r1, .sta-gr .sc.lo, .stm-cd b.lo { color:#b45309; } .t-pop, .mka-rk-el, .mka-rk-ed { color:#0f766e; } .sta-gr .sc.hi, .stm-cd b.hi { color:#047857; }
+.nw-it .d { color:#686764 !important; }   /* 게임 뉴스 요약: 라이트는 다른 보조 글자와 같은 색 (12/25) · 다크는 한 단계 밝게 #929eaa (11/20) */
 .mka-mnav { background:#ffffff !important; border-color:#dfe3e9 !important; color:#1f2328 !important; box-shadow:0 2px 8px rgba(15,23,42,.12); }   /* 소재 크게 보기 좌우 버튼 (11/09) */
 @media (max-width:767px){ .mka-mx { background:#ffffff !important; border-color:#dfe3e9 !important; color:#1f2328 !important; box-shadow:0 2px 8px rgba(15,23,42,.12); } }
 .nw-pf { color:#5f5e5b; }   /* 뉴스 플랫폼 이름표: 회색 바탕 위 글자를 한 단계 진하게 (12/23) */
