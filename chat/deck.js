@@ -18,7 +18,7 @@ const Deck = (() => {
   /* 부제와 괄호를 뗀 짧은 이름. 앞부분이 시리즈 이름뿐이면 떼지 않음 */
   const SERIES = /^(붕괴|리버스|일곱 개의 대죄|쿠키런|세븐나이츠|디아블로|원피스|나루토|드래곤볼|포켓몬|메이플스토리|던전앤파이터|크로스파이어|아이돌마스터)$/, CALL = { '승리의 여신': '니케', '리그 오브 레전드': '와일드 리프트' };
   const short = n => { const s = String(n).replace(/\s*[(（][^)）]*[)）]/g, '').replace(/\s+/g, ' ').trim().replace(/^([가-힣][가-힣\d\s!?]*?)\s+[A-Za-z][A-Za-z' ]{4,}!?$/, '$1') || String(n), [h, ...r] = s.split(/\s*[:：]\s*/), a = h.split(/\s[-–]\s/)[0].trim(); return !r.length ? a || s : CALL[a] && nz(s).includes(nz(CALL[a])) ? CALL[a] : SERIES.test(a) ? s : a || s; };
-  const tail = s => { const w = String(s).replace(/[^\p{L}\p{N}]+$/u, ''), k = w.charCodeAt(w.length - 1); return k >= 0xac00 && k <= 0xd7a3 ? (k - 0xac00) % 28 > 0 : /(?:^|[^A-Za-z]|[A-Z])[LMNR]$/.test(w) || /(?:[013678ンん]|[lmn]e?|ng|(?:^|[^aeiou])[aeiou](?:ck|[ckptb]))$/.test(w); };      // 받침이 있는지
+  const tail = s => { const w = String(s).replace(/[^\p{L}\p{N}]+$/u, ''), k = w.charCodeAt(w.length - 1); return k >= 0xac00 && k <= 0xd7a3 ? (k - 0xac00) % 28 > 0 : /(?:^|[^A-Za-z]|[A-Z])(?:[LMNR]|NG)$/.test(w) || /(?:[013678ンん]|[lmn]e?|ng|(?:^|[^aeiou])[aeiou](?:ck|[ckptb]))$/.test(w); };      // 받침이 있는지
   const josa = (s, a, b) => s + (tail(s) ? a : b), be = s => josa(s, '이에요', '예요');
   const strip = v => String(v ?? '').replace(/^'/, '').trim(), has = v => /^(|-|미분류|미상)$/.test(strip(v)) ? '' : strip(v), http = u => /^https?:/.test(u) ? u : '';
   const until = async (f, ms = 20000) => { const t = Date.now(); while (!f() && Date.now() - t < ms) await new Promise(r => setTimeout(r, 150)); return f(); };
@@ -216,7 +216,7 @@ const Deck = (() => {
     }); return O;
   });
   /* 시장 구조의 포지션 맵: 매출형 · 인기형 · 균형형 (사이트의 보기 버튼과 같은 조건) */
-  const position = (c, st, v) => scoped(c, st, () => { const D = mkPosData(); if (!D) return []; const f = MK_POS_VIEWS[v].f, L = [...D.plane, ...D.edge.sales, ...D.edge.pop].filter(f); return L.sort((a, b) => v === 'pop' ? (a.pr ?? 999) - (b.pr ?? 999) : (a.sr ?? 999) - (b.sr ?? 999)).map(x => ({ name: x.name, genre: has(x.genre), pub: has(x.publisher), pkg: x.key.replace(/^id:/, ''), st, c, sr: x.sr, pr: x.pr, icon: http(getIconUrlForGame(x.name)) })); });
+  const position = (c, st, v) => scoped(c, st, () => { const D = mkPosData(); if (!D) return []; const f = v === 'long' ? it => it.ten === 'long' : MK_POS_VIEWS[v].f, L = (/new|long/.test(v) ? D.plane : [...D.plane, ...D.edge.sales, ...D.edge.pop]).filter(f); return L.sort((a, b) => v === 'pop' ? (a.pr ?? 999) - (b.pr ?? 999) : (a.sr ?? 999) - (b.sr ?? 999)).map(x => ({ name: x.name, genre: has(x.genre), pub: has(x.publisher), pkg: x.key.replace(/^id:/, ''), st, c, sr: x.sr, pr: x.pr, entry: x.entry, icon: http(getIconUrlForGame(x.name)) })); }, /new|long/.test(v));
   /* 날마다 n위였던 게임: 며칠이었는지, 처음과 마지막 날 */
   const holders = (c, st, k, n, from, to) => scoped(c, st, () => {
     const I = mkGetIndex(k), M = new Map(), days = I.dates.filter(d => d >= from && d <= to);
@@ -224,28 +224,35 @@ const Deck = (() => {
     return { days, rows: [...M.values()].sort((a, b) => b.n - a.n) };
   });
   /* 월간 · 주간 순위 메뉴 */
-  const periodRank = (c, st, unit, want) => scoped(c, st, () => {
+  /* deep: 화면의 '추세' 칸까지 (앞 기간 순위 pp, 비교 제외 part, 첫 차트인 · 재진입 fresh) */
+  const periodRank = (c, st, unit, want, deep) => scoped(c, st, () => {
     const keep = { ...mkMonthly };
     try {
       Object.assign(mkMonthly, { period: unit, ...(want ? { [unit === 'week' ? 'wk' : 'ym']: want } : {}) }); const O = { c, st };
-      KS.forEach(k => { const I = mkGetIndex(k), P = mkRankPeriods(I); O.label = P.option(P.sel); O.sel = P.sel; O.unit = P.unit; O[k] = [...mkPosAgg(I, P.cur)].sort((a, b) => mkAvgOrder(a[1], b[1])).map(([id, g], i) => ({ id, rank: i + 1, name: g.name, genre: has(g.genre), pub: has(g.publisher), avg: mkFmtAvg(g.rank), icon: http(getIconUrlForGame(g.name)) })); }); return O;
+      KS.forEach(k => { const I = mkGetIndex(k), P = mkRankPeriods(I); O.label = P.option(P.sel); O.sel = P.sel; O.unit = P.unit; O.back = !!P.prevKey; const pp = new Map(), pd = new Map(), fs = mkFirstSeenCache[k]; if (deep && P.prevKey) { [...mkPosAgg(I, P.prev)].sort((a, b) => mkAvgOrder(a[1], b[1])).forEach(([id], i) => pp.set(id, i + 1)); P.prev.forEach(d => I.byDate.get(d)?.forEach((_, id) => pd.set(id, (pd.get(id) || 0) + 1))); } const more = (id, g) => { if (!deep || !P.prevKey) return {}; const f = mkFirstChartDate(fs, id, g.name); return pp.has(id) ? { pp: pp.get(id), part: (pd.get(id) || 0) < P.prev.length * MK_CMP_MIN } : { fresh: f && f >= (P.prev[0] || P.cur[0]) ? 'first' : 're' }; }; O[k] = [...mkPosAgg(I, P.cur)].sort((a, b) => mkAvgOrder(a[1], b[1])).map(([id, g], i) => ({ id, rank: i + 1, name: g.name, genre: has(g.genre), pub: has(g.publisher), avg: mkFmtAvg(g.rank), icon: http(getIconUrlForGame(g.name)), ...more(id, g) })); }); return O;
     } finally { Object.assign(mkMonthly, keep); }
-  });
+  }, deep);
   /* 주간 리포트: 그 주 리포트를 그대로 만들어 문장만 읽음 (한국 구글 플레이) */
   async function report(mon, mk) {
     await Promise.all([rpUpdLoad(), until(() => rawStore.newReleases, 8000), mk ? rpMkLoad() : 0]);
     return scoped('kr', 'gp', () => {
       const weeks = rpAllWeeks(); mon = weeks.includes(mon) ? mon : weeks[0]; const D = rpBuild(mon), T = dom(rpRender(D)), Q = [...T.querySelectorAll('.rp-q')].map(e => block(e, '.t', '.c', 'ul.b li', '.i')), num = /^\d+ · /;
-      return { mon, weeks, name: rpWeekName(mon), range: rpWeekRange(mon), head: say(T.querySelector('.rp-hl')), Q: Q.filter(b => num.test(b.q)).map(b => ({ ...b, q: b.q.replace(num, '') })), upd: Q.find(b => /^업데이트로/.test(b.q)), mk: Q.find(b => /마케팅을 집중/.test(b.q)), sum: [...T.querySelectorAll('.rp-sum li')].map(e => [say(e.querySelector('.k')).replace(/\*/g, ''), say(e.querySelector('span'))]), ups: D.upd?.up || [], acts: D.mk?.act || [] };
+      return { mon, weeks, name: rpWeekName(mon), range: rpWeekRange(mon), head: say(T.querySelector('.rp-hl')), Q: Q.filter(b => num.test(b.q)).map(b => ({ ...b, q: b.q.replace(num, '') })), upd: Q.find(b => /^업데이트로/.test(b.q)), mk: Q.find(b => /마케팅을 집중/.test(b.q)), sum: [...T.querySelectorAll('.rp-sum li')].map(e => [say(e.querySelector('.k')).replace(/\*/g, ''), say(e.querySelector('span'))]), ups: D.upd?.up || [], acts: D.mk?.act || [],
+        top: Object.fromEntries(KS.map(k => [k, (D.S[k]?.top || []).map(x => ({ ...x, avg: mkFmtAvg(x.avg), ic: http(getIconUrlForGame(x.n)) }))])), types: [...T.querySelectorAll('.rp-t4')].map(e => { const v = e.querySelector('.v'), d = v.querySelector('span'); return { t: strip(e.querySelector('.l').textContent), n: parseInt(v.textContent), d: d ? strip(d.textContent) : '' }; }), rel: [D.relThis || [], D.relNext || []] };
     }, true);
   }
 
   /* ── 신작 DB (순위 자료와 합치지 않음) · 스팀 · 업데이트 목록 ── */
-  async function releases() { if (!await until(() => rawStore.newReleases, 12000)) throw new Error('신작 일정을 받지 못함'); return (rawStore.newReleases.rows || []).filter(r => !isPopupType(r[4])).map(r => ({ d: rowDate(r), name: strip(r[1]), pf: strip(r[2]), pub: has(r[3]), type: strip(r[4]), icon: http(strip(r[6])) })).filter(r => /^\d{4}-\d\d-\d\d$/.test(r.d) && r.name).sort((a, b) => a.d.localeCompare(b.d)); }
+  async function releases(pop) { if (!await until(() => rawStore.newReleases, 12000)) throw new Error('신작 일정을 받지 못함'); return (rawStore.newReleases.rows || []).filter(r => isPopupType(r[4]) === !!pop).map(r => ({ d: rowDate(r), name: strip(r[1]), pf: strip(r[2]), pub: has(r[3]), type: strip(r[4]), icon: http(strip(r[6])), sum: has(r[7]) })).filter(r => /^\d{4}-\d\d-\d\d$/.test(r.d) && r.name).sort((a, b) => a.d.localeCompare(b.d)); }
   const steam = () => memo(SC, 'steam', async () => {
     const [s, d, g] = await Promise.all(['sales', 'daily', 'games'].map(f => getJ(`steam/${f}.json`))), G = a => g.games?.[a], pic = x => x?.img ? `https://shared.akamai.steamstatic.com/store_item_assets/${x.img}` : '';
-    const mk = (a, more) => { const x = G(a); return x && !x.ad ? { a, name: x.n, en: x.e || '', sub: [(x.t || [])[0], (x.d || [])[0]].filter(Boolean).join(' · '), icon: pic(x), r: x.r, d: x.r ? iso(new Date(x.r * 1000)) : '', tags: x.t || [], ...more } : null; };
-    return { start: s.start, at: d.updated, tagged: c => (c ? s.sales[c] || [] : d.ccu).map(([rank, a]) => ({ rank, tags: G(a)?.t || [] })).filter(x => x.tags.length) /* 비중 계산용: 화면처럼 성인 게임도 셈 */, all: Object.keys(g.games || {}).map(a => mk(+a)).filter(Boolean), names: [['GL', '글로벌'], ...s.countries.filter(x => x[0] !== 'GL')], sales: c => (s.sales[c] || []).map(([rank, a, last, w]) => mk(a, { rank, last, w })).filter(Boolean), ccu: d.ccu.map(([rank, a, now, max]) => mk(a, { rank, now, max })).filter(Boolean), wish: d.wish.map((a, i) => mk(a, { rank: i + 1 })).filter(Boolean), fresh: d.new.map((a, i) => mk(a, { rank: i + 1 })).filter(Boolean) };
+    const mk = (a, more) => { const x = G(a); return x && !x.ad ? { a, name: x.n, en: x.e || '', sub: [(x.t || [])[0], (x.d || [])[0]].filter(Boolean).join(' · '), icon: pic(x), r: x.r, d: x.r ? iso(new Date(x.r * 1000)) : '', tags: x.t || [], f: !!x.f, ko: !!x.ko, rv: x.rv, pr: x.pr, no: x.no || [], dev: (x.d || [])[0] || '', pub: (x.p || [])[0] || '', ...more } : null; };
+    const day2 = v => /^\d{4}-\d\d-\d\d$/.test(v);
+    return { rank: (c, a) => (s.sales[c] || []).find(r => r[1] === a)?.[0], langs: async a => (await memo(SC, 'stmrv', () => getJ('steam/reviews.json'))).games?.[a] || [],
+      /* 날마다 최고 동접: 화면과 같은 기록 (12월부터는 달마다 한 파일) */
+      hist: async a => { const [b, ix] = await Promise.all([memo(SC, 'stmcb', () => getJ('steam/ccu_base.json')), memo(SC, 'stmix', () => getJ('steam/index.json'))]), M = new Map((b.games?.[a]?.d || []).filter(r => day2(r[0]))); for (const m of (ix.ccu || []).slice(-2)) { const F = await memo(SC, 'stmc' + m, () => getJ(`steam/ccu/${m}.json`)); Object.entries(F).forEach(([k, g]) => day2(k) && g[a] && M.set(k, g[a])); } return [...M].sort((x, y) => x[0].localeCompare(y[0])); },
+      weeks: () => memo(SC, 'stmwk', async () => { const [ix, wt] = await Promise.all([getJ('steam/index.json'), getJ('steam/wtags.json').catch(() => ({ games: {} }))]), W = ix.weeks.slice(-13), L = await Promise.all(W.map(w => getJ(`steam/weeks/${w}.json`).catch(() => null))), tags = a => (G(a) || wt.games?.[a])?.t || []; return W.map((w, i) => ({ w, L: L[i], tags })).filter(x => x.L); }),
+      start: s.start, at: d.updated, tagged: c => (c ? s.sales[c] || [] : d.ccu).map(([rank, a]) => ({ rank, tags: G(a)?.t || [] })).filter(x => x.tags.length) /* 비중 계산용: 화면처럼 성인 게임도 셈 */, all: Object.keys(g.games || {}).map(a => mk(+a)).filter(Boolean), names: [['GL', '글로벌'], ...s.countries.filter(x => x[0] !== 'GL')], sales: c => (s.sales[c] || []).map(([rank, a, last, w]) => mk(a, { rank, last, w })).filter(Boolean), ccu: d.ccu.map(([rank, a, now, max]) => mk(a, { rank, now, max })).filter(Boolean), wish: d.wish.map((a, i) => mk(a, { rank: i + 1 })).filter(Boolean), fresh: d.new.map((a, i) => mk(a, { rank: i + 1 })).filter(Boolean) };
   });
   const events = () => memo(SC, 'upev', () => getJ('update_events.json'));
   const dates = () => memo(SC, 'reld', () => getJ('release_dates.json'));
