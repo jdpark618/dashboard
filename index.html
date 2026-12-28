@@ -3823,7 +3823,7 @@ const STM = (() => {
     anRead(h0); draw();
   }
   async function openGame(a){ if(!S){ try{ await (loading ||= load()); }catch(e){ return; } } if(S.games[a] && !(cur === String(a) && panelOpen('steamPanel'))) show(String(a)); }   /* 게임 검색 → 스팀 상세 (12/17 시안) */
-  return { open, close, openGame };
+  return { open, close, openGame, FN };   /* FN = 장르가 아닌 태그 (챗봇도 같은 기준) */
 })();
 /* 사전예약 달력 (12/03): gchart data/prereg.json (쌀먹닷컴 · 인벤 Pick, 같은 게임은 한 줄) → 월마다 카드 3열
    출시 · 오픈일 순 · 날짜 미정은 맨 아래 · 사전예약 기간 = 시작일 ~ 출시(오픈)일 · 아이콘은 인벤 → 쌀먹 (없으면 첫 글자) */
@@ -10167,7 +10167,7 @@ document.addEventListener('visibilitychange', async () => {
 <script>
 /* 챗봇 ChartDeck AI (12/24): 첫 화면이 끝나고 한가할 때 chat/ 을 불러옴. 답은 이 페이지의 자료와 함수로 만듦 (AI 연결 없음) */
 window.addEventListener('load', () => (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => {
-  const v = '9', css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `chat/widget.css?v=${v}`;
+  const v = '10', css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `chat/widget.css?v=${v}`;
   css.onload = () => ['deck', 'cards', 'brain', 'chat'].map(f => { const s = document.createElement('script'); s.src = `chat/${f}.js?v=${v}`; s.async = false; document.head.append(s); return s; }).at(-1).onload = () => Chat.mount();
   document.head.append(css);
 }, { timeout: 6000 }));
