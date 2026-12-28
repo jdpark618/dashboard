@@ -48,9 +48,9 @@ const Chat = (() => {
   }
   function run(a) { clearTimeout(a.t); const s = a.seq[a.name]; if (!s) return; if (!a.q.length) a.q = typeof s.loop === 'function' ? s.loop() : [...s.loop]; const f = a.q.shift(); step(a, f); if (f[1] && !calm.matches && !document.hidden) a.t = setTimeout(run, f[1], a); }
   function act(a, name) { if (a.name === name) return; a.name = name; a.q = name && !calm.matches ? [...(a.seq[name].once || [])] : []; run(a); }
-  /* 보이는 캐릭터만 움직임. 대화가 시작됐거나 글을 쓰는 동안에는 숨쉬기·깜빡임도 멈춤 */
+  /* 보이는 캐릭터만 움직임. 글을 쓰는 동안에만 숨쉬기·깜빡임을 멈춤 (12/28: 답이 끝난 뒤에는 다시 움직임) */
   function face() {
-    const chatting = turns.length || R.classList.contains('has'), up = mood !== 'idle' ? mood : R.dataset.greet && !chatting ? 'hi' : chatting ? 'still' : 'rest';
+    const typing = R.classList.contains('has'), up = mood !== 'idle' ? mood : typing ? 'still' : R.dataset.greet && !turns.length ? 'hi' : 'rest';
     const peek = view === 'mini' && mood === 'idle' && gone(); U.win.inert = view !== 'open'; U.launch.inert = view !== 'closed' && !peek; U.mini.inert = view !== 'mini' || peek;
     act(A.launch, view !== 'closed' && !peek ? '' : opening ? 'call' : hot ? 'hover' : R.dataset.nudge ? 'nudge' : 'rest'); act(A.top, view === 'open' ? up : ''); act(A.strip, view === 'mini' && mood !== 'idle' ? mood : ''); act(A.nub, view === 'mini' && mood === 'idle' && !peek ? 'rest' : '');
   }
