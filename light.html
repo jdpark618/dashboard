@@ -932,7 +932,7 @@ html.panel-lock { overflow: hidden; }
 .asof { font-size:12px; color:rgba(91,79,224,.9); }
 /* 행사 달력: 구글 캘린더 임베드 (원래 밝은 화면이라 다크 테마에서는 색 반전 + 색상 회전으로 사이트 톤에 맞춤) */
 #view-events { max-width:1180px; margin:0 auto; }
-/* 게임 뉴스 (11/20): 루리웹 플랫폼별 뉴스 섹션 → gchart data/news */
+/* 게임 뉴스 (11/20, 12/28 게임메카로 바꿈): 플랫폼별 뉴스 목록 → gchart data/news */
 #view-news { max-width:1440px; margin:0 auto; }
 /* 11/20 좌우 반반: 모바일·PC | 콘솔 — 칸마다 화면 높이에 맞춰 따로 스크롤 (양이 달라도 빈 곳 없음) */
 .nw-cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
@@ -4018,13 +4018,14 @@ function evRender(){
     ${next.length ? `<div class="ev-sec">다가오는 행사</div>${next.map(card).join('')}` : ''}`;
 }
 /* ── 게임 뉴스 (11/20) ─────────────────────────────
-   루리웹 편집부가 나눈 플랫폼 섹션(모바일 · PC/온라인 · 비디오게임)을 그대로 씀 — 분류는 하지 않음.
+   게임메카 편집부가 나눈 플랫폼 목록(모바일 · 온라인/PC · 비디오)을 그대로 씀 — 분류는 하지 않음. 12/24 오전까지는 루리웹 기사 (s 값이 없음).
    gchart news.py 가 3시간마다 data/news/YYYY-MM.json 에 모음. 처음엔 최근 두 달만 받고, '더 보기'로 날짜를 늘림 */
 const NW_PF = { m: '모바일', pc: 'PC', cs: '콘솔' };
 let NEWS_BASE = `${DATA_BASE}news/`;
 const nwS = { items: null, days: { l: 7, r: 7 }, upd: '', off: new Set(), tab: 'l' };
 const NW_COLS = [['l', '모바일 · PC', ['m', 'pc']], ['r', '콘솔', ['cs']]];
-/* 검색용: 제목의 ‘…’ 안 = 게임명, 첫 ‘ 또는 쉼표 앞 = 회사 (보도자료 제목 형식) */
+/* 검색용: 제목의 ‘…’ 안 = 게임명, 첫 ‘ 또는 쉼표 앞 = 회사 (루리웹 보도자료 제목 형식). 게임메카는 이 형식이 없어 게임명 = 제목 전체, 회사 = 제목 + 요약에서 찾음 */
+const nwUrl = x => x.s === 'gm' ? `https://www.gamemeca.com/view.php?gid=${x.id}` : `https://bbs.ruliweb.com/news/read/${x.id}`;
 const nwGame = t => [...t.matchAll(/[‘'"“]([^’'"”]{2,})[’'"”]/g)].map(m => m[1]).join(' ');
 const nwCo = t => { const m = t.match(/^(?:\[[^\]]+\]\s*)?([^‘'",]{2,40}?)(?:\s*[‘'"]|,)/); return m ? m[1].replace(/㈜|\(주\)|주식회사/g, '').trim() : ''; };
 async function nwLoad(){
@@ -4117,12 +4118,12 @@ function nwFold(k){ nwS.off.has(k) ? nwS.off.delete(k) : nwS.off.add(k); nwRende
 function nwRender(){
   if(!nwS.items) return;
   const q = (document.getElementById('nwQ').value || '').trim().toLowerCase(), qf = document.getElementById('nwQF').value;
-  const hay = x => (qf === 'g' ? nwGame(x.t) : qf === 'c' ? nwCo(x.t) : x.t + ' ' + x.d).toLowerCase();
+  const hay = x => (qf === 'g' ? (x.s ? x.t : nwGame(x.t)) : qf === 'c' && !x.s ? nwCo(x.t) : x.t + ' ' + x.d).toLowerCase();
   const A = nwS.items.filter(x => !q || hay(x).includes(q));
-  document.getElementById('nwUpd').textContent = nwS.upd ? `루리웹 뉴스 · 수집 ${evMD(nwS.upd.slice(0, 10))} ${nwS.upd.slice(11, 16)}` : '';
+  document.getElementById('nwUpd').textContent = nwS.upd ? `${nwS.items[0]?.s ? '게임메카' : '루리웹'} 뉴스 · 수집 ${evMD(nwS.upd.slice(0, 10))} ${nwS.upd.slice(11, 16)}` : '';
   const dw = d => '일월화수목금토'[new Date(d + 'T00:00:00Z').getUTCDay()];
   const row = (x, own) => { const pf = x.p.filter(k => own.length > 1 || !own.includes(k));   /* 콘솔 칸은 '콘솔' 칩 생략 (다른 플랫폼 동시 기사만 칩) */
-    return `<a class="nw-it" href="https://bbs.ruliweb.com/news/read/${x.id}" target="_blank" rel="noopener" title="${escapeAttr(x.t)}">
+    return `<a class="nw-it" href="${nwUrl(x)}" target="_blank" rel="noopener" title="${escapeAttr(x.t)}">
     <span class="th">${x.th ? `<img src="${escapeAttr(x.th)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>
     <span class="min-w-0"><span class="t">${escapeHtml(x.t)}</span>${x.d ? `<span class="d">${escapeHtml(x.d)}</span>` : ''}
     ${pf.length ? `<span class="src">${pf.map(k => `<span class="nw-pf">${NW_PF[k]}</span>`).join('')}</span>` : ''}</span></a>`; };
@@ -10232,7 +10233,7 @@ document.addEventListener('visibilitychange', async () => {
 <script>
 /* 챗봇 ChartDeck AI (12/24): 첫 화면이 끝나고 한가할 때 chat/ 을 불러옴. 답은 이 페이지의 자료와 함수로 만듦 (AI 연결 없음) */
 window.addEventListener('load', () => (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => {
-  const v = '8', css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `chat/widget.css?v=${v}`;
+  const v = '9', css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `chat/widget.css?v=${v}`;
   css.onload = () => ['deck', 'cards', 'brain', 'chat'].map(f => { const s = document.createElement('script'); s.src = `chat/${f}.js?v=${v}`; s.async = false; document.head.append(s); return s; }).at(-1).onload = () => Chat.mount();
   document.head.append(css);
 }, { timeout: 6000 }));
