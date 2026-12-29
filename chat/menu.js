@@ -3,11 +3,11 @@
    숫자는 모두 그 화면과 같은 자료 · 같은 셈. K = brain.js 의 답 만드는 도구 */
 const Menus = K => {
   const { DB, CN, SS, KD, KS, md, add, cut, short, nz, tail, nick, plain } = Deck;
-  const { out, rank, line, bd, jb, bb, sub, span, at, scope, ex, only, rest, RX, KRGP, SIZE, firm, JO, plat, plats, steamCc, NEWS, slots, merge } = K;
+  const { out, rank, line, bd, jb, bb, sub, span, at, scope, ex, only, rest, RX, KRGP, SIZE, firm, JO, plat, plats, steamCc, NEWS, slots, merge, GONE } = K;
   const T0 = () => kstTodayStr(), nf = n => Number(n).toLocaleString('ko-KR'), kr = pkg => Deck.of('gp:' + pkg), ico = pkg => kr(pkg)?.icon || kr(pkg)?.ents?.[0]?.icon, say = s => (tail(s) ? '이에요' : '예요');
 
   /* ══ 메뉴에 있는 말 → 답 ══ */
-  const TOLD = /리포트|보고서/, QS = /재진입.{0,10}(성적|성과)|안정적(?!인?\s?(장르|회사|퍼블리셔))|유지되고\s?있|TOP5.{0,8}(변경|교체|바뀐|바뀌)|유형\s?(별|흐름)|미드코어|하이퍼\s?캐주얼.{0,8}(몇|수\b|비중|흐름)/i;
+  const TOLD = /리포트|보고서/, QS = /재진입.{0,10}(성적|성과)|안정적(?!인?\s?(장르|회사|퍼블리셔))|유지되고\s?있|TOP5.{0,8}(변경|교체|바뀐|바뀌)|유형\s?(별|흐름)|미드코어|하이퍼\s?캐주얼/i;
   const GRADE = [['상위 안착', /상위\s?안착/], ['중위 안착', /중위\s?안착/], ['관찰 중', /관찰/], ['진입 후 이탈', /진입\s?후\s?이탈/], ['즉시 이탈', /즉시\s?이탈/]];
   const TYPE = [['팝업스토어', /팝업/, /팝업/], ['테스트', /\b[co]bt\b|클로즈드|베타|테스트/i, /테스트|[co]bt|베타/i], ['얼리 액세스', /얼리|앞서\s?해보기/, /얼리|앞서/]], type = t => TYPE.find(x => x[1].test(t));
   function pick(t, s) {
@@ -24,7 +24,7 @@ const Menus = K => {
   }
 
   /* ══ 주간 리포트: 물은 쪽만 ══ */
-  const SEC = [['rel', /(신작|출시)\S{0,2}\s?(일정|예정|목록)|출시|다음\s?주/], ['re', /재진입|신작/, /재진입/], ['jump', /급등/, /급등/], ['calm', /안정|유지/, /안정/], ['five', /TOP5.{0,8}(변경|교체|바뀐|바뀌|변화|변동)/i, /TOP5/i], ['type', /유형|미드코어|캐주얼|키우기|방치|웹보드/], ['mkt', /마케팅|소재|광고/], ['upd', /업데이트/], ['board', /순위표|TOP(30|10|20)/i], ['top', /TOP\s?[35]|순위|1위/i]];
+  const SEC = [['rel', /(신작|출시)\S{0,2}\s?(일정|예정|목록)|출시|다음\s?주/], ['re', /재진입|신작/, /재진입/], ['jump', /^(?!.*(업데이트|마케팅)).*(급등|급상승|상승|오른|올라)/, /급등/], ['calm', /안정|유지/, /안정/], ['five', /TOP5.{0,8}(변경|교체|바뀐|바뀌|변화|변동)/i, /TOP5/i], ['type', /유형|미드코어|캐주얼|키우기|방치|웹보드/], ['mkt', /마케팅|소재|광고/], ['upd', /업데이트/], ['board', /순위표|TOP(30|10|20)/i], ['top', /TOP\s?[35]|순위|1위/i]];
   const sec = t => TOLD.test(t) || QS.test(t) ? SEC.find(x => x[1].test(t))?.[0] || '' : '';
   function report(k, R, t, pre) {
     const link = { t: '주간 리포트 보기', report: R.mon }, sb = `${KRGP} · ${R.range}`, nx = ['이번 주 리포트 보여줘', '리포트 순위표', '리포트 유형 흐름', '리포트 마케팅', '리포트 신작 일정'], fin = (L, me) => out([...pre, ...L], { used: ['주간 리포트'], next: nx.filter(x => !me || !x.includes(me)) }), st = (b, l) => ({ type: 'story', title: `${R.name} 주간 리포트`, sub: sb, blocks: [b], link: l });
@@ -167,6 +167,11 @@ const Menus = K => {
     const val = x => cu ? `${nf(x.now)}명` : x.f ? '무료' : x.pr?.KR?.[0] || '', list = (say, title, L, m, next) => out([say, L.length && { type: 'list', title, sub: `스팀 ${W}`, n: 10, rows: L.map(x => srow(x, { rank: x.rank, ...m(x) })), link }], opt(next));
     if (/(한국|국내|일본|대만|중국|미국).{0,10}(미출시|미제공|안\s?(된|나온|나오|파|팔)|못\s?(사|하)|없는|막힌)|미출시/.test(t)) { const c = cc[0] === 'GL' ? 'KR' : cc[0], nm = CN[c.toLowerCase()] || cc[1], G = new Map(S.sales('GL').map(x => [x.a, x.rank])), L = S.all.filter(x => x.no?.includes(c)).sort((a, b) => (G.get(a.a) || 999) - (G.get(b.a) || 999)); return out([`스팀 차트에 있는 게임 중 ${bd(nm)}에 출시되지 않은 게임은 **${L.length}개**예요.`, L.length && { type: 'list', title: `${nm} 미출시`, sub: '스팀 차트에 있는 게임', n: 10, rows: L.map(x => srow(x, { val: G.get(x.a) ? `${G.get(x.a)}위` : '-', note: '글로벌 매출' })), link }], opt(['스팀 매출 순위', '한국 스팀 매출 순위'])); }
     if (/예정|다음\s?(달|주)|내년|나올|나오는|출시\s?전|앞으로|곧/.test(t) && !/찜/.test(t)) { const P = s.P?.ahead ? s.P : null, L = S.all.filter(x => x.d > T && (!P || x.d >= P.from && x.d <= (P.to || '9999'))).sort((a, b) => a.d.localeCompare(b.d)), W2 = new Map(S.wish.map(x => [x.a, x.rank])); return out([L.length ? `스팀 차트에 있는 게임 중 ${P ? span(P.from, P.to) + '에 ' : ''}출시 예정인 게임은 **${L.length}개**예요. 가장 먼저 나오는 게임은 ${bd(short(L[0].name))}(${md(L[0].d)})예요.` : `스팀 차트에 있는 게임 중 ${P ? span(P.from, P.to) + '에 ' : ''}출시 예정인 게임은 없어요.`, L.length && { type: 'list', title: '스팀 출시 예정', sub: '스팀 차트에 있는 게임', n: 10, rows: L.map(x => srow(x, { val: K.ymd(x.d), note: W2.get(x.a) ? `찜 ${W2.get(x.a)}위` : '' })), link }], opt(['스팀 찜 순위', '스팀 인기 신작', 'PC 신작 일정'])); }
+    if (!gen && s.cs.length > 1 && !/찜|신작/.test(t)) { const Cs = s.cs.map(c => c.toUpperCase()).filter(c => S.sales(c).length); if (Cs.length > 1) return out([`${cu ? '동시접속은 나라별 숫자가 없어요. ' : ''}나라별 스팀 매출 1위예요.`, ...Cs.map(c => `- ${CN[c.toLowerCase()]}: ${bd(S.sales(c)[0].name)}`), { type: 'tabs', title: '나라별 스팀 매출 순위', sub: '주간', n: 10, tabs: Cs.map(c => ({ t: CN[c.toLowerCase()], rows: S.sales(c).slice(0, s.top || 100).map(x => srow(x, { rank: x.rank, note: x.last > 0 ? `지난주 ${x.last}위` : '새로 진입' })) })), link }], opt(['스팀 매출 순위', '국가별 스팀 장르 비중', '스팀 순위 오른 게임'])); }
+    if (!gen && !/찜|신작|출시|평가|무료|할인|가격/.test(t) && (RX.move.test(t) || RX.enter.test(t))) {
+      const A = S.sales(cc[0]).slice(0, s.top || 100), two = x => srow(x, { rank: 0, val: `${x.last} → ${x.rank}위` }), up = A.filter(x => x.last > x.rank).sort((a, b) => (b.last - b.rank) - (a.last - a.rank)), dn = A.filter(x => x.last > 0 && x.last < x.rank).sort((a, b) => (b.rank - b.last) - (a.rank - a.last)), nw = A.filter(x => !(x.last > 0)), f = RX.enter.test(t) ? 2 : RX.down.test(t) ? 1 : 0, z = [up, dn, nw][f][0], d0 = new Date(S.start * 1000).toISOString().slice(0, 10);
+      return out([cu && '동시접속은 지난주 순위가 없어서 매출로 보여드려요.', !z ? `스팀 ${cc[1]} 매출에서 ${['오른', '내린', '새로 들어온'][f]} 게임이 없어요.` : f === 2 ? `스팀 ${cc[1]} 매출에 지난주에는 없던 게임은 **${nw.length}개**예요. 가장 높은 게임은 ${bd(short(z.name))} ${z.rank}위예요.` : `스팀 ${cc[1]} 매출에서 지난주보다 가장 많이 ${f ? '내린' : '오른'} 게임은 ${bd(short(z.name))}(${z.last} → ${z.rank}위)예요.`, { type: 'tabs', title: `스팀 ${cc[1]} 매출 변동`, sub: `${span(d0, add(d0, 6))} 주간 · 지난주 대비`, first: f, n: 8, tabs: [{ t: '오름', rows: up.map(two) }, { t: '내림', rows: dn.map(two) }, { t: '새로 진입', rows: nw.map(x => srow(x, { rank: x.rank })) }], link }], opt(['스팀 매출 순위', '스팀 동접 순위', '스팀 인기 신작']));
+    }
     if (gen || NEWS.test(t) && !/무료|유료|할인|평가/.test(t)) return null;
     if (ko) { const no = /미지원|안\s?(되|돼)|없는/.test(t), L = base.filter(x => x.ko !== no); return list(`스팀 ${W} TOP100에서 한국어를 지원하${no ? '지 않' : ''}는 게임은 **${L.length}개**예요.`, no ? '한국어 미지원' : '한국어 지원', L, x => ({ note: val(x) }), ['스팀 매출 순위', '스팀 무료 게임']); }
     if (/비싼|비싸|가격|저렴|(값\s?)?싼/.test(t)) { const won = x => +String(x.pr?.KR?.[0] || '').replace(/[^\d]/g, ''), low = /저렴|싼\s|싼$/.test(t.replace(/비싼/g, '')), L = base.filter(x => !x.f && won(x)).sort((a, b) => low ? won(a) - won(b) : won(b) - won(a)); return list(L.length ? `스팀 ${W} TOP100에서 한국 가격이 가장 ${low ? '낮은' : '높은'} 게임은 ${bd(short(L[0].name))}, **${nf(won(L[0]))}원**이에요.` : `스팀 ${W} TOP100의 한국 가격 정보가 없어요.`, '스팀 가격', L, x => ({ rank: 0, val: x.pr.KR[0], note: x.pr.KR[1] ? `${x.pr.KR[1]}% 할인` : '' }), ['스팀 할인 게임', '스팀 무료 게임']); }
@@ -181,9 +186,12 @@ const Menus = K => {
   /* 앞 답에 이어 묻는 짧은 말: 스팀 게임 하나 뒤 "가격은?", 스팀 차트 뒤 "장르는?", 리포트 뒤 "순위표는?" */
   async function after(t, s, p, o) {
     if (!p || t.length > 16 || /스팀|steam/i.test(t) || p.kind === 'steam' && RX.steam.test(t) || TOLD.test(t)) return null; const more = /성과|흥행|동향|시장|뉴스|사전|업데이트\s?(는|도)/;
+    /* 스팀 순위 뒤의 "2위는?" · "그 게임 평가 어때": 앞 목록에서 가리킨 게임 */
+    if (p.kind === 'steam' && p.leadApp && !more.test(t) && !s.cs.length && (/(^|\s)(그|이|저|해당)\s?(게임|겜)|(^|\s)(얘|걔|그거|이거)/.test(t) || p.s?.nth && /동접|평가|평점|가격|얼마|태그|장르|나라/.test(t))) return steamApp(p.leadApp, t, o);
+    if (p.kind === 'steam' && s.nth && !s.cs.length && !s.st && !s.k && !rest(t).length && !more.test(t)) { const q = `${p.t.replace(/\d{1,3}\s?(위|등)\S*/g, ' ')} ${s.nth}위`, z = { ...merge(p.s, s), top: 0 }, r = await K.steam(q, z, o); r.route ||= { kind: 'steam', t: q, s: z }; return r; }
     if (p.app) return /가격|얼마|할인|동접|동시|접속|평가|평점|리뷰|태그|장르|나라|국가|순위|매출|추이|출시|한국|일본|미국|대만|중국/.test(t) && !more.test(t) ? steamApp(p.app, t, o) : null;
     if (p.kind === 'steam' && /장르|태그|조합|구간|테마|예정|가격|비싼|한국어/.test(t) && !more.test(t) || p.kind === 'steam' && /매출/.test(t) && !more.test(t) && !/구글|애플|모바일/.test(t)) { const q = '스팀 ' + t, z = merge(p.s, s), r = await K.steam(q, z, o); r.route ||= { kind: 'steam', t: q, s: z }; return r; }
-    if (p.kind === 'weekly' && !s.cs.length && SEC.some(x => x[0] !== 'rel' && x[1].test(t) || x[0] === 'rel' && /일정/.test(t))) { const w = p.t.match(/(1[0-2]|[1-9])월\s?\S{1,3}\s?주차?|(이번|지난|저번)\s?주/)?.[0] || '', q = `${w} 리포트 ${t}`.trim(), r = await K.weekly(q, slots(q), o); r.route ||= { kind: 'weekly', t: q, s: slots(q) }; return r; } return null;
+    if (p.kind === 'weekly' && !s.cs.length && (RX.down.test(t) && !rest(t).length || SEC.some(x => x[0] !== 'rel' && x[1].test(t) || x[0] === 'rel' && /일정/.test(t)))) { const w = p.t.match(/(1[0-2]|[1-9])월\s?\S{1,3}\s?주차?|(이번|지난|저번)\s?주/)?.[0] || '', q = `${w} 리포트 ${t}`.trim(), r = await K.weekly(q, slots(q), o); r.route ||= { kind: 'weekly', t: q, s: slots(q) }; return r; } return null;
   }
 
   return { pick, after, sec, type, report, game, prereg, steam, steamName, steamApp, run: { track, heat, over, spots, table, grade, count, rise } };
