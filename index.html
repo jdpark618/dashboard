@@ -162,13 +162,84 @@ const GV_SHEETS = /^DB_(매출순위|인기순위|앱정보)/;
 function gvKey(url){
   try{ const u = new URL(url); if(!u.pathname.endsWith('/gviz/tq') || !GV_SHEETS.test(u.searchParams.get('sheet') || '')) return null; u.searchParams.delete('t'); return u.toString(); }catch(e){ return null; }
 }
-/* 사이트 곳곳의 시트 조회가 모두 fetch 를 쓰므로 여기 한 곳에서 가로챔 (성공 응답만 저장) */
+/* 순위 파일 (12/30): 순위·앱정보 시트 조회를 gchart 가 만든 data/rk/ 파일로 답함 (형식은 gchart rank_files.py) → 여럿이 써도 구글 시트 조회 제한에 걸리지 않게.
+   시트가 줄 응답과 같은 모양을 만들어 돌려주므로 부르는 쪽은 그대로. 파일이 없거나 · 버전이 다르거나 · 깨졌거나 · 모르는 질의면 null → 예전처럼 시트로 */
+const RK_BASE = DATA_BASE + 'rk/', rkfFiles = new Map(); let rkfSlow = false;   /* 6초 넘게 답이 없으면 이번 접속 동안은 시트로 */
+async function rkfFetch(path, ok, cache){
+  if(rkfSlow) return null;
+  const ac = new AbortController(), t = setTimeout(() => { rkfSlow = true; ac.abort(); }, 6000);
+  try{ const r = await fetch(RK_BASE + path, { cache, signal: ac.signal }), j = r.ok ? await r.json() : null; return j && ok(j) ? j : null; }catch(e){ return null; }finally{ clearTimeout(t); }
+}
+const rkfIndex = (() => {
+  const ok = j => !!j.v && Array.isArray(j.rank), first = rkfFetch('index.json', ok, 'no-cache');
+  return dataVersion.then(async v => { if(!v) return null; const a = await first; return a?.v === v ? a : a && await rkfFetch('index.json?v=' + encodeURIComponent(v), j => ok(j) && j.v === v, 'no-cache'); });
+})().catch(() => null);
+/* 파일마다 지문(h)이 주소와 본문에 있음 → 한 번 받은 파일은 다시 받지 않고, 지문이 다르면 새로 받아 보고, 그래도 다르면 쓰지 않음 */
+function rkfFile(path, h){
+  const k = `${path}?h=${h}`, ok = j => j.h === h;
+  if(!rkfFiles.has(k)) rkfFiles.set(k, rkfFetch(k, ok, 'force-cache').then(j => j || rkfFetch(k, ok, 'reload')).then(j => { if(!j){ rkfFiles.delete(k); throw new Error('rk ' + path); } return j; }));
+  return rkfFiles.get(k);
+}
+function rkfBucket(p, nb){ let h = 0; for(let i = 0; i < p.length; i++) h = (Math.imul(h, 31) + p.charCodeAt(i)) & 0x7fffffff; return h % nb; }
+const rkfSafe = p => p.replace(/[A-Z]/g, m => '~' + m.toLowerCase());
+const rkfDate = d => { const [y, m, dd] = d.split('-'); return `Date(${y},${m - 1},${+dd})`; };
+function rkfCell(v, i){ return v == null ? (i === 9 ? { v: null } : null) : i === 0 ? { v: rkfDate(v), f: v } : typeof v === 'number' ? { v, f: String(v) } : { v }; }
+const rkfRow = a => ({ c: a.map(rkfCell) });
+const RK_D = "date '(\\d{4}-\\d\\d-\\d\\d)'", RK_RANGE = new RegExp(`^select \\* where A >= ${RK_D}(?: and A < ${RK_D})?( order by A desc limit 100)?$`), RK_DAY = new RegExp(`^select \\* where A = ${RK_D}$`);
+const RK_GROUP = {
+  'select D, max(A), count(A) where D is not null group by D': [[0], ['max-A', 'count-A']],
+  "select E, min(A) where E is not null and E != '' group by E": [[1], ['min-A']],
+  'select D, min(A) where D is not null group by D': [[0], ['min-A']],
+  'select D, E, G, max(J), max(A), count(A) where E is not null group by D, E, G': [[0, 1, 2], ['max-J', 'max-A', 'count-A']]
+};
+async function rkfAnswer(url){
+  const q = new URL(url).searchParams, sheet = q.get('sheet'), tq = q.get('tq') || '', x = await rkfIndex; if(!x || rkfSlow) return null;
+  const out = (cols, rows, ph) => `/*O_o*/\ngoogle.visualization.Query.setResponse(${JSON.stringify({ version: '0.6', reqId: '0', status: 'ok', table: { cols, rows, parsedNumHeaders: ph } })});`;
+  let m;
+  const inf = x.info.findIndex(s => s.n === sheet);
+  if(inf >= 0){
+    if(!(m = tq.match(/^select \* where A = '([^']+)'$/))) return null;
+    const pkg = m[1], b = rkfBucket(pkg, x.nb), at = (await rkfFile(`g/c/${b}.json`, x.g.c[b])).i[inf]?.[pkg], a = at && (await rkfFile(`i/${rkfSafe(pkg)}.json`, at[1])).s[inf];
+    return out(x.info[inf].c, at ? [rkfTextRow([pkg, ...a, at[0]])] : [], x.info[inf].ph);
+  }
+  const n = x.rank.findIndex(s => s.n === sheet), S = x.rank[n]; if(!S) return null;
+  if((m = tq.match(RK_RANGE)) || (m = tq.match(RK_DAY))){
+    const day = tq.includes('A = '), from = m[1], to = day ? null : m[2], hit = d => day ? d === from : d >= from && (!to || d < to);
+    const months = Object.keys(S.m).filter(k => k >= from.slice(0, 7) && (day ? k === from.slice(0, 7) : !to || k <= to.slice(0, 7))).sort();
+    const F = await Promise.all(months.map(k => rkfFile(`m/${n}/${k}.json`, S.m[k]))), days = [];
+    F.forEach((f, i) => Object.keys(f.d).sort().forEach(d => { const full = `${months[i]}-${d}`; if(hit(full)) days.push([full, f.d[d], f.a]); }));
+    if(m[3]) days.reverse();
+    let rows = days.flatMap(([d, L, A]) => L.map(([r, c, a, dl, rt]) => { const [name, pkg, genre, pub, icon] = A[a]; return rkfRow([d, r, c, name, pkg, genre, pub, dl, rt, icon]); }));
+    if(m[3]) rows = rows.slice(0, 100);
+    return out(S.c, rows, m[3] ? 0 : S.ph);
+  }
+  if((m = tq.match(/^select \* where E = '([^']+)'$/))){
+    const b = rkfBucket(m[1], x.nb), F = await Promise.all(['p', 'c'].map(w => rkfFile(`g/${w}/${b}.json`, x.g[w][b])));
+    return out(S.c, F.flatMap(f => { const g = f.s[n]?.[m[1]]; return g ? g.r.map(([d, r, c, a, dl, rt]) => { const [name, genre, pub, icon] = g.a[a]; d = String(d); return rkfRow([`${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`, r, c, name, m[1], genre, pub, dl, rt, icon]); }) : []; }), S.ph);
+  }
+  if(tq === 'select A'){ const miss = new Set(S.miss); return out([S.c[0]], x.dates.filter((d, i) => i >= S.d0 && !miss.has(i)).map(d => rkfRow([d])), 0); }   /* 날짜마다 한 줄 (쓰는 곳은 날짜 목록만 봄) */
+  const G = RK_GROUP[tq]; if(!G) return null;
+  const F = await Promise.all(['p', 'c'].map(w => rkfFile(`a/${w}.json`, x.a[w]))), M = new Map();
+  F.forEach(f => (f.s[n] || []).forEach(r => {   /* r = [이름, 패키지, 퍼블리셔, 아이콘, 첫날, 마지막 날, 일수] */
+    const key = G[0].map(i => r[i]); if(key.length === 3 ? r[1] == null : !key[0]) return;
+    const k = JSON.stringify(key), o = M.get(k);
+    if(!o) M.set(k, { key, J: r[3], min: r[4], max: r[5], n: r[6] });
+    else { if(r[3] != null && (o.J == null || r[3] > o.J)) o.J = r[3]; if(r[4] < o.min) o.min = r[4]; if(r[5] > o.max) o.max = r[5]; o.n += r[6]; }
+  }));
+  const s0 = v => v ?? '', cmp = (a, b) => { for(let i = 0; i < a.key.length; i++){ const p = s0(a.key[i]), t = s0(b.key[i]); if(p !== t) return p < t ? -1 : 1; } return 0; };
+  const V = { 'max-A': o => ({ v: rkfDate(o.max) }), 'min-A': o => ({ v: rkfDate(o.min) }), 'count-A': o => ({ v: o.n }), 'max-J': o => o.J == null ? null : { v: o.J } };
+  const C = { 'max-A': ['max 날짜', 'date'], 'min-A': ['min 날짜', 'date'], 'count-A': ['count 날짜', 'number'], 'max-J': ['max 아이콘url', 'string'] };
+  return out([...G[0].map(i => S.c[[3, 4, 6][i]]), ...G[1].map(id => ({ id, label: C[id][0], type: C[id][1] }))], [...M.values()].sort(cmp).map(o => ({ c: [...o.key.map(v => v == null ? null : { v }), ...G[1].map(id => V[id](o))] })), 0);
+}
+const rkfTextRow = a => ({ c: a.map(v => rkfCell(v, 1)) });   /* 앱정보: 전부 글자 칸 */
+/* 사이트 곳곳의 시트 조회가 모두 fetch 를 쓰므로 여기 한 곳에서 가로챔: 저장해 둔 응답 → 순위 파일 → 시트 (시트의 성공 응답만 저장) */
 const netFetch = window.fetch.bind(window);
 window.fetch = async function(input, init){
   const key = typeof input === 'string' ? gvKey(input) : null;
   if(!key) return netFetch(input, init);
   const ctx = await gvReady, hit = ctx && await gvGet(ctx, key);
-  if(hit != null) return new Response(hit, { status: 200, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  const text = hit ?? await rkfAnswer(key).catch(() => null);
+  if(text != null) return new Response(text, { status: 200, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   const res = await netFetch(input, init);
   if(ctx && res.ok) res.clone().text().then(text => { if(text.includes('"status":"ok"')) gvPut(ctx, key, text); }).catch(() => {});
   return res;
