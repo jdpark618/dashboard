@@ -5145,7 +5145,7 @@ function adsRenderList(){
       <td class="py-2 px-2 muted truncate max-w-[180px]" title="${escapeAttr(x.pkg)}">${escapeHtml(adsPub(x) || x.pkg)}</td>
       <td class="py-2 px-2 text-right rk-v">${adsNum(x.meta, x.meta_total || 0)}</td><td class="py-2 px-2 text-right rk-v">${adsNum(x.google, 0)}</td>
       <td class="py-2 px-2 text-right rk-v">${x.days ? x.days + '일' : '<span class="muted">–</span>'}</td>
-      <td class="py-2 px-2 text-right ${live(x) ? 'rk-v font-semibold' : 'muted'}">${live(x) ? '추적 중' : adsTrackedDay(x).slice(5).replace('-', '/')}</td></tr>`).join('');
+      <td class="py-2 px-2 text-right ${live(x) ? 'rk-v font-semibold' : 'muted'}">${live(x) ? '추적 중' : mkShortY(adsTrackedDay(x))}</td></tr>`).join('');
   const pg = pages > 1 ? `<div class="flex items-center justify-center gap-1 mt-4">${[['‹', adsListPage - 1], ...Array.from({ length: pages }, (_, i) => [i + 1, i]), ['›', adsListPage + 1]].map(([lb, i]) => i < 0 || i >= pages
       ? `<span class="px-2.5 py-1 text-xs muted opacity-40">${lb}</span>` : `<button type="button" class="px-2.5 py-1 text-xs rounded-md ${i === adsListPage && typeof lb === 'number' ? 'bg-indigo-600 text-white' : 'border border-slate-800 hover:border-indigo-500'}" onclick="adsListPage=${i};adsRenderList()">${lb}</button>`).join('')}</div>` : '';
   G.innerHTML = `<div class="overflow-x-auto stk"><table class="w-full text-xs min-w-[560px]"><thead class="muted"><tr>${th('name', '게임', 0, 'fx')}${th('pub', '개발사')}${th('meta', 'Meta 소재', 1)}${th('google', 'Google 소재', 1)}${th('days', 'TOP5 일수', 1)}${th('tracked', '마지막 추적', 1)}</tr></thead><tbody>${rows}</tbody></table></div>${pg}`;
@@ -5718,7 +5718,7 @@ function renderSearchSummary(stats, dates){
   /* 일수 칸: '매출 N일 · 인기 N일' — 0일은 흐리게 */
   const dayOne = (v, cls, lb) => `<span class="text-[12px] muted">${lb}</span> ${v ? `<b class="${cls}">${v}</b><span class="text-[12px] muted">일</span>` : '<span class="muted">0일</span>'}`;
   const dayPair = (a, b) => `${dayOne(a, 't-sales', '매출')}<span class="muted mx-1.5">·</span>${dayOne(b, 't-pop', '인기')}`;
-  const best = x => x.best != null ? `${x.best}위<div class="text-[12px] muted">${mkShort(x.bestDate)}</div>` : '<span class="muted">-</span>';
+  const best = x => x.best != null ? `${x.best}위<div class="text-[12px] muted">${mkShortY(x.bestDate)}</div>` : '<span class="muted">-</span>';
   if(innerWidth < 640){
     box.innerHTML = `<div class="space-y-2">${list.map(s => `
       <div class="inbox rounded-lg border border-slate-800 bg-slate-900/50 p-3 cursor-pointer" data-game="${escapeAttr(s.name)}">
@@ -5859,7 +5859,7 @@ function drawSearchRankChart(canvasId, lines, dates, store = searchCharts, opts 
           filter: c => c.raw != null,
           itemSort: (a, b) => a.raw - b.raw,
           callbacks: {
-            title: items => { const d = items[0]?.label || ''; if(!d) return ''; const ua = uaOf(d); return `${d} (${CAL_DOW[mkToDate(d).getDay()]})${markSet.has(d) ? ' · 업데이트' : ''}${ua ? ` · UA 집행 ${mkShort(ua.from)}~${mkShort(ua.to)} (소재 ${ua.n}개)` : ''}`; },
+            title: items => { const d = items[0]?.label || ''; if(!d) return ''; const ua = uaOf(d); return `${d} (${CAL_DOW[mkToDate(d).getDay()]})${markSet.has(d) ? ' · 업데이트' : ''}${ua ? ` · UA 집행 ${mkShortY(ua.from)}~${mkShortY(ua.to)} (소재 ${ua.n}개)` : ''}`; },
             label: c => {
               if(c.dataset._kind === 'out') return ` ${c.dataset.label}: 100위 밖`;
               const prev = c.dataIndex > 0 ? c.dataset.data[c.dataIndex - 1] : null, diff = prev != null ? prev - c.raw : null;
@@ -5869,7 +5869,7 @@ function drawSearchRankChart(canvasId, lines, dates, store = searchCharts, opts 
         }
       },
       scales: {
-        x: { grid: { color: 'rgba(226,232,240,.3)' }, ticks: { color: '#686764', padding: 6, maxTicksLimit: innerWidth < 640 ? 5 : 10, maxRotation: 0, callback: function(v){ const l = this.getLabelForValue(v); return l ? l.substring(5).replace('-', '/') : ''; } } },
+        x: { grid: { color: 'rgba(226,232,240,.3)' }, ...mkDayAxis(dates) },
         y: { type: 'logarithmic', reverse: true, min, max,
           /* 표시 범위 안의 눈금만 (범위 밖 눈금이 맨 아래에 붙어 날짜와 겹치지 않게) */
           afterBuildTicks: ax => {   /* 낮은 차트에서 붙는 눈금은 덜 중요한 쪽을 뺌 (12/23: 20위·30위 글자 겹침) */
@@ -5914,7 +5914,7 @@ function drawSearchRatingChart(titles, S, dates){
     data: { labels: dates, datasets: lines.map(l => ({ label: l.label, data: l.values, borderColor: l.color, backgroundColor: l.color, borderWidth: 2, pointRadius: dates.length > 40 ? 0 : 2, tension: 0, spanGaps: true })) },
     options: { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false }, layout: { padding: { top: 6, right: 6 + labelW } },
       plugins: { legend: { display: false }, tooltip: { filter: c => c.raw != null, itemSort: (a, b) => b.raw - a.raw, callbacks: { label: c => ` ${c.dataset.label}: ★ ${c.raw.toFixed(1)}` } } },
-      scales: { x: { grid: { display: false }, ticks: { color: '#686764', maxTicksLimit: innerWidth < 640 ? 5 : 10, maxRotation: 0, callback: function(v){ const l = this.getLabelForValue(v); return l ? l.substring(5).replace('-', '/') : ''; } } },
+      scales: { x: { grid: { display: false }, ...mkDayAxis(dates) },
         y: { min, max, grid: { color: 'rgba(226,232,240,.3)' }, ticks: { color: '#d97706', stepSize: 0.1, maxTicksLimit: 6, callback: v => v.toFixed(1) } } } },
     plugins: [endLabels]
   });
@@ -6385,7 +6385,7 @@ function detailStatsOf(map, dates){
 }
 function detailKpiHtml(label, icon, cls, n){
   let sub;
-  if(n.now == null) sub = n.left ? '<span class="text-[12px] rank-down">오늘 차트아웃</span>' : `<span class="text-[12px] muted">${n.lastSeen ? `마지막 TOP100 ${mkShort(n.lastSeen)}` : '최근 기록 없음'}</span>`;
+  if(n.now == null) sub = n.left ? '<span class="text-[12px] rank-down">오늘 차트아웃</span>' : `<span class="text-[12px] muted">${n.lastSeen ? `마지막 TOP100 ${mkShortY(n.lastSeen)}` : '최근 기록 없음'}</span>`;
   else if(n.entered) sub = '<span class="text-[12px] t-new font-semibold">오늘 차트인</span>';
   else if(n.change) sub = `<span class="text-[12px] font-semibold ${n.change > 0 ? 'rank-up' : 'rank-down'}">${n.change > 0 ? '▲' : '▼'}${Math.abs(n.change)} <span class="muted font-normal">전일 대비</span></span>`;
   else sub = '<span class="text-[12px] muted">전일과 같음</span>';
@@ -6498,13 +6498,13 @@ function renderGameDetail(){
     type: 'line', data: { labels: dates, datasets: [{ label: '평점', data: scVals, borderColor: '#55534e', backgroundColor: 'rgba(104,103,100,.08)', pointBackgroundColor: '#b45309', pointBorderColor: '#b45309', borderWidth: 2, pointRadius: dates.length > 40 ? 0 : 2.5, tension: 0, spanGaps: true, fill: true }] },
     options: { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
       plugins: { legend: { display: false }, tooltip: { filter: c => c.raw != null, callbacks: { label: c => ` 평점 ★ ${c.raw.toFixed(1)}` } } },
-      scales: { x: { grid: { display: false }, ticks: { color: '#686764', maxTicksLimit: 6, maxRotation: 0, callback: function(v){ const l = this.getLabelForValue(v); return l ? l.substring(5).replace('-', '/') : ''; } } },
+      scales: { x: { grid: { display: false }, ...mkDayAxis(dates, 6) },
         y: { min: yMin, max: yMax, grid: { color: 'rgba(226,232,240,.35)' }, ticks: { color: '#686764', maxTicksLimit: 5, includeBounds: false, callback: v => Number(v).toFixed(1) } } } }
   });
 
   /* 기간 분석: 매출·인기 각각 (TOP100인 날 평균은 TOP100이었던 날만으로 계산) */
   const sS = detailStatsOf(sales, dates), sP = detailStatsOf(pop, dates);
-  const bestTxt = s => s.best != null ? `${s.best}위 <span class="text-[12px] muted">${mkShort(s.bestDate)}</span>` : '<span class="muted">-</span>';
+  const bestTxt = s => s.best != null ? `${s.best}위 <span class="text-[12px] muted">${mkShortY(s.bestDate)}</span>` : '<span class="muted">-</span>';
   document.getElementById('detailStats').innerHTML = `<div class="card rounded-xl border-slate-700/50 overflow-hidden"><table class="w-full text-xs">
     <thead><tr class="text-[12px] muted border-b border-slate-800"><th class="text-left py-2 px-3 font-medium whitespace-nowrap">구분</th><th class="text-right py-2 px-2 font-medium whitespace-nowrap">최고</th><th class="text-right py-2 px-2 font-medium whitespace-nowrap" title="기간 중 TOP100에 든 날 수">TOP100 일수</th><th class="text-right py-2 px-2 font-medium whitespace-nowrap" title="기간 중 TOP10에 든 날 수">TOP10 일수</th><th class="text-right py-2 px-3 font-medium whitespace-nowrap" title="TOP100이었던 날만으로 낸 평균 순위">평균 순위</th></tr></thead>
     <tbody>
@@ -6708,7 +6708,7 @@ async function gdUpdFill(){
   if(gdUpdCur.list.length) renderGameDetail(); else gdUpdLine();
   if(gdPage === 'gdUpd') gdUpdRender();
 }
-const gdUpdDay = d => { const t = mkToDate(d); return `${t.getMonth() + 1}/${t.getDate()} (${CAL_DOW[t.getDay()]})`; };
+const gdUpdDay = (d, bare) => { const t = mkToDate(d), y = !bare && d.slice(0, 4) !== kstTodayStr().slice(0, 4) ? d.slice(2, 4) + '/' : ''; return `${y}${t.getMonth() + 1}/${t.getDate()} (${CAL_DOW[t.getDay()]})`; };
 const gdUpdAgo = d => { const n = Math.round((mkToDate(kstTodayStr()) - mkToDate(d)) / 864e5); return n <= 0 ? '오늘' : n === 1 ? '어제' : `${n}일 전`; };
 /* 요약 화면 한 줄: 최근 업데이트 날짜 · 버전 · 노트 첫 줄 → 히스토리 */
 function gdUpdLine(){
@@ -6731,9 +6731,9 @@ function gdUpdRender(){
   if(B.dataset.key !== cur.key){ B.dataset.key = cur.key; gdUpdShow = 20; gdUpdQ = ''; gdUpdMonth = cur.list[0]?.d?.slice(0, 7) || gdUpdThisMonth(); }   /* 11/17: 처음엔 마지막 업데이트가 있는 달 */
   const where = `${STORES[detailStore].name} · ${COUNTRIES[detailCountry].name}`, L = cur.list;
   const since = L.filter(u => !u.h && !u.x).map(u => u.s).filter(Boolean).sort()[0] || GD_UPD_SINCE;   /* 이 게임을 처음 본 날 (과거 버전 기록 h:1 은 제외) */
-  const head = `<h4 class="gd-h">업데이트 히스토리 <span class="text-[12px] muted font-normal ml-1">${where} · ${mkShort(since)}부터 수집</span></h4>`;
+  const head = `<h4 class="gd-h">업데이트 히스토리 <span class="text-[12px] muted font-normal ml-1">${where} · ${mkShortY(since)}부터 수집</span></h4>`;
   if(!detailPkg){ B.innerHTML = head + '<div class="gd-upd-empty">이 게임은 패키지명 기록이 없어 업데이트 노트를 찾을 수 없습니다.</div>'; return; }
-  if(!L.length){ B.innerHTML = head + `<div class="gd-upd-empty">아직 모은 업데이트 노트가 없습니다.<br><span class="muted">순위 수집 때 TOP100에 든 게임의 노트를 함께 모읍니다 (${mkShort(GD_UPD_SINCE)}부터 · 스토어는 최신 노트 하나만 보여 줘 그 전 이력은 없음).</span></div>`; return; }
+  if(!L.length){ B.innerHTML = head + `<div class="gd-upd-empty">아직 모은 업데이트 노트가 없습니다.<br><span class="muted">순위 수집 때 TOP100에 든 게임의 노트를 함께 모읍니다 (${mkShortY(GD_UPD_SINCE)}부터 · 스토어는 최신 노트 하나만 보여 줘 그 전 이력은 없음).</span></div>`; return; }
   const gapOf = i => L[i + 1] ? Math.round((mkToDate(L[i].d) - mkToDate(L[i + 1].d)) / 864e5) : null;
   /* 위 요약: 기록 수 · 최근 · 평균 간격 */
   const gaps = L.map((_, i) => gapOf(i)).filter(n => n > 0);
@@ -6757,7 +6757,7 @@ function gdUpdRender(){
     if((q || sel === 'all') && m !== lastM){ lastM = m; html += `<li class="gd-upd-m">${gdUpdMonthName(m)} <span>${idx.filter(k => L[k].d.startsWith(m)).length}건</span></li>`; }
     const note = (u.n || '').trim(), first = note.split('\n').map(x => x.trim()).find(Boolean) || '노트 없음 (날짜만 바뀜)', gap = gapOf(i), open = q || n < 3;
     const long = note.split('\n').length > 6 || note.length > 320;
-    html += `<li class="gd-upd-it${i === 0 ? ' now' : ''}${open ? '' : ' fold'}"><div class="gd-upd-dt"><b>${gdUpdDay(u.d)}</b><span>${gdUpdAgo(u.d)}</span>${gap ? `<span class="gap">+${gap}일</span>` : ''}</div>
+    html += `<li class="gd-upd-it${i === 0 ? ' now' : ''}${open ? '' : ' fold'}"><div class="gd-upd-dt"><b>${gdUpdDay(u.d, 1)}</b><span>${gdUpdAgo(u.d)}</span>${gap ? `<span class="gap">+${gap}일</span>` : ''}</div>
       <div class="gd-upd-bx" ${open ? '' : `role="button" tabindex="0" onclick="this.parentElement.classList.remove('fold')" title="눌러서 펼치기"`}>${u.v ? `<span class="gd-upd-v" title="${escapeAttr(u.v)}">${escapeHtml(u.v)}</span>` : ''}${i === 0 ? '<span class="gd-upd-new">최신</span>' : ''}
         <div class="gd-upd-1">${escapeHtml(first)}</div>
         <div class="gd-upd-n${long ? ' clamp' : ''}">${note ? escapeHtml(note) : '<span class="muted">노트 없음 (날짜만 바뀜)</span>'}</div>${long ? `<button type="button" class="lk gd-upd-more" onclick="event.stopPropagation();const n=this.previousElementSibling;n.classList.toggle('clamp');this.textContent=n.classList.contains('clamp')?'펼치기':'접기'">펼치기</button>` : ''}</div></li>`;
@@ -6908,8 +6908,8 @@ async function sigFill(root, st = STORE, c = COUNTRY){
     const starts = st === 'gp' && c === 'kr' ? await sigAds(pkg) : null;
     const n = starts ? starts.filter(t => t >= k(ua) && t <= k(b)).length : 0;
     const first = u ? (u.n || '').split('\n').map(t => t.trim()).find(Boolean) || '' : '';
-    el.innerHTML = (u ? `<span class="sig-c upd" title="업데이트 ${u.d}${u.v ? ` · ${escapeAttr(u.v)}` : ''}${first ? ` — ${escapeAttr(first)}` : ''}">업데이트 ${mkShort(u.d)}</span>` : '')
-      + (n >= GD_UA_MIN ? `<span class="sig-c ua" title="${mkShort(ua)}~${mkShort(b)} 새 광고 소재 ${n}개">UA 소재 ${n}개</span>` : '');
+    el.innerHTML = (u ? `<span class="sig-c upd" title="업데이트 ${u.d}${u.v ? ` · ${escapeAttr(u.v)}` : ''}${first ? ` — ${escapeAttr(first)}` : ''}">업데이트 ${mkShortY(u.d)}</span>` : '')
+      + (n >= GD_UA_MIN ? `<span class="sig-c ua" title="${mkShortY(ua)}~${mkShortY(b)} 새 광고 소재 ${n}개">UA 소재 ${n}개</span>` : '');
   }));
 }
 function gdAdsDaily(dates){
@@ -7175,7 +7175,7 @@ function gdExtSrc(c, st){
 function gdFirstLabel(first, st, c, D){
   if(!first) return '-';
   if(st === 'gp' && c === 'kr' && first <= '2026-09-08') return '수집 시작 전부터';
-  return D && first === D[0] ? `${mkShort(first)} (수집 시작)` : first;
+  return D && first === D[0] ? `${mkShortY(first)} (수집 시작)` : first;
 }
 /* 국가 × 스토어 표: 오늘 매출·인기 (칸을 누르면 그 나라·스토어 기준으로) */
 /* 상세 패널의 스토어 아이콘 (아이콘만 나오는 곳이라 애플은 사과 로고) */
@@ -7199,7 +7199,7 @@ function gdCountryTableHtml(){
     const L = G[c]?.[k]?.date, rows = P[c]?.[k] || [], r = rows.find(x => rowDate(x) === L);
     if(r) return `<td class="gd-cc${on}"${click}><b class="${cls}">${rankOf(r)}위</b> <span class="ml-1 inline-block align-middle">${rankChgB(r[2])}</span></td>`;
     const last = rows.map(rowDate).filter(Boolean).at(-1);
-    return `<td class="gd-cc muted text-[12px]${on}${gdHas(st, c) ? '' : ' off'}"${click}>${last ? `밖 · ${mkShort(last)}` : gdHas(st, c) ? '밖' : '-'}</td>`;
+    return `<td class="gd-cc muted text-[12px]${on}${gdHas(st, c) ? '' : ' off'}"${click}>${last ? `밖 · ${mkShortY(last)}` : gdHas(st, c) ? '밖' : '-'}</td>`;
   };
   /* 연결된 스토어만 열로 (반대 스토어를 못 찾으면 그 열은 아예 없음) */
   const sts = ['gp', 'ios'].filter(st => detailIds[st] && gdGlobalSync(st) && (gdPkgOf(st) || st === detailStore));
@@ -7491,6 +7491,20 @@ function mkFmt(dt){ return ymdStr(dt.getFullYear(), dt.getMonth() + 1, dt.getDat
 function mkAddDays(s, n){ const dt = mkToDate(s); dt.setDate(dt.getDate() + n); return mkFmt(dt); }
 function mkMonday(s){ const dt = mkToDate(s); const dow = (dt.getDay() + 6) % 7; dt.setDate(dt.getDate() - dow); return mkFmt(dt); }
 function mkShort(s){ return s ? s.substring(5).replace('-', '/') : '-'; }
+/* 지난 날짜: 해가 다를 때만 연도 (26/11/7) — 마케팅 추적의 adsDkY 와 같은 모양 (1/1) */
+function mkShortY(s){ return s && s.slice(0, 4) !== kstTodayStr().slice(0, 4) ? `${s.slice(2, 4)}/${+s.slice(5, 7)}/${+s.slice(8, 10)}` : mkShort(s); }
+/* 날짜 축: 마지막 날부터 같은 간격으로 거꾸로, 연도는 첫 눈금과 해가 바뀌는 눈금에만 */
+function mkAxisDay(d, prev, last){
+  const y = d.slice(0, 4), yr = prev ? prev.slice(0, 4) !== y : y !== last.slice(0, 4) || y !== kstTodayStr().slice(0, 4);
+  return yr ? `${d.slice(2, 4)}/${+d.slice(5, 7)}/${+d.slice(8, 10)}` : mkShort(d);
+}
+function mkDayAxis(dates, max = 10){
+  const n = dates.length;
+  return {
+    afterBuildTicks: ax => { const m = Math.max(2, Math.min(innerWidth < 640 ? 5 : max, Math.floor(ax.chart.width / 64))), st = Math.max(1, Math.ceil((n - 1) / (m - 1))), T = []; for(let i = n - 1; i >= 0; i -= st) T.unshift({ value: i }); ax.ticks = T; },
+    ticks: { color: '#686764', autoSkip: false, maxRotation: 0, callback: (v, i, T) => dates[v] ? mkAxisDay(dates[v], i ? dates[T[i - 1].value] : '', dates[n - 1]) : '' }
+  };
+}
 function mkWeekLabel(mon){ return `${mkShort(mon)}~${mkShort(mkAddDays(mon, 6))}`; }
 
 /* 지난 완료 주의 월요일 (11/23): 오늘(KST) 기준 지난주로 고정 — 일요일 수집이 빠지거나 월요일 수집이 늦어도 월요일엔 항상 지난주
@@ -7722,7 +7736,7 @@ function mkRenderDaily(){
       const list = c.ins.map(k => { const v = De.baseMap.get(k), last = mkLastSeenBefore(De.idx, k, De.prev); return { ...v, reentry: !!last, lastSeen: last }; }).sort((a, b) => a.rank - b.rank);
       box.innerHTML = mkEntryTable(list, [
         { label: '차트인<br>순위', w: 'w-[52px]', cls: 'text-indigo-300 font-semibold', val: x => `${x.rank}위` },
-        { label: '직전 차트<br>마지막 날', w: 'w-[76px]', cls: 'muted text-[12px]', val: x => x.lastSeen ? mkShort(x.lastSeen) : '-' }
+        { label: '직전 차트<br>마지막 날', w: 'w-[76px]', cls: 'muted text-[12px]', val: x => x.lastSeen ? mkShortY(x.lastSeen) : '-' }
       ]);
     }else if(mkTabs.dEntryType === 'out'){
       setText('mkDEntriesDesc', '전일 TOP100에 있다가 기준일에 빠진 게임');
@@ -7750,9 +7764,9 @@ function mkRenderDaily(){
           <th class="py-2 pl-1 pr-2">게임</th><th class="py-2 px-1 text-center w-[56px]">차트인일</th><th class="py-2 px-1 text-right w-[56px]">차트인</th><th class="py-2 px-1 text-right w-[64px]">현재</th><th class="py-2 px-1 text-right w-[44px]">변화</th>
         </tr></thead><tbody>${list.map(x => `<tr class="border-b border-slate-900 hover:bg-slate-800/60 cursor-pointer ${x.nowRank == null ? 'opacity-60' : ''}" data-game="${escapeAttr(x.name)}">
           <td class="py-2 pl-1 pr-2">${mkGameCell(x.name, x.publisher)}</td>
-          <td class="py-2 px-1 text-center text-[12px] muted">${mkShort(x.entryDate)}</td>
+          <td class="py-2 px-1 text-center text-[12px] muted">${mkShortY(x.entryDate)}</td>
           <td class="py-2 px-1 text-right">${x.entryRank}위</td>
-          <td class="py-2 px-1 text-right">${x.nowRank != null ? `<span class="text-indigo-300 font-semibold">${x.nowRank}위</span>` : `<span class="text-[12px] rank-down">차트아웃</span><div class="text-[12px] muted">${x.lastSeen ? mkShort(x.lastSeen) + '까지' : ''}</div>`}</td>
+          <td class="py-2 px-1 text-right">${x.nowRank != null ? `<span class="text-indigo-300 font-semibold">${x.nowRank}위</span>` : `<span class="text-[12px] rank-down">차트아웃</span><div class="text-[12px] muted">${x.lastSeen ? mkShortY(x.lastSeen) + '까지' : ''}</div>`}</td>
           <td class="py-2 px-1 text-right text-[12px]">${x.nowRank != null ? mkDelta(x.entryRank - x.nowRank) : '<span class="muted">-</span>'}</td>
         </tr>`).join('')}</tbody></table>` : mkEmpty('최근 7일 차트인 게임이 없습니다.');
     }
@@ -8955,7 +8969,7 @@ function renderWatchPage(){
   const line = (x, k) => {
     const lab = k === 'sales' ? '매출' : '인기', cls = k === 'sales' ? 't-sales' : 't-pop';
     if(x.t[k]) return `<div class="wl-rk"><span class="wl-lb ${cls}">${lab}</span><b class="rk-v">${rankOf(x.t[k])}위</b>${rankChangeBadge(String(x.t[k][2] || '-'))}</div>`;
-    return `<div class="wl-rk"><span class="wl-lb ${cls}">${lab}</span><span class="wl-sub">${x.ls[k]?.d ? `밖 · ${mkShort(x.ls[k].d)}` : '-'}</span></div>`;
+    return `<div class="wl-rk"><span class="wl-lb ${cls}">${lab}</span><span class="wl-sub">${x.ls[k]?.d ? `밖 · ${mkShortY(x.ls[k].d)}` : '-'}</span></div>`;
   };
   box.style.setProperty('--wl-n', GLC().length);   /* 나라 열 수 (앱스토어는 중국까지 5) */
   box.innerHTML = `<div class="wl-head"><span></span><span></span><span>게임</span>${GLC().map(c => `<span class="wl-chd">${glFlag(c, 'sm')}${COUNTRIES[c].name}</span>`).join('')}<span class="wl-chd">최근 업데이트</span></div>`
@@ -8982,7 +8996,7 @@ function watchUpdFill(box){
     const pkg = el.dataset.pkg; if(!pkg){ el.innerHTML = '<span class="wl-sub">-</span>'; return; }
     let u = null; try{ u = (await updMerged(STORE, el.dataset.c || COUNTRY, pkg))[0] || null; }catch(e){}
     if(!el.isConnected) return;
-    el.innerHTML = u ? `<span><span class="wl-cc">업데이트</span> <b class="rk-v">${mkShort(u.d)}</b> <span class="wl-sub">${gdUpdAgo(u.d)}</span></span>${u.v ? `<span class="v" title="${escapeAttr(u.v)}">v${escapeHtml(String(u.v).replace(/^v/i, ''))}</span>` : ''}` : '<span class="wl-sub">기록 없음</span>';
+    el.innerHTML = u ? `<span><span class="wl-cc">업데이트</span> <b class="rk-v">${mkShortY(u.d)}</b> <span class="wl-sub">${gdUpdAgo(u.d)}</span></span>${u.v ? `<span class="v" title="${escapeAttr(u.v)}">v${escapeHtml(String(u.v).replace(/^v/i, ''))}</span>` : ''}` : '<span class="wl-sub">기록 없음</span>';
   });
 }
 /* 관심 게임 변동: 전일 대비로 카드 하나에 가장 큰 사건 하나만 (TOP10 진입 > 이탈 > 급상승 > 급하락) */
@@ -9031,7 +9045,7 @@ const TA_CASE = { 업데이트: ['업데이트 중심', 'ta-case-up'], 마케팅
 const TA_CAT_C = { 콘텐츠: '#4a3fd0', 이벤트: '#7f73ee', BM: '#ada3fb', 서버: '#555c63', 개선: '#8f979d', 버그: '#c3c9cf' };   /* 보라 3단계 · 회색 3단계 (12/25): UA · 매출 · 하락 색과 겹치지 않게 */
 const TA_MK = { none: '광고 계정 미확인', wait: '추적 전' };
 let taData = null, taLoad = null, taSel = '', taPane = 'dt';
-const taDay = d => d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : '-', taRk = v => v == null ? '밖' : `${v}위`, taShort = g => g.name.split(/[:：]/)[0].trim();
+const taDay = d => d ? `${taData?.base && d.slice(0, 4) !== taData.base.slice(0, 4) ? d.slice(2, 4) + '/' : ''}${+d.slice(5, 7)}/${+d.slice(8, 10)}` : '-', taRk = v => v == null ? '밖' : `${v}위`, taShort = g => g.name.split(/[:：]/)[0].trim();
 const taDelta = v => v == null ? '<span class="muted">진입</span>' : v > 0 ? `<span class="rank-up font-semibold">▲${v}</span>` : v < 0 ? `<span class="rank-down font-semibold">▼${-v}</span>` : '<span class="muted">유지</span>';
 const taFlow = (a, b) => a == null && b == null ? 'TOP100 밖' : a === b ? `${b}위 유지` : `${taRk(a)} → ${taRk(b)}`;   /* 앞뒤가 같으면 '1위 유지' (12/23) */
 const taMove = (a, b, d) => d === 0 ? `<b>${b}위</b> <span class="muted">유지</span>` : `${taRk(a)} → <b>${b}위</b> ${taDelta(d)}`;   /* 14일 전 → 지금 */
@@ -9084,7 +9098,7 @@ function taChart(g, H = 300){   /* H = 그림 높이: 순위 칸만 늘리거나
   s += `<rect x="${L - cw / 2}" y="${B2}" width="${W - L - R + cw}" height="${B3 - B2}" rx="3" fill="var(--ta-grid)"/>`;
   g.cr.forEach((v, i) => { if(v) s += `<rect x="${x(i) - cw / 2 + .5}" y="${B2}" width="${Math.max(1, cw - 1)}" height="${B3 - B2}" fill="var(--ta-ua)" opacity="${(.25 + .75 * v / mx).toFixed(2)}"/>`; });
   s += `<text x="${L}" y="${B2 - 6}" font-size="12" fill="var(--ta-mu)">소재 투입</text>`;
-  [0, 15, 30, 45, n - 1].forEach(i => { s += `<text x="${x(i)}" y="${B3 + 15}" text-anchor="${i === n - 1 ? 'end' : 'middle'}" font-size="12" fill="var(--ta-mu)">${taDay(D[i])}</text>`; });
+  [0, 15, 30, 45, n - 1].forEach((i, j, A) => { const d = D[i], p = j ? D[A[j - 1]] : '', yr = p ? p.slice(0, 4) !== d.slice(0, 4) : d.slice(0, 4) !== D[n - 1].slice(0, 4); s += `<text x="${x(i)}" y="${B3 + 15}" text-anchor="${i === n - 1 ? 'end' : 'middle'}" font-size="12" fill="var(--ta-mu)">${yr ? d.slice(2, 4) + '/' : ''}${+d.slice(5, 7)}/${+d.slice(8, 10)}</text>`; });
   return `<div class="ta-lg"><span><i style="width:18px;border-top:2.5px solid var(--ta-sa)"></i>매출</span><span><i style="width:18px;border-top:2.5px dashed var(--ta-po)"></i>인기</span><span><i style="width:0;height:0;border:5px solid transparent;border-top:7px solid var(--ta-pu2);border-bottom:0"></i>업데이트 (크기 = 규모)</span><span><i style="width:13px;height:10px;background:var(--ta-uat);border-bottom:2px solid var(--ta-ua)"></i>UA 집행</span><span><i style="width:16px;height:9px;border-radius:2px;background:linear-gradient(90deg,color-mix(in srgb,var(--ta-ua) 30%,transparent),var(--ta-ua))"></i>일별 새 소재</span></div>
     <div class="ta-ch" id="taCh"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeAttr(g.name)} 매출 · 인기 순위와 업데이트 · 소재 투입"><title>${escapeHtml(g.name)} 순위 · 업데이트 · 소재 투입</title>${s}<line id="taCur" y1="${T}" y2="${B3}" stroke="var(--ta-mu)" opacity="0"/></svg><div class="ta-tip" id="taTip"></div></div>`;
 }
@@ -10304,7 +10318,7 @@ document.addEventListener('visibilitychange', async () => {
 <script>
 /* 챗봇 ChartDeck AI (12/24): 첫 화면이 끝나고 한가할 때 chat/ 을 불러옴. 답은 이 페이지의 자료와 함수로 만듦 (AI 연결 없음) */
 window.addEventListener('load', () => (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => {
-  const v = '21', css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `chat/widget.css?v=${v}`;
+  const v = '22', css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `chat/widget.css?v=${v}`;
   css.onload = () => ['deck', 'cards', 'menu', 'brain', 'chat'].map(f => { const s = document.createElement('script'); s.src = `chat/${f}.js?v=${v}`; s.async = false; document.head.append(s); return s; }).at(-1).onload = () => Chat.mount();
   document.head.append(css);
 }, { timeout: 6000 }));

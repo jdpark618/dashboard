@@ -1,7 +1,7 @@
 /* 차트덱 챗봇 · 카드: 사이트 자료를 차트 · 목록 · 분석 문장으로
    글자는 모두 textContent 로만 넣음. 색은 widget.css 의 --cb-* 변수 */
 const Cards = (() => {
-  const { md, short, cut } = Deck;
+  const { md, mdy, short, cut } = Deck;
   const NS = 'http://www.w3.org/2000/svg', MORE = 5;
   let ask = () => {}, mini = () => {};
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
@@ -37,13 +37,14 @@ const Cards = (() => {
     const box = el('div', 'cb-plot'), M0 = series.map(s => new Map(s.days.map((d, i) => [d, s.v[i]]))); let D = [...new Set(series.flatMap(s => s.days))].sort();
     const from = D.findIndex(d => M0.some(m => m.get(d))); D = D.slice(Math.max(0, Math.min(from - 1, D.length - 14))); const n = D.length, V = M0.map(m => D.map(d => m.get(d) || 0));      // 순위가 생기기 전 빈 기간은 줄임
     const hi = Math.max(...V.flat(), 2), top = [5, 10, 20, 30, 50, 100].find(x => x >= hi) || 100, M = marks.filter(m => D.includes(m.d)), L = 28, R = 36, T = 9, B = M.length ? 32 : 20;
+    const two = n > 1 && D[0].slice(0, 4) !== D[n - 1].slice(0, 4), day = d => two ? `${d.slice(2, 4)}/${md(d)}` : mdy(d);      // 해를 넘긴 차트는 날짜에 연도
     const tip = el('div', 'cb-tip'); tip.hidden = true; let W = 0, px;
     const y = v => T + (v - 1) / (top - 1) * (h - T - B);
     function draw() {
       const w = Math.round(box.clientWidth); if (!w || w === W) return; W = w; box.querySelector('svg')?.remove();
       const s = sv('svg', { viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: 'img', 'aria-label': label || '' }), x = i => n < 2 ? (L + w - R) / 2 : L + i / (n - 1) * (w - L - R); px = x;
       for (const t of [1, Math.round(top / 2), top]) { s.append(sv('line', { x1: L, x2: w - R, y1: y(t), y2: y(t), class: 'g' })); const e = sv('text', { x: L - 6, y: y(t) + 4, 'text-anchor': 'end', class: 'ax' }); e.textContent = t; s.append(e); }
-      [[0, 'start'], [n - 1, 'end']].slice(0, n > 1 ? 2 : 1).forEach(([i, a]) => { const e = sv('text', { x: x(i), y: h - 3, 'text-anchor': a, class: 'ax' }); e.textContent = md(D[i]); s.append(e); });
+      [[0, 'start'], [n - 1, 'end']].slice(0, n > 1 ? 2 : 1).forEach(([i, a]) => { const e = sv('text', { x: x(i), y: h - 3, 'text-anchor': a, class: 'ax' }); e.textContent = day(D[i]); s.append(e); });
       M.forEach(m => { const c = x(D.indexOf(m.d)), b = h - 19; s.append(sv('path', { d: `M${c - 4} ${b}h8l-4 -7z`, class: 'mk' + (m.s === '중' ? ' mid' : '') })); });
       const ends = [];
       V.forEach((v, k) => {
@@ -57,7 +58,7 @@ const Cards = (() => {
     const hide = () => { tip.hidden = true; box.classList.remove('on'); };
     const move = e => {
       if (!px) draw(); if (!px) return; const r = box.getBoundingClientRect(), k = r.width / W || 1, i = Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) / k - L) / (W - L - R) * (n - 1)))), c = px(i), cr = box.querySelector('.cr'); cr.setAttribute('x1', c); cr.setAttribute('x2', c); box.classList.add('on');
-      tip.replaceChildren(el('b', '', md(D[i]))); series.forEach((s, j) => { const p = el('p'); p.append(el('i', 'k s' + s.tone), el('span', '', cut(short(s.name), 12)), el('em', '', rk(V[j][i]))); tip.append(p); });
+      tip.replaceChildren(el('b', '', day(D[i]))); series.forEach((s, j) => { const p = el('p'); p.append(el('i', 'k s' + s.tone), el('span', '', cut(short(s.name), 12)), el('em', '', rk(V[j][i]))); tip.append(p); });
       M.filter(m => m.d === D[i]).slice(0, 1).forEach(m => tip.append(el('small', '', `업데이트${m.s ? `(${m.s})` : ''} · ${cut(m.t, 40)}`))); tip.hidden = false; const tw = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(W - tw, c < W / 2 ? c + 10 : c - tw - 10)) + 'px';
     };
     box.append(tip); box.addEventListener('pointermove', move); box.addEventListener('pointerdown', move); box.addEventListener('pointerleave', hide); new ResizeObserver(draw).observe(box); return box;
@@ -119,8 +120,8 @@ const Cards = (() => {
     list(c) { return c.rows.length ? more(c.rows, row, { n: c.n }) : el('p', 'cb-none', c.none || '해당하는 게임이 없어요'); },
     bars(c) { return bars(c.rows, c.tone || 'sales'); },
     /* 업데이트 노트: 스토어에 올라온 글 그대로, 두 줄만 보이고 누르면 펼침 */
-    notes(c) { return more(c.rows, r => { const e = el('button', 'cb-nt'), h = el('span', 'h'); e.type = 'button'; e.setAttribute('aria-expanded', 'false'); e.onclick = () => e.setAttribute('aria-expanded', e.getAttribute('aria-expanded') !== 'true'); h.append(el('time', '', md(r.d))); if (r.v) h.append(el('i', 'cb-chip', r.v)); if (r.x) h.append(el('i', 'cb-chip', '앱스토어')); e.append(h, el('p', '', r.n || '노트 없음')); return e; }, { n: 4 }); },
-    links(c) { return !c.rows.length ? el('p', 'cb-none', c.none || '해당하는 소식이 없어요') : more(c.rows, r => { const ok = /^https:\/\//.test(r.u || ''), e = el(ok ? 'a' : 'div', 'cb-ln'); if (ok) e.href = r.u; e.append(el('time', '', r.d ? md(r.d) : '미정'), el('p', '', r.t)); if (r.s) e.append(el('small', '', r.s)); return e; }, { n: c.n }); },
+    notes(c) { return more(c.rows, r => { const e = el('button', 'cb-nt'), h = el('span', 'h'); e.type = 'button'; e.setAttribute('aria-expanded', 'false'); e.onclick = () => e.setAttribute('aria-expanded', e.getAttribute('aria-expanded') !== 'true'); h.append(el('time', '', mdy(r.d))); if (r.v) h.append(el('i', 'cb-chip', r.v)); if (r.x) h.append(el('i', 'cb-chip', '앱스토어')); e.append(h, el('p', '', r.n || '노트 없음')); return e; }, { n: 4 }); },
+    links(c) { return !c.rows.length ? el('p', 'cb-none', c.none || '해당하는 소식이 없어요') : more(c.rows, r => { const ok = /^https:\/\//.test(r.u || ''), e = el(ok ? 'a' : 'div', 'cb-ln'); if (ok) e.href = r.u; e.append(el('time', '', r.d ? mdy(r.d) : '미정'), el('p', '', r.t)); if (r.s) e.append(el('small', '', r.s)); return e; }, { n: c.n }); },
     ads(c) {
       const f = el('div', 'cb-cr'); f.tabIndex = 0; f.setAttribute('role', 'group'); f.setAttribute('aria-label', c.title);
       c.items.forEach(x => {

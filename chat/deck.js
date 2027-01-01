@@ -8,6 +8,8 @@ const Deck = (() => {
   /* ── 날짜 · 글자 ── */
   const toD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
   const iso = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+  /* 좁은 칸의 지난 날짜: 지난해이고 45일보다 오래됐으면 연도를 붙임 (26/9/8) */
+  const mdy = d => { const N = kstTodayStr(); return !d || d.slice(0, 4) === N.slice(0, 4) || d <= N && gap(d, N) <= 45 ? md(d) : `${d.slice(2, 4)}/${md(d)}`; };
   const add = (s, n) => { const t = toD(s); t.setDate(t.getDate() + n); return iso(t); };
   const gap = (a, b) => Math.round((toD(b) - toD(a)) / 864e5);
   const monday = s => add(s, -((toD(s).getDay() + 6) % 7));
@@ -151,11 +153,18 @@ const Deck = (() => {
     const o = G.ents.find(e => e.st !== st), x = o ? await gdLink(o.st, o.pkg).catch(() => '') : ''; return x ? [x] : [];
   }
   /* 한 칸(나라 × 스토어): 게임 상세 창과 같은 기록 */
+  const IDS = '2026-09-08';
+  /* 한국 구글의 첫 8일(8/31 ~ 9/7)은 이름만 적힌 순위 → 사이트 상세 창처럼 이름으로 이음. 파일을 못 읽으면 9/8부터 */
+  const early = k => memo(SC, 'early:' + k, async () => (await Promise.all(['2026-08', '2026-09'].map(m => monthOf(rkSheet(SHEET[k], 'kr', 'gp'), m)))).flat().filter(r => rowDate(r) && rowDate(r) < IDS));
   async function cell(G, c, st) {
     const X = { G, c, st, pkg: '', name: G.names[c] || G.name, genre: G.genre, pub: G.pub, icon: G.icon, rate: '', date: '', rows: { sales: [], popular: [] }, now: {}, last: {}, any: false, err: false }; if (st === 'gp' && COUNTRIES[c].ios) return X;
     for (const p of await ids(G, st, c)) {
       const P = (await gdPkgLoad(p, st))?.[c]; if (!P) continue; if (KS.some(k => P[k]?.err)) { X.err = true; gdPkgCache.delete(`${st}:${p}`); }
       X.pkg ||= p; if (!KS.some(k => P[k]?.length)) continue; X.pkg = p; X.any = true; KS.forEach(k => X.rows[k] = (P[k] || []).map(r => row(r, c, st))); break;
+    }
+    if (X.any && c === 'kr' && st === 'gp') {
+      const N = new Set(KS.flatMap(k => X.rows[k].map(r => getGameKey(r.name)))), E = await Promise.all(KS.map(k => early(k).catch(() => [])));
+      KS.forEach((k, i) => { const L = E[i].filter(r => N.has(getGameKey(r))).map(r => row(r, c, st)).sort((a, b) => a.d.localeCompare(b.d)); if (L.length) { X.early = true; X.rows[k] = [...L, ...X.rows[k].filter(r => r.d >= IDS)]; } });
     }
     const L = await latest(st); KS.forEach(k => { const d = L[c]?.[k]?.date || '', z = X.rows[k].at(-1); X.now[k] = z && z.d === d ? z : null; X.last[k] = z?.d || ''; if (d > X.date) X.date = d; });
     const A = [...X.rows.sales, ...X.rows.popular].sort((a, b) => a.d.localeCompare(b.d)), z = A.at(-1); if (z) Object.assign(X, { name: z.name, genre: z.genre || X.genre, pub: z.pub || X.pub, icon: z.icon || X.icon, rate: A.filter(r => +r.rate > 0).at(-1)?.rate || '' }); return X;
@@ -173,9 +182,8 @@ const Deck = (() => {
     const one = st && st !== 'both', L = (c ? [c] : CO).flatMap(c => G.ents.filter(e => e.C[c] && (!one || e.st === st)).map(e => ({ c, st: e.st, last: e.C[c].last }))), h = L[0]?.c;
     return L.filter(x => x.c === h).sort((a, b) => b.last.localeCompare(a.last) || (b.st === 'gp') - (a.st === 'gp'))[0] || { c: c || 'kr', st: c === 'cn' ? 'ios' : one ? st : 'gp' };
   }
-  /* 한국 구글의 첫 8일(8/31 ~ 9/7)은 이름만 적힌 순위라 게임별 기록에는 없음. '100위 밖'으로 세지 않게 뺌 */
-  const IDS = '2026-09-08';
-  async function series(X, k, from, to) { let D = await gdCountryDates(X.c, X.st); if (!D.length) D = X.rows[k].map(r => r.d); D = D.filter(d => d >= from && d <= to && !(X.c === 'kr' && X.st === 'gp' && d < IDS)); const M = new Map(X.rows[k].map(r => [r.d, r.rank])); return { days: D, v: D.map(d => M.get(d) || 0) }; }      // 0 = 100위 밖
+  /* 첫 8일에서 이름을 찾지 못한 게임은 그 8일을 '100위 밖'으로 세지 않게 뺌 */
+  async function series(X, k, from, to) { let D = await gdCountryDates(X.c, X.st); if (!D.length) D = X.rows[k].map(r => r.d); D = D.filter(d => d >= from && d <= to && !(X.c === 'kr' && X.st === 'gp' && d < IDS && !X.early)); const M = new Map(X.rows[k].map(r => [r.d, r.rank])); return { days: D, v: D.map(d => M.get(d) || 0) }; }      // 0 = 100위 밖
   /* 순위 선에 찍는 업데이트 날: 작은 구글 파일에서만 (앱스토어 파일은 몇 MB) */
   const marks = async X => X.st === 'gp' ? ((await gdUpdLoad('gp', X.c))?.[X.pkg] || []).filter(u => u?.d) : [];
   async function updates(G, c, st) { for (const p of await ids(G, st, c)) { const L = await updMerged(st, c, p); if (L.length) return L; } return []; }
@@ -287,5 +295,5 @@ const Deck = (() => {
   /* 예시 질문에 쓸 이름: 오늘 한국 구글 매출 위에서부터, 짧게 부르는 이름이 있는 셋 */
   async function tops() { return (await chart('kr', 'gp', 'sales')).rows.slice(0, 10).map(r => of('gp:' + r.pkg)).filter(Boolean).map(nick).filter(n => n.length <= 10).slice(0, 3); }
 
-  return { DB, CN, CO, ST, SS, KD, KS, load, loadFull, fill, latest, chart, daily, common, cell, land, home, series, marks, today, born, updates, adx, ads, creatives, structure, position, holders, periodRank, report, releases, steam, news, events, dates, movers, tops, find, spot, like, away, lost, nick, local, of, key, corp, ALIAS, NICK, COMMON, nz, toD, iso, md, cut, add, gap, monday, wd, short, tail, josa, be, dom, say, plain, block, has, http, strip, until };
+  return { DB, CN, CO, ST, SS, KD, KS, load, loadFull, fill, latest, chart, daily, common, cell, land, home, series, marks, today, born, updates, adx, ads, creatives, structure, position, holders, periodRank, report, releases, steam, news, events, dates, movers, tops, find, spot, like, away, lost, nick, local, of, key, corp, ALIAS, NICK, COMMON, nz, toD, iso, md, mdy, IDS, cut, add, gap, monday, wd, short, tail, josa, be, dom, say, plain, block, has, http, strip, until };
 })();
