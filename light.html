@@ -2817,7 +2817,7 @@ function rowIdentityKey(storeKey, row){
   if(storeKey === 'newReleases'){
     return `${d}::${String(row[1]||'').trim()}::${String(row[2]||'').trim()}`;
   }
-  return `${d}::${getGameKey(row)}`;
+  return `${d}::${rankRowMeta(row).appId || getGameKey(row)}`;   /* 이름이 같은 다른 앱이 서로 지우지 않게 (1/1) */
 }
 
 function mergeRowsIntoStore(storeKey, newRows){
@@ -2922,6 +2922,20 @@ function getGameKey(rowOrName) {
   if (!name || name === '-') return '-';
   return name.toLowerCase().replace(/[\s\-_()\[\]~!@#$%^&*+=|\\:;"'<>,.?\/]+/g, '');
 }
+
+/* 같은 게임인지: 앱 고유번호(패키지)로 판정해 이름이 바뀐 게임도 이어짐 (1/1).
+   패키지명이 없는 수집 초기(한국 구글 9/7까지) 기록은 같은 이름을 쓴 앱으로 봄 */
+let gidCache = null;
+function gidNames(){
+  const a = rawStore.sales?.rows, b = rawStore.popular?.rows;
+  if(gidCache && gidCache.a === a && gidCache.b === b && gidCache.n === (a?.length || 0) + (b?.length || 0)) return gidCache.m;
+  const m = new Map();
+  [a, b].forEach(rows => (rows || []).forEach(r => { const p = rankRowMeta(r).appId; if(!p) return; const k = getGameKey(r), d = rowDate(r), c = m.get(k); if(!c || d > c.d) m.set(k, { p, d }); }));
+  gidCache = { a, b, n: (a?.length || 0) + (b?.length || 0), m };
+  return m;
+}
+function nameGid(name, pkg){ const k = getGameKey(name), p = pkg || gidNames().get(k)?.p; return p ? `id:${p}` : `nm:${k}`; }
+function rowGid(r){ return nameGid(r, rankRowMeta(r).appId); }
 
 function getIconUrlFromRow(row) {
   if (!row) return '';
@@ -3056,8 +3070,8 @@ function buildSnapshotFallback(salesData, popData) {
     if (!data || !data.rows) return map;
     data.rows.forEach(r => {
       if (rowDate(r) === targetDate) {
-        const key = getGameKey(r), rank = rankOf(r);
-        if(key !== '-' && rank !== null) map.set(key, { rank, r });
+        const key = rowGid(r), rank = rankOf(r);
+        if(key !== 'nm:-' && rank !== null) map.set(key, { rank, r });
       }
     });
     return map;
@@ -3087,11 +3101,11 @@ function buildSnapshotFallback(salesData, popData) {
     return prevRank > itemRank ? `▲ ${prevRank - itemRank}` : `▼ ${itemRank - prevRank}`;
   };
 
-  const popularTop30 = popList.slice(0, 30).map(x => ({...x, change: getChange(getGameKey(x.name), x.rank, prevPopMap)}));
-  const salesTop30 = salesList.slice(0, 30).map(x => ({...x, change: getChange(getGameKey(x.name), x.rank, prevSalesMap)}));
+  const popularTop30 = popList.slice(0, 30).map(x => ({...x, change: getChange(nameGid(x.name, x.appId), x.rank, prevPopMap)}));
+  const salesTop30 = salesList.slice(0, 30).map(x => ({...x, change: getChange(nameGid(x.name, x.appId), x.rank, prevSalesMap)}));
 
   const salesChanges = salesList.map(x => {
-    const key = getGameKey(x.name), pRank = prevSalesMap.has(key) ? prevSalesMap.get(key).rank : null;
+    const key = nameGid(x.name, x.appId), pRank = prevSalesMap.has(key) ? prevSalesMap.get(key).rank : null;
     return { ...x, diff: pRank !== null ? pRank - x.rank : 0, change: getChange(key, x.rank, prevSalesMap) };
   });
 
@@ -3122,7 +3136,7 @@ function buildSnapshotFallback(salesData, popData) {
     asOfDate: latest,
     popularTop10: popularTop30.slice(0, 10), salesTop10: salesTop30.slice(0, 10),
     popularTop30, salesTop30,
-    newEntries: popList.filter(x => prev && !prevPopMap.has(getGameKey(x.name))).map(x => ({...x, change: 'NEW'})),
+    newEntries: popList.filter(x => prev && !prevPopMap.has(nameGid(x.name, x.appId))).map(x => ({...x, change: 'NEW'})),
     salesRising: salesChanges.filter(x => x.diff > 0).sort((a,b) => b.diff - a.diff).slice(0, 10),
     salesFalling: salesChanges.filter(x => x.diff < 0).sort((a,b) => a.val - b.val ? a.diff - b.diff : 0).sort((a,b) => a.diff - b.diff).slice(0, 10),
     popularGenre: popularGenreProcessed, salesGenre: salesGenreProcessed
@@ -3978,7 +3992,7 @@ async function prOpen(){
   }
   prRender();
 }
-function prMD(s){ return `${+s.slice(5, 7)}월 ${+s.slice(8)}일`; }
+function prMD(s){ return `${s.slice(0, 4) === kstTodayStr().slice(0, 4) ? '' : `${s.slice(2, 4)}년 `}${+s.slice(5, 7)}월 ${+s.slice(8)}일`; }   /* 올해가 아니면 연도 (1/1) */
 function prCard(x, today){
   const K = PR_K[x.k] || PR_K.new, dated = x.rd && !x.ra, pf = (x.plat || []).map(p => PR_PF[p] ? `<span class="pr-pf">${PR_PF[p]}</span>` : '').join(' ');
   const tx = [x.genre, x.pub].filter(Boolean).map(v => `<span>${escapeHtml(v)}</span>`).join(''), meta = pf + (tx ? `<div class="pr-tx"><div>${tx}</div></div>` : '');
@@ -4784,7 +4798,9 @@ function gsSearch(raw){
     out.push({ g, prefix: key.startsWith(k) || g.name.toLowerCase().startsWith(lower) ? 0 : 1, best: Math.min(s ?? 999, p ?? 999) });
   });
   out.sort((a, b) => a.prefix - b.prefix || a.best - b.best || (b.g.lastSeen > a.g.lastSeen ? 1 : b.g.lastSeen < a.g.lastSeen ? -1 : 0));
-  return out.slice(0, GS_MAX_RESULTS).map(x => x.g.name);
+  const now = new Map();
+  out.forEach(x => { const g = nameGid(x.g.name), c = now.get(g); if(!c || x.g.lastSeen > c.g.lastSeen) now.set(g, x); });   /* 이름이 바뀐 게임은 지금 이름 하나만 */
+  return out.filter(x => now.get(nameGid(x.g.name)) === x).slice(0, GS_MAX_RESULTS).map(x => x.g.name);
 }
 
 function gsHighlight(name, raw){
@@ -5018,17 +5034,19 @@ function searchFlash(text){
 }
 
 /* ---------- 데이터 묶기 ---------- */
-function searchSeries(titles){
-  const keys = new Set(titles.map(getGameKey));
+function searchSeries(titles, pkg){
+  const keys = new Map(titles.map(t => [getGameKey(t), nameGid(t, pkg)])), byId = new Map();
+  keys.forEach((g, k) => (byId.get(g) || byId.set(g, []).get(g)).push(k));
   const out = { sales: new Map(), popular: new Map(), score: new Map() };
-  keys.forEach(k => { out.sales.set(k, new Map()); out.popular.set(k, new Map()); out.score.set(k, new Map()); });
+  keys.forEach((g, k) => { out.sales.set(k, new Map()); out.popular.set(k, new Map()); out.score.set(k, new Map()); });
   ['sales', 'popular'].forEach(s => (rawStore[s]?.rows || []).forEach(r => {
-    const k = getGameKey(r);
-    if(!keys.has(k)) return;
-    const d = rowDate(r), rk = rankOf(r);
-    if(d && rk) out[s].get(k).set(d, rk);
-    const sc = parseFloat(scoreOf(r));
-    if(d && !isNaN(sc) && sc > 0 && sc <= 5) out.score.get(k).set(d, sc);
+    const ks = byId.get(rowGid(r));
+    if(!ks) return;
+    const d = rowDate(r), rk = rankOf(r), sc = parseFloat(scoreOf(r));
+    ks.forEach(k => {
+      if(d && rk) out[s].get(k).set(d, rk);
+      if(d && !isNaN(sc) && sc > 0 && sc <= 5) out.score.get(k).set(d, sc);
+    });
   }));
   return out;
 }
@@ -6364,10 +6382,12 @@ let detailLoadToken = 0;
 function detailSetDays(n){ detailState.days = n; renderGameDetail(); detailEnsureRange(); }
 
 /* 이 게임의 가장 최근 행 (장르·퍼블리셔·패키지명용) */
-function detailLatestRow(k){
+function detailLatestRow(k, pkg){
   let best = salesLatestMap.get(k) || popularLatestMap.get(k) || null;
-  if(best) return best;
-  ['sales', 'popular'].forEach(s => (rawStore[s]?.rows || []).forEach(r => { if(getGameKey(r) === k && (!best || rowDate(r) > rowDate(best))) best = r; }));
+  const g = pkg ? `id:${pkg}` : nameGid(k);
+  if(best && rowGid(best) === g) return best;
+  best = null;
+  ['sales', 'popular'].forEach(s => (rawStore[s]?.rows || []).forEach(r => { if(rowGid(r) === g && (!best || rowDate(r) > rowDate(best))) best = r; }));
   return best;
 }
 
@@ -6411,10 +6431,12 @@ function renderGameDetail(){
   const local = detailCountry === COUNTRY && detailStore === STORE, X = local ? null : gdExtSrc(detailCountry, detailStore);
   if(!local && !X) return;
   if(X) detailCurrentName = X.name;
+  const lRow = local ? detailLatestRow(getGameKey(detailCurrentName), detailPkg) : null;
+  if(lRow) detailCurrentName = gameName(lRow);   /* 예전 이름으로 열어도 지금 이름으로 */
   const name = detailCurrentName, C = COUNTRIES[detailCountry];
-  const k = getGameKey(name), S = local ? searchSeries([name]) : null;
+  const k = getGameKey(name), S = local ? searchSeries([name], detailPkg) : null;
   const sales = local ? S.sales.get(k) : X.sales, pop = local ? S.popular.get(k) : X.pop, score = local ? S.score.get(k) : X.score;
-  const row = local ? detailLatestRow(k) : X.row, meta = row ? rankRowMeta(row) : { genre: '', publisher: '', appId: '' };
+  const row = local ? lRow : X.row, meta = row ? rankRowMeta(row) : { genre: '', publisher: '', appId: '' };
   const genre = meta.genre && meta.genre !== '미분류' ? meta.genre : '', pub = meta.publisher && meta.publisher !== '-' ? meta.publisher : '';
 
   /* 헤더 */
@@ -6558,9 +6580,9 @@ const rankState = { store: 'popular', filter: '', genre: '', pub: '', q: '', sor
 function rankPanelItems(store){
   const data = rawStore[store], dates = getDates(data), last = dates.at(-1), prev = dates.at(-2);
   const prevMap = new Map();
-  (data?.rows || []).forEach(r => { if(rowDate(r) === prev){ const rk = rankOf(r); if(rk) prevMap.set(getGameKey(r), rk); } });
+  (data?.rows || []).forEach(r => { if(rowDate(r) === prev){ const rk = rankOf(r); if(rk) prevMap.set(rowGid(r), rk); } });
   return { last, prev, items: (data?.rows || []).filter(r => rowDate(r) === last && rankOf(r)).map(r => {
-    const rank = rankOf(r), k = getGameKey(r), before = prevMap.get(k), meta = rankRowMeta(r), sc = scoreOf(r);
+    const rank = rankOf(r), before = prevMap.get(rowGid(r)), meta = rankRowMeta(r), sc = scoreOf(r);
     return { rank, name: gameName(r), genre: meta.genre, publisher: meta.publisher, score: sc, icon: getIconUrlFromRow(r) || getIconUrlForGame(gameName(r)),
       change: prev ? (before == null ? 'NEW' : before - rank) : null };
   }).sort((a, b) => a.rank - b.rank) };
@@ -8646,8 +8668,8 @@ function mkRenderRating(){
   if(!base){ box.innerHTML = mkEmpty('데이터가 없습니다.'); return; }
   const ref = mkAddDays(base, -7), scores = new Map(), names = new Map(), inTop = new Set();
   ['sales', 'popular'].forEach(s => (rawStore[s]?.rows || []).forEach(r => {
-    const d = rowDate(r), k = getGameKey(r), v = parseFloat(scoreOf(r));
-    if(k === '-' || isNaN(v) || v <= 0 || v > 5) return;
+    const d = rowDate(r), k = rowGid(r), v = parseFloat(scoreOf(r));
+    if(k === 'nm:-' || isNaN(v) || v <= 0 || v > 5) return;
     if(!scores.has(k)) scores.set(k, new Map());
     scores.get(k).set(d, v);
     if(d === base){ inTop.add(k); names.set(k, gameName(r)); }
@@ -9689,8 +9711,8 @@ function rpCoverChart(sv, pv, ds, wk0, id, mini){
 }
 /* 표지 평점: 이름 기준으로 기간 안 첫·마지막 평점 */
 function rpRating(name, from, to){
-  const k = getGameKey(name), vals = [];
-  ['sales', 'popular'].forEach(st => (rawStore[st]?.rows || []).forEach(r => { const d = rowDate(r); if(d >= from && d <= to && getGameKey(gameName(r)) === k){ const v = parseFloat(scoreOf(r)); if(!isNaN(v)) vals.push([d, v]); } }));
+  const k = nameGid(name), vals = [];
+  ['sales', 'popular'].forEach(st => (rawStore[st]?.rows || []).forEach(r => { const d = rowDate(r); if(d >= from && d <= to && rowGid(r) === k){ const v = parseFloat(scoreOf(r)); if(!isNaN(v)) vals.push([d, v]); } }));
   vals.sort((a, b) => a[0].localeCompare(b[0]));
   return vals.length ? { a: vals[0][1], b: vals.at(-1)[1] } : null;
 }
