@@ -6906,7 +6906,7 @@ async function gdAdsRender(){
       <div class="mt-auto pt-4"></div>
       <button type="button" class="mka-foot -mx-4 -mb-4 px-4 py-2.5 border-t border-slate-800 rounded-b-xl flex items-center justify-between gap-3 text-left" style="--fc:${rgb}" onclick="gdAdsOpen('${escapeAttr(pkg)}', '${k}')">
         <span class="text-[12px] muted truncate">전체 소재 · 교체 이력 · 핵심 카피</span><span class="lk">${LB[k]} 상세 ›</span></button></div>`; };
-  B.innerHTML = `<div class="flex flex-wrap items-baseline justify-between gap-2"><div><h4 class="gd-h">마케팅 추적</h4><div class="text-[12px] muted mt-0.5">한국 · Meta ${ma.length} · Google ${ga.length} · ${R.tracked_at.slice(5, 10).replace('-', '/')} 추적</div></div>
+  B.innerHTML = `<div class="flex flex-wrap items-baseline justify-between gap-2"><div><h4 class="gd-h">마케팅 추적</h4><div class="text-[12px] muted mt-0.5">한국 · Meta ${ma.length} · Google ${ga.length} · ${mkShortY(adsTrackedDay(R))} 추적</div></div>
     <button type="button" class="lk" onclick="gdAdsOpen('${escapeAttr(pkg)}')">마케팅 추적 화면 ›</button></div>
     <div class="grid gap-3 ${solo ? '' : 'xl:grid-cols-2'} mt-3">${(solo ? ord : ['meta', 'google']).map(card).join('')}</div>`;   /* 11/17: 미니 차트가 들어가 좁은 창에서는 위아래로 */
   adsOvFill(pkg, B, () => gdAdsPkg === pkg && gdPage === 'gdAds');
@@ -10252,7 +10252,7 @@ document.addEventListener('visibilitychange', async () => {
 <script>
 /* 챗봇 ChartDeck AI (12/24): 첫 화면이 끝나고 한가할 때 chat/ 을 불러옴. 답은 이 페이지의 자료와 함수로 만듦 (AI 연결 없음) */
 window.addEventListener('load', () => (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => {
-  const v = '22', css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `chat/widget.css?v=${v}`;
+  const v = '23', css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `chat/widget.css?v=${v}`;
   css.onload = () => ['deck', 'cards', 'menu', 'brain', 'chat'].map(f => { const s = document.createElement('script'); s.src = `chat/${f}.js?v=${v}`; s.async = false; document.head.append(s); return s; }).at(-1).onload = () => Chat.mount();
   document.head.append(css);
 }, { timeout: 6000 }));
