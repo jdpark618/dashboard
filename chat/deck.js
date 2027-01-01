@@ -73,7 +73,7 @@ const Deck = (() => {
     if (!SBS.index.size) await SBS.loadAll(); DB.today = (await latest('gp')).kr?.sales?.date || kstTodayStr(); build(); if (!DB.games.size) throw new Error('게임 목록을 받지 못함'); return DB;
   })().catch(e => { loading = null; throw e; });
   /* 지금 차트에 없는 게임의 장르까지: 업데이트 · 마케팅 자료를 장르나 회사로 거를 때 */
-  let filled = null; const fill = () => filled ||= loadFull().then(async () => { for (const k of KS) (await holders('kr', 'gp', k, 100, add(DB.today, -150), DB.today, true)).rows.forEach(r => r.genre && !genre.has('gp:' + r.pkg) && genre.set('gp:' + r.pkg, r.genre)); build(); return DB; }).catch(e => { filled = null; throw e; });
+  let filled = null; const fill = () => filled ||= loadFull().then(async () => { for (const k of KS) (await holders('kr', 'gp', k, 100, ym0(DB.today, -3) + '-01', DB.today, true)).rows.forEach(r => r.genre && !genre.has('gp:' + r.pkg) && genre.set('gp:' + r.pkg, r.genre)); build(); return DB; }).catch(e => { filled = null; throw e; });
   const loadFull = () => full ||= load().then(() => SBS.loadAll()).then(() => { build(); return DB; }).catch(e => { full = null; throw e; });
 
   /* ── 이름 찾기 ── */
@@ -187,28 +187,27 @@ const Deck = (() => {
   /* 소재 크게 보기에 쓸 그 게임의 소재 전부 */
   const creatives = async p => adsBuild(adsCache[p] ||= await getJ(`ads/${encodeURIComponent(p)}.json`));
 
-  /* ── 다른 나라 · 스토어의 넉 달 순위 (사이트 시장 분석과 같은 범위 · 같은 저장 칸) → 사이트의 계산 함수를 그 자료로 돌림 ── */
-  const SC = new Map(), IX = new Map();
-  const rowsOf = (c, st, k) => memo(SC, `${st}:${c}:${k}`, async () => {
-    const t = toD((await latest(st))[c][k].date), sh = rkSheet(SHEET[k], c, st);
-    return (await Promise.all([3, 2, 1, 0].map(async i => {
-      const a = new Date(t.getFullYear(), t.getMonth() - i, 1), b = new Date(a.getFullYear(), a.getMonth() + 1, 1), m = iso(a).slice(0, 7), past = m < kstTodayStr().slice(0, 7), ck = `${sh}:${m}`, hit = past ? await monthCacheGet(ck) : null;
-      if (Array.isArray(hit?.rows) && Date.now() - hit.savedAt < MONTH_CACHE_TTL) return hit.rows;
-      const { rows } = await fetchSheetData(sh, 1, `A >= date '${iso(a)}' and A < date '${iso(b)}'`); if (past) monthCacheSet(ck, { rows, savedAt: Date.now() }); return rows;
-    }))).flat();
+  /* ── 다른 나라 · 스토어의 넉 달 순위 (사이트 시장 분석과 같은 범위 · 같은 저장 칸) → 사이트의 계산 함수를 그 자료로 돌림
+     넉 달보다 앞은 물은 때가 거기 있을 때만 그 달부터 더 읽음(far). 기록이 시작된 달보다 앞은 묻지 않음 ── */
+  const SC = new Map(), IX = new Map(), ym0 = (d, n) => { const [y, m] = d.split('-').map(Number); return iso(new Date(y, m - 1 + n, 1)).slice(0, 7); }, startOf = async (c, st) => (await mvDatesLoad(st, c))[0] || '';
+  const monthOf = (sh, m) => memo(SC, `${sh}:${m}`, async () => {
+    const past = m < kstTodayStr().slice(0, 7), ck = `${sh}:${m}`, hit = past ? await monthCacheGet(ck) : null; if (Array.isArray(hit?.rows) && Date.now() - hit.savedAt < MONTH_CACHE_TTL) return hit.rows;
+    const { rows } = await fetchSheetData(sh, 1, `A >= date '${m}-01' and A < date '${ym0(m, 1)}-01'`); if (past) monthCacheSet(ck, { rows, savedAt: Date.now() }); return rows;
   });
+  const rowsOf = async (c, st, k, far) => { const z = (await latest(st))[c][k].date.slice(0, 7), sh = rkSheet(SHEET[k], c, st), L = []; for (let m = far || ym0(z, -3); m <= z; m = ym0(m, 1)) L.push(m); return (await Promise.all(L.map(m => monthOf(sh, m)))).flat(); };
   const firstOf = (c, st, k) => memo(SC, `fs:${st}:${c}:${k}`, async () => {
     const sh = rkSheet(SHEET[k], c, st), [pk, nm] = await Promise.all([mkGvizRows(sh, "select E, min(A) where E is not null and E != '' group by E"), mkGvizRows(sh, 'select D, min(A) where D is not null group by D')]), pkgFirst = new Map(), nameFirst = new Map();
     pk.forEach(x => { const p = String(x[0]?.v || '').trim(), d = gsCellDate(x[1]); if (p.includes('.') && d) pkgFirst.set(p, d); }); nm.forEach(x => { const n = getGameKey(cleanValue(x[0])), d = gsCellDate(x[1]); if (n !== '-' && d && (!nameFirst.has(n) || d < nameFirst.get(n))) nameFirst.set(n, d); });
     return { pkgFirst, nameFirst, pkgStart: [...pkgFirst.values()].sort()[0] || '', nameStart: [...nameFirst.values()].sort()[0] || '' };
   });
-  async function scoped(c, st, fn, first) {
-    const here = () => c === COUNTRY && st === STORE, id = `${st}:${c}`;
+  async function scoped(c, st, fn, first, from) {
+    const z = (await latest(st))[c]?.sales?.date || DB.today, w0 = ym0(z, -3), a0 = from && from.slice(0, 7) < w0 ? [from, await startOf(c, st)].sort().at(-1).slice(0, 7) : '', far = a0 && a0 < w0 ? a0 : '';
+    const here = () => !far && c === COUNTRY && st === STORE, id = `${st}:${c}:${far}`;
     if (here() && await until(() => rawStore.sales && rawStore.popular)) {
       const t = toD(latestDate(rawStore.sales)), miss = [0, 1, 2, 3].some(i => { const a = new Date(t.getFullYear(), t.getMonth() - i, 1); return KS.some(k => !loadedMonths[k].has(ymKey(a.getFullYear(), a.getMonth() + 1))); });
       if (miss) await mkEnsureHistory(); if (first) await Promise.all(KS.map(k => mkLoadFirstSeen(k))); if (here()) return fn();
     }
-    const [R, F] = await Promise.all([Promise.all(KS.map(k => rowsOf(c, st, k))), first ? Promise.all(KS.map(k => firstOf(c, st, k))) : [null, null]]), ix = IX.get(id) || [null, null];
+    const [R, F] = await Promise.all([Promise.all(KS.map(k => rowsOf(c, st, k, far))), first ? Promise.all(KS.map(k => firstOf(c, st, k))) : [null, null]]), ix = IX.get(id) || [null, null];
     const keep = [rawStore.sales, rawStore.popular, mkFirstSeenCache.sales, mkFirstSeenCache.popular, iconIndexSales, iconIndexPopular, mkIndexCache.sales, mkIndexCache.popular];
     try {                                                                     // fn 은 기다림(await) 없이 끝나야 함: 그동안만 사이트 자료를 바꿔 끼움
       KS.forEach((k, i) => { rawStore[k] = ix[i]?.data || { cols: [], rows: R[i] }; mkFirstSeenCache[k] = F[i]; mkIndexCache[k] = ix[i]?.index || null; });
@@ -217,39 +216,42 @@ const Deck = (() => {
     } finally { [rawStore.sales, rawStore.popular, mkFirstSeenCache.sales, mkFirstSeenCache.popular, iconIndexSales, iconIndexPopular, mkIndexCache.sales, mkIndexCache.popular] = keep; }
   }
   /* 시장 구조 메뉴: 결론 두 문장과 지난주 비중 */
-  const structure = (c, st, want) => scoped(c, st, () => {
-    const lm = mkTargetWeekMonday(); if (!lm) return null; const D = mkGetIndex('sales').dates, mon = want && want < lm ? want : lm, O = { c, st, mon, end: add(mon, 6), last: mon === lm, name: rpWeekName(mon), first: D[0], base: D.at(-1) }; if (!D.some(d => d >= mon && d <= O.end)) return { ...O, miss: true };
+  const structure = async (c, st, want, first) => { first = await startOf(c, st); return scoped(c, st, () => {
+    const lm = mkTargetWeekMonday(); if (!lm) return null; const D = mkGetIndex('sales').dates, mon = want && want < lm ? want : lm, O = { c, st, mon, end: add(mon, 6), last: mon === lm, name: rpWeekName(mon), first: first || D[0], base: D.at(-1) }; if (!D.some(d => d >= mon && d <= O.end)) return { ...O, miss: true };
     KS.forEach(k => {
       const I = mkGetIndex(k), W = mkGenreWeeks(I, mon), P = mkPubScores(I, mon), a = W.lastShare, b = W.prevShare;
       O[k] = { genre: plain(mkGenreLine(W)), pub: plain(mkPubLine(P)), genres: [...a.counts.keys()].filter(g => !bizIsMiscGenre(g)).map(g => ({ t: g, v: mkGenrePct(a, g), d: b?.total ? mkGenrePct(a, g) - mkGenrePct(b, g) : null })).sort((x, y) => y.v - x.v), all: P.arr.map((x, i) => ({ t: x.publisher, v: x.score / P.total * 100, n: `${x.games.size}개`, i: i + 1 })) }; O[k].pubs = O[k].all.slice(0, 10);
     }); return O;
-  });
+  }, false, want && add(want, -49)); };
   /* 시장 구조의 포지션 맵: 매출형 · 인기형 · 균형형 (사이트의 보기 버튼과 같은 조건) */
   const position = (c, st, v) => scoped(c, st, () => { const D = mkPosData(); if (!D) return []; const f = v === 'long' ? it => it.ten === 'long' : MK_POS_VIEWS[v].f, L = (/new|long/.test(v) ? D.plane : [...D.plane, ...D.edge.sales, ...D.edge.pop]).filter(f); return L.sort((a, b) => v === 'pop' ? (a.pr ?? 999) - (b.pr ?? 999) : (a.sr ?? 999) - (b.sr ?? 999)).map(x => ({ name: x.name, genre: has(x.genre), pub: has(x.publisher), pkg: x.key.replace(/^id:/, ''), st, c, sr: x.sr, pr: x.pr, entry: x.entry, icon: http(getIconUrlForGame(x.name)) })); }, /new|long/.test(v));
   /* 날마다 n위였던 게임: 며칠이었는지, 처음과 마지막 날, 이어진 날(run). up = n위 안에 든 날 */
-  const holders = (c, st, k, n, from, to, up) => scoped(c, st, () => {
+  const holders = async (c, st, k, n, from, to, up, first) => { first = await startOf(c, st); return scoped(c, st, () => {
     const I = mkGetIndex(k), M = new Map(), seq = [], days = I.dates.filter(d => d >= from && d <= to);
     days.forEach((d, i) => { for (const [id, g] of I.byDate.get(d)) if (up ? g.rank <= n : g.rank === n) { const x = M.get(id) || { id, name: g.name, genre: has(g.genre), pub: has(g.publisher), pkg: id.replace(/^id:/, ''), icon: http(getIconUrlForGame(g.name)), n: 0, from: d }; x.run = x.to && x.to === days[i - 1] ? x.run + 1 : 1; x.n++; x.to = d; M.set(id, x); if (!up) { seq.push({ d, id }); break; } } });
-    return { days, seq, rows: [...M.values()].sort((a, b) => b.n - a.n) };
-  });
+    return { days, seq, first: first || I.dates[0], rows: [...M.values()].sort((a, b) => b.n - a.n) };
+  }, false, from); };
   /* 월간 · 주간 순위 메뉴 */
   /* deep: 화면의 '추세' 칸까지 (앞 기간 순위 pp, 비교 제외 part, 첫 차트인 · 재진입 fresh) */
-  const periodRank = (c, st, unit, want, deep) => scoped(c, st, () => {
+  const periodRank = async (c, st, unit, want, deep, first) => { first = await startOf(c, st); return scoped(c, st, () => {
     const keep = { ...mkMonthly };
     try {
       /* span: 말한 두 날 사이. 월간 순위와 같은 방법으로 셈 */
-      const some = I => { const cur = I.dates.filter(d => d >= want[0] && d <= want[1]); return { cur, prev: [], sel: cur.length ? [cur[0], cur.at(-1)] : null, unit: '기간', option: () => '' }; }; if (unit !== 'span') Object.assign(mkMonthly, { period: unit, ...(want ? { [unit === 'week' ? 'wk' : 'ym']: want } : {}) }); const O = { c, st };
-      KS.forEach(k => { const I = mkGetIndex(k), P = unit === 'span' ? some(I) : mkRankPeriods(I); O.first ||= I.dates[0]; O.label = P.option(P.sel); O.sel = P.sel; O.unit = P.unit; O.back = !!P.prevKey; const pp = new Map(), pd = new Map(), fs = mkFirstSeenCache[k]; if (deep && P.prevKey) { [...mkPosAgg(I, P.prev)].sort((a, b) => mkAvgOrder(a[1], b[1])).forEach(([id], i) => pp.set(id, i + 1)); P.prev.forEach(d => I.byDate.get(d)?.forEach((_, id) => pd.set(id, (pd.get(id) || 0) + 1))); } const more = (id, g) => { if (!deep || !P.prevKey) return {}; const f = mkFirstChartDate(fs, id, g.name); return pp.has(id) ? { pp: pp.get(id), part: (pd.get(id) || 0) < P.prev.length * MK_CMP_MIN } : { fresh: f && f >= (P.prev[0] || P.cur[0]) ? 'first' : 're' }; }; O[k] = [...mkPosAgg(I, P.cur)].sort((a, b) => mkAvgOrder(a[1], b[1])).map(([id, g], i) => ({ id, rank: i + 1, name: g.name, genre: has(g.genre), pub: has(g.publisher), avg: mkFmtAvg(g.rank), icon: http(getIconUrlForGame(g.name)), ...more(id, g) })); }); return O;
+      const some = I => { const cur = I.dates.filter(d => d >= want[0] && d <= want[1]); return { cur, prev: [], sel: cur.length ? [cur[0], cur.at(-1)] : null, unit: '기간', option: () => '' }; };
+      /* 화면의 고르는 칸은 최근 12주까지라, 그보다 앞의 주는 같은 모양으로 직접 */
+      const wk0 = I => { if (unit !== 'week' || !want) return null; const has = (a, b) => I.dates.filter(d => d >= a && d <= b), cur = has(want, add(want, 6)), p = add(want, -7), prev = has(p, add(want, -1)); return cur.length && ![...new Set(I.dates.map(mkMonday))].slice(-12).includes(want) ? { sel: want, prevKey: prev.length ? p : null, cur, prev, unit: '주간', option: () => mkWeekLabel(want) } : null; };
+      if (unit !== 'span') Object.assign(mkMonthly, { period: unit, ...(want ? { [unit === 'week' ? 'wk' : 'ym']: want } : {}) }); const O = { c, st };
+      KS.forEach(k => { const I = mkGetIndex(k), P = unit === 'span' ? some(I) : wk0(I) || mkRankPeriods(I); O.first ||= first || I.dates[0]; O.label = P.option(P.sel).replace(/\b0(?=\d)/g, ''); O.sel = P.sel; O.unit = P.unit; O.back = !!P.prevKey; const pp = new Map(), pd = new Map(), fs = mkFirstSeenCache[k]; if (deep && P.prevKey) { [...mkPosAgg(I, P.prev)].sort((a, b) => mkAvgOrder(a[1], b[1])).forEach(([id], i) => pp.set(id, i + 1)); P.prev.forEach(d => I.byDate.get(d)?.forEach((_, id) => pd.set(id, (pd.get(id) || 0) + 1))); } const more = (id, g) => { if (!deep || !P.prevKey) return {}; const f = mkFirstChartDate(fs, id, g.name); return pp.has(id) ? { pp: pp.get(id), part: (pd.get(id) || 0) < P.prev.length * MK_CMP_MIN } : { fresh: f && f >= (P.prev[0] || P.cur[0]) ? 'first' : 're' }; }; O[k] = [...mkPosAgg(I, P.cur)].sort((a, b) => mkAvgOrder(a[1], b[1])).map(([id, g], i) => ({ id, rank: i + 1, name: g.name, genre: has(g.genre), pub: has(g.publisher), avg: mkFmtAvg(g.rank), icon: http(getIconUrlForGame(g.name)), ...more(id, g) })); }); return O;
     } finally { Object.assign(mkMonthly, keep); }
-  }, deep);
+  }, deep, unit === 'span' ? want[0] : !want ? '' : unit === 'week' ? add(want, deep ? -7 : 0) : (deep ? ym0(want, -1) : want) + '-01'); };
   /* 주간 리포트: 그 주 리포트를 그대로 만들어 문장만 읽음 (한국 구글 플레이) */
   async function report(mon, mk) {
-    await Promise.all([rpUpdLoad(), until(() => rawStore.newReleases, 8000), mk ? rpMkLoad() : 0]);
+    await Promise.all([rpUpdLoad(), until(() => rawStore.newReleases, 8000), mk ? rpMkLoad() : 0]); const old = rpAllWeeks().includes(mon) ? ym0(mon, -3) + '-01' : '';
     return scoped('kr', 'gp', () => {
       const weeks = rpAllWeeks(); mon = weeks.includes(mon) ? mon : weeks[0]; const D = rpBuild(mon), T = dom(rpRender(D)), Q = [...T.querySelectorAll('.rp-q')].map(e => block(e, '.t', '.c', 'ul.b li', '.i')), num = /^\d+ · /;
       return { mon, weeks, name: rpWeekName(mon), range: rpWeekRange(mon), head: say(T.querySelector('.rp-hl')), Q: Q.filter(b => num.test(b.q)).map(b => ({ ...b, q: b.q.replace(num, '') })), upd: Q.find(b => /^업데이트로/.test(b.q)), mk: Q.find(b => /마케팅을 집중/.test(b.q)), sum: [...T.querySelectorAll('.rp-sum li')].map(e => [say(e.querySelector('.k')).replace(/\*/g, ''), say(e.querySelector('span'))]), ups: D.upd?.up || [], acts: D.mk?.act || [],
         top: Object.fromEntries(KS.map(k => [k, (D.S[k]?.top || []).map(x => ({ ...x, avg: mkFmtAvg(x.avg), ic: http(getIconUrlForGame(x.n)) }))])), types: [...T.querySelectorAll('.rp-t4')].map(e => { const v = e.querySelector('.v'), d = v.querySelector('span'); return { t: strip(e.querySelector('.l').textContent), n: parseInt(v.textContent), d: d ? strip(d.textContent) : '' }; }), rel: [D.relThis || [], D.relNext || []] };
-    }, true);
+    }, true, old);
   }
 
   /* ── 신작 DB (순위 자료와 합치지 않음) · 스팀 · 업데이트 목록 ── */
@@ -271,6 +273,12 @@ const Deck = (() => {
       },
       start: s.start, at: d.updated, tagged: c => (c ? s.sales[c] || [] : d.ccu).map(([rank, a]) => ({ rank, tags: G(a)?.t || [] })).filter(x => x.tags.length) /* 비중 계산용: 화면처럼 성인 게임도 셈 */, all: Object.keys(g.games || {}).map(a => mk(+a)).filter(Boolean), names: [['GL', '글로벌'], ...s.countries.filter(x => x[0] !== 'GL')], sales: c => (s.sales[c] || []).map(([rank, a, last, w]) => mk(a, { rank, last, w })).filter(Boolean), ccu: d.ccu.map(([rank, a, now, max]) => mk(a, { rank, now, max })).filter(Boolean), wish: d.wish.map((a, i) => mk(a, { rank: i + 1 })).filter(Boolean), fresh: d.new.map((a, i) => mk(a, { rank: i + 1 })).filter(Boolean) };
   });
+  /* 게임 뉴스: 화면은 최근 두 달만 읽음 → 그 전을 물으면 그 달 파일도. first = 모으기 시작한 날 (처음 달까지 읽었을 때만) */
+  const news = async from => {
+    const A = await nwLoad(), lo = A.at(-1)?.ts.slice(0, 7); if (!from || !lo) return { L: A, first: '' };
+    const m0 = from.slice(0, 7), { months: N = [] } = await memo(SC, 'nwix', () => getJ('news/index.json')), X = await Promise.all(N.filter(m => m < lo && m >= m0).map(m => memo(SC, 'nw' + m, () => getJ(`news/${m}.json`)))), L = [...A, ...X.flatMap(j => j.items)].sort((a, b) => b.ts.localeCompare(a.ts));
+    return { L, first: m0 <= N[0] ? L.at(-1).ts.slice(0, 10) : '' };
+  };
   const events = () => memo(SC, 'upev', () => getJ('update_events.json'));
   const dates = () => memo(SC, 'reld', () => getJ('release_dates.json'));
   /* 말풍선: 오늘 한국 구글 매출에서 가장 많이 오른 게임 (시트의 변동 값) */
@@ -279,5 +287,5 @@ const Deck = (() => {
   /* 예시 질문에 쓸 이름: 오늘 한국 구글 매출 위에서부터, 짧게 부르는 이름이 있는 셋 */
   async function tops() { return (await chart('kr', 'gp', 'sales')).rows.slice(0, 10).map(r => of('gp:' + r.pkg)).filter(Boolean).map(nick).filter(n => n.length <= 10).slice(0, 3); }
 
-  return { DB, CN, CO, ST, SS, KD, KS, load, loadFull, fill, latest, chart, daily, common, cell, land, home, series, marks, today, born, updates, adx, ads, creatives, structure, position, holders, periodRank, report, releases, steam, events, dates, movers, tops, find, spot, like, away, lost, nick, local, of, key, corp, ALIAS, NICK, COMMON, nz, toD, iso, md, cut, add, gap, monday, wd, short, tail, josa, be, dom, say, plain, block, has, http, strip, until };
+  return { DB, CN, CO, ST, SS, KD, KS, load, loadFull, fill, latest, chart, daily, common, cell, land, home, series, marks, today, born, updates, adx, ads, creatives, structure, position, holders, periodRank, report, releases, steam, news, events, dates, movers, tops, find, spot, like, away, lost, nick, local, of, key, corp, ALIAS, NICK, COMMON, nz, toD, iso, md, cut, add, gap, monday, wd, short, tail, josa, be, dom, say, plain, block, has, http, strip, until };
 })();
