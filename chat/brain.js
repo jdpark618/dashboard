@@ -403,11 +403,12 @@ const Brain = (() => {
   }
   const gmn = x => ({ d: x.ts.slice(0, 10), ts: x.ts, t: x.t, s: (x.p || []).map(p => NW_PF[p] || p).join(' · '), u: nwUrl(x) }), mtn = x => ({ d: x.ts.slice(0, 10), ts: x.ts, t: x.t, s: '업계 뉴스', u: `https://news.mtn.co.kr/${x.u === 'news-detail' ? x.u : 'article'}/${x.id}` });
   /* 그 게임의 기록을 묻는 말: 한 적 있는지 · 지금 안에 있는지 · 언제 · 최저 · 하루 변동 · 흐름 · 평균 · 왜 안 보이는지. 모아 둔 날들에서 그대로 셈 */
-  const HELD = /(한|했던|찍은|찍었던|오른|올랐던|든|들었던|차지한|차지했던|기록한|기록했던|지킨|지켰던|있던|있었던|였던|이었던)\s?(날|날짜|일자|기간|시기)(?!\s?(대비|보다))|(위|안|권)\s?(기간|날짜|일수)|일수|날수/, LOWEST = /최저|(제일|가장|젤)\s?낮|바닥/, REC = [
+  const HELD = /(한|했던|찍은|찍었던|오른|올랐던|든|들었던|차지한|차지했던|기록한|기록했던|지킨|지켰던|있던|있었던|였던|이었던)\s?(날|날짜|일자|기간|시기)(?!\s?(대비|보다))|(위|안|권)\s?(기간|날짜|일수)|일수|날수/, LOWEST = /최저|(제일|가장|젤)\s?낮|바닥/, INTO = '(?:(?:차트|순위권?|순위표|top\\s?100|100위)\\S{0,3}\\s?(?:안에\\s?)?(?:다시\\s?|처음\\s?)?(?:인(?!기)|들어|들었|든|진입|올라왔|오른|등장|있었)|(?:재|첫\\s?)?진입)', WHENW = '(?:언제|며칠|몇\\s?월|무슨\\s?날)', ENTER = new RegExp(`${WHENW}.{0,12}${INTO}|(?:차트|순위)\\S{0,3}\\s?언제\\s?(?:처음\\s?)?(?:들어|들었|올라왔|등장)|${INTO}.{0,8}(?:${WHENW}|날(?!\\s?수)|날짜|시점|시기)|진입일`, 'i'), REC = [
     ['gone', t => /(순위|차트|목록)\S{0,3}\s?(왜\s?)?(없|안\s?(보|나오|나와|떠|뜨)|사라|빠졌|빠진)|왜\s?(순위|차트)\S{0,3}\s?(없|안\s?(보|나))|(순위권|차트)\s?밖|차트\s?아웃/.test(t)],
     ['avg', t => /평균/.test(t) && !/평점|집행|기간/.test(t)],
     ['ever', (t, s) => /(적|경험)\s?(이|은|는|도)?\s?(있|없)|(해|찍어|가|들어)\s?봤|한\s?번(이라도|도)/.test(t) || (s.nth || s.top) && /몇\s?(번|차례|회)/.test(t)],
     ['days', t => /(떨어진|내린|하락한|급락한?|빠진|오른|상승한|급등한?|급상승한?|뛴)\s?(날|시점|때|시기)|언제\s?(부터\s?)?(떨어|내렸|내려|빠졌|올랐|올라|급락|급등|하락|상승)|(급락|급등|급상승)\S{0,3}\s?언제/.test(t)],
+    ['in', (t, s) => !s.nth && !s.top && ENTER.test(t)],
     ['when', (t, s) => /언제|몇\s?월|며칠\s?날|무슨\s?날/.test(t) && (/최고|최저|(제일|가장|젤)\s?(높|낮|잘)|정점|정상|찍/.test(t) || s.nth || s.top) || /전성기|정점|피크/.test(t) || (s.nth || s.top) && (HELD.test(t) || DAYS.test(t) && !/째/.test(t))],
     ['best', (t, s) => !s.abroad && !s.nth && !s.top && /최고\s?(매출\s?|인기\s?)?(순위|기록|몇)|몇\s?(위|등)까지|(제일|가장|젤)\s?(높|좋)(았던|았을|은|게)\s?(순위|때)|고점/.test(t)],
     ['low', t => LOWEST.test(t)],
@@ -424,6 +425,14 @@ const Brain = (() => {
       if (w === 'days') {
         const up = /오른|올랐|올라|상승|급등|뛴/.test(t) && !/떨어|내린|내렸|급락|하락|빠진|빠졌/.test(t), x = Z[0]; if (!x) return [`${jb(n, '은', '는')} ${wh} ${s.k ? KD[s.k] + ' ' : ''}100위 안에 든 날이 없어요.`, sp]; const M = new Map(x.L.map(r => [r.d, r.rank])), V = D.slice(1).map((d, i) => ({ d, a: M.get(D[i]) || 101, b: M.get(d) || 101, g: add(D[i], 1) === d })).filter(v => v.g && (up ? v.a > v.b : v.b > v.a)).sort((p, q) => Math.abs(q.a - q.b) - Math.abs(p.a - p.b) || q.d.localeCompare(p.d)), f = v => `${v.a > 100 ? '밖' : v.a} → ${v.b > 100 ? '밖' : v.b + '위'}`;
         return V.length ? [`${jb(n, '이', '가')} ${wh} ${KD[x.k]}에서 하루에 가장 많이 ${up ? '오른' : '내린'} 날은 **${ymd(V[0].d)}**, **${f(V[0])}**${V[0].b > 100 ? '이에요' : '예요'}.`, ...V.slice(1, 5).map(v => `- ${ymd(v.d)}: ${f(v)}`), sp] : [`${jb(n, '은', '는')} ${wh} ${KD[x.k]} 순위가 ${up ? '오른' : '내린'} 날이 없어요.`, sp];
+      }
+      /* 차트에 처음 든 날과 가장 최근에 들어온 날. 모으기 시작한 날의 기록은 진입한 날이 아님 */
+      if (w === 'in') {
+        const again = /재진입|다시/.test(t), E = ks.map(k => { const G = []; X.rows[k].forEach(r => { const i = days.indexOf(r.d), g = G.at(-1); if (g && i === g.i + 1) { g.i = i; g.n++; } else G.push({ r, i, n: 1 }); }); const old = G[0] && begun(G[0].r.d, days); return { k, G, old, V: (old || again ? G.slice(1) : G).filter(g => !P || g.r.d >= P.from && g.r.d <= (P.to || X.date)) }; }).filter(x => x.G.length);
+        if (!E.length) return [`${jb(n, '은', '는')} ${wh} ${ks.map(k => KD[k]).join('·')} 100위 안에 든 날이 없어요.`, sp];
+        const at1 = g => `**${ymd(g.r.d)}** (${g.r.rank}위)`, was = P ? `${span(D[0], D.at(-1))}에 ` : '', now = x => X.now[x.k] ? `지금 ${X.now[x.k].rank}위, ${x.G.at(-1).n}일째` : `지금 100위 밖, 마지막으로 든 날 ${ymd(X.rows[x.k].at(-1).d)}`, since = x => `${ymd(x.G[0].r.d)} (모으기 시작한 날)에 이미 ${x.G[0].r.rank}위`;
+        const top = x => { const L = `${jb(n, '은', '는')} ${was}${wh} ${KD[x.k]} TOP100에`, a = x.V[0], b = x.V.at(-1); return P || again ? b ? [`${L} ${at1(b)} ${again || b !== x.G[0] ? '다시 ' : '처음 '}들어왔어요.`, x.V.length > 1 && `- 그 전 진입: ${x.V.slice(0, -1).slice(-4).map(at1).join(', ')}`] : [`${L} ${again ? '다시' : '새로'} 들어온 날이 없어요.`, `- 첫 기록: ${ymd(x.G[0].r.d)} ${x.G[0].r.rank}위${x.old ? ' (모으기 시작한 날)' : ''}`] : x.old ? [`${jb(n, '은', '는')} ${wh} ${KD[x.k]} 순위를 모으기 시작한 **${ymd(x.G[0].r.d)}**에 이미 **${x.G[0].r.rank}위**였어요.`, b && `- 빠졌다가 가장 최근에 들어온 날: ${at1(b)}`] : [`${L} ${at1(a)} 처음 들었어요.`, b !== a && `- 빠졌다가 가장 최근에 들어온 날: ${at1(b)}`]; };
+        return [...top(E[0]), `- ${now(E[0])}`, ...E.slice(1).map(x => `- ${KD[x.k]}: ${x.old && !P && !again ? since(x) : x.V.length ? `${P || again ? '' : '처음 '}${at1(x.V[0])}` : P || again ? `${again ? '다시' : '새로'} 들어온 날 없음` : ''}${x.V.length > (x.old && !P && !again ? 0 : 1) ? `, 가장 최근 ${at1(x.V.at(-1))}` : ''}`), sp];
       }
       if (w === 'when' && (s.nth || s.top)) { const x = Y[0]; if (!x) return [`${jb(n, '이', '가')} ${wh} ${ks.map(k => KD[k]).join('·')} ${zn}${inn} 날은 없어요.`, ...C.map(best), sp]; const G = []; x.H.forEach(r => { const g = G.at(-1); if (g && days.indexOf(r.d) === days.indexOf(g.b) + 1) { g.b = r.d; g.n++; } else G.push({ a: r.d, b: r.d, n: 1 }); }); return [`${jb(n, '이', '가')} ${wh} ${KD[x.k]} ${zn}${inn} 날은 **${x.H.length}일**이에요. 마지막은 **${ymd(x.H.at(-1).d)}**${tail(ymd(x.H.at(-1).d)) ? '이에요' : '예요'}.`, ...G.slice(-5).reverse().map(g => `- ${span(g.a, g.b)}${g.n > 1 ? ` (${g.n}일)` : ''}`), G.length > 5 && `- 그 전에 ${G.length - 5}번 더`, sp]; }
       if (w === 'when' || w === 'low' || w === 'best') { const x = Z[0]; if (!x) return [`${jb(n, '은', '는')} ${wh} ${s.k ? KD[s.k] + ' ' : ''}100위 안에 든 날이 없어요.`, sp]; const f = (x, lo) => { const r = peak(x.L, lo), m = x.L.filter(y => y.rank === r.rank); return { r, say: `${ymd(r.d)}${m.length > 1 ? ` 등 ${m.length}일` : ''}` }; }, a = f(x, low), out1 = x => D.length - x.L.length; return [`${jb(n, '이', '가')} ${wh} ${KD[x.k]}에서 가장 ${low ? '낮았던' : '높았던'} 순위는 **${a.r.rank}위**예요. (${a.say})`, `- ${KD[x.k]} ${low ? '최고' : '최저'} 순위: ${f(x, !low).r.rank}위 (${f(x, !low).say})`, low && out1(x) && `- 100위 밖이었던 날: ${out1(x)}일`, ...Z.slice(1).map(y => `- ${KD[y.k]}: 최고 ${f(y).r.rank}위 (${f(y).say}), 최저 ${f(y, true).r.rank}위 (${f(y, true).say})`), sp]; }
@@ -1349,13 +1358,20 @@ const Brain = (() => {
   }
   /* "11월이랑 12월 1위" "지난주와 이번 주 장르 비중": 기간마다 따로 답함 */
   const DAY2 = new RegExp(`(?:1[0-2]|[1-9])월\\s?\\d{1,2}일|(?<![\\d/])(?:1[0-2]|[1-9])\\/\\d{1,2}(?![\\d/])|(?:이틀|사흘|나흘|열흘|보름|일주일|(?:\\d+|한|두|세|석|네|다섯)\\s?(?:일|주|달|개월))\\s?전|어제|오늘|지금|현재|그저께|그제|${PWORD.source}`, 'g');
+  /* "작년 9월이랑 12월" → "2026년 9월이랑 2026년 12월": 뒤 달에 해가 없으면 앞 달의 해를 이어받음(더 이른 달이면 이미 지난 다음 해) */
+  const yeared = t => {
+    const Y = +NOW().slice(0, 4), z = t.replace(/(재작년|작년|지난해|올해|금년)\s?(?=(?:1[0-2]|[1-9])월)/g, (m, w) => `${w === '재작년' ? Y - 2 : /작년|지난해/.test(w) ? Y - 1 : Y}년 `);
+    const M = [...z.matchAll(/(?:(20\d\d)년\s?)?(1[0-2]|[1-9])월/g)], [a, b] = M; if (M.length !== 2 || !a[1] || b[1]) return z; const y = +b[2] > +a[2] || `${+a[1] + 1}-${b[2].padStart(2, '0')}` > NOW().slice(0, 7) ? +a[1] : +a[1] + 1; return `${z.slice(0, b.index)}${y}년 ${z.slice(b.index)}`;
+  };
   function differ(t) {
+    t = yeared(t);
     if (!/달라|바뀌|바뀐|바꼈|변화|변동|변한|변했/.test(t) || [RX.mkt, RX.upd, RX.steam, RX.genre, RX.pub, RX.newg, RX.news, RX.prereg].some(r => r.test(t)) || Deck.spot(t).length) return null;
     const M = [...t.matchAll(DAY2)]; if (M.length !== 2 || !/^\s*(이랑|랑|하고|와|과|부터|에서|대비|,|~)\s*$/.test(t.slice(M[0].index + M[0][0].length, M[1].index))) return null;
     const end = w => { const z = slots(w + ' 순위'); return /지금|현재|오늘/.test(w) ? DB.today : z.date || (z.P?.span ? z.P.from : z.P?.to && z.P.to < DB.today ? z.P.to : z.P?.from ? DB.today : ''); }, [a, b] = [end(M[0][0]), end(M[1][0])].sort(), z1 = slots(t); if (!a || a === b) return null; if (z1.nth && !z1.part) return { k: 'chart', t, s: { ...z1, date: '', P: { from: a, to: b, span: true } } };
     const q = [...M].reverse().reduce((q, m) => q.slice(0, m.index) + ' ' + q.slice(m.index + m[0].length), t).replace(/비교\S*/g, ' '); return { t: q + ' 변동', s: { ...slots(q), date: '', P: { from: a, to: b, span: true } } };
   }
   function twice(t) {
+    t = yeared(t);
     const M = [...t.matchAll(DAY2)]; if (M.length !== 2 || M[0][0] === M[1][0]) return null; const [a, b] = M, mid = t.slice(a.index + a[0].length, b.index), mon = /월$/.test(a[0]) && /월$/.test(b[0]); const core = /(?:이랑|랑|하고|와|과|vs\.?)\s*$/i.test(mid) ? mid.replace(/(?:이랑|랑|하고|와|과|vs\.?)\s*$/i, '').trim() : '', after = t.slice(b.index + b[0].length).trim(), dup = core && after.startsWith(core); if (!/^\s*(이랑|랑|하고|와|과|,|·|\/|vs\.?|및|그리고)\s*$/i.test(mid) && !(mon && /^\s+$/.test(mid)) && !dup) return null;
     const pre = t.slice(0, a.index), post = t.slice(b.index + b[0].length).replace(/^(이랑|랑|하고|의|을|를|이|가|은|는)(?=\s|$)/, ' ').replace(/(을|를)?\s?(서로\s?)?(비교|대조)\S*|차이\S*|뭐가\s?달\S*/g, ' '), wr = /^\s*(주간\s?)?(리포트|보고서)/.test(post) && [a, b].map(m => m[0].replace(/\s/g, '')), q = wr && wr.includes('지난주') && wr.includes('이번주') ? wr.map(x => `${rpWeekName(rpAllWeeks()[x === '지난주' ? 1 : 0])} 리포트`) : [a, b].map(m => `${pre}${m[0]} ${post}`.replace(/\s+/g, ' ').trim()); return q.every(x => slots(x).date || slots(x).P?.from || /지금|현재/.test(x)) ? q : null;
   }
